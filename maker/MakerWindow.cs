@@ -40,7 +40,7 @@ internal sealed class MakerWindow:Window
         var root=new DockPanel{Background=Background,Margin=new Thickness(15,9,15,8)};
         Content=root;
         var top=Row(Label("iPixel Maker",21,0xF5F7FF,true),_name,
-            Btn("Nouveau GIF",()=>New("gif")),Btn("Labyrinthe",()=>New("maze")),Btn("Pluie",()=>New("rain")),
+            Btn("Nouveau GIF",()=>New("gif")),Btn("Nouveau jeu",()=>New("game")),
             Btn("Ouvrir",Open),Btn("Enregistrer",Save),Btn("Exporter GIF",Export));
         Ui.Dock(root,top);
         Ui.Dock(root,_note,System.Windows.Controls.Dock.Bottom);
@@ -74,6 +74,14 @@ internal sealed class MakerWindow:Window
         Closing+=(_,e)=>{if(!Discard())e.Cancel=true;else Stop();};
         _name.TextChanged+=(_,_)=>{if(_name.Text!=_p.Name)_dirty=true;};
         _ms.LostFocus+=(_,_)=>Commit();
+        long repeat=0;
+        Gamepad.Watch(this,(mask,pressed,on)=>{
+            if(!on||!IsGame)return;
+            if((pressed&Gamepad.Menu)!=0){Play();return;}
+            if(_game==null||(mask&15)==0||((pressed&15)==0&&Environment.TickCount64<repeat))return;
+            repeat=Environment.TickCount64+120;
+            Step((mask&1)!=0?"left":(mask&2)!=0?"right":(mask&4)!=0?"up":"down");
+        });
         SetProject(p);
     }
     private void Error(Exception e)=>_note.Text=e.Message;
@@ -136,13 +144,18 @@ internal sealed class MakerWindow:Window
     private void Step(string key)
     {
         if(_game==null)return;
+        if(_game.State!="playing")
+        {
+            if(key=="tick"){_game=new Game(_p);_note.Text="Arrow keys to move. Esc to stop.";Draw();}
+            return;
+        }
         _game.Step(key);Draw();
         if(_game.State!="playing")
         {
             bool won=_game.State=="won";
-            _note.Text=(won?"Bravo !":"Perdu.")+"   Score "+_game.Score+"   ·   Clique sur Jouer pour recommencer.";
-            _bus?.Publish(Visuals.Text(won?"BRAVO":"PERDU",Project.Size,won?0x47FFB6:0xFF384A),5);
-            Stop();
+            _note.Text=(won?"You win!":"Game over")+"   Score "+_game.Score+"   ·   Restarting…";
+            _bus?.Publish(Visuals.Text(won?"YOU WIN":"GAME OVER",Project.Size,won?0x47FFB6:0xFF384A),5);
+            _timer.Interval=TimeSpan.FromMilliseconds(2500);
         }
     }
     private async void Play()
@@ -152,7 +165,7 @@ internal sealed class MakerWindow:Window
         {
             Commit();_p.Validate();
             if(_panel.IsChecked==true){await Control.AskAsync(new("connect"));_bus=new();}
-            if(IsGame)_game=new Game(_p);
+            if(IsGame){_game=new Game(_p);_note.Text="Arrow keys to move. Esc to stop.";}
             _play.Content="■  Arrêter";_ms.IsEnabled=false;_tools.IsEnabled=_list.IsEnabled=_timeline.IsEnabled=false;
             _timer.Start();Draw();
         }

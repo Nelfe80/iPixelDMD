@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>iPixel Arcade · Phone</title>
+<style>
+*{box-sizing:border-box}body{background:#10141c;color:#f5f8ff;font:16px/1.35 system-ui;margin:0;padding:14px max(14px,env(safe-area-inset-left));overscroll-behavior:none}
+main{max-width:760px;margin:auto}header,nav,form,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{margin-bottom:10px;font-weight:650}small,#status{color:#7eeed0}canvas{width:100%;background:#000;image-rendering:pixelated;display:block;margin:auto;max-height:30svh;object-fit:contain;aspect-ratio:4}
+button,input{color:inherit;background:#2a354a;border:0;border-radius:12px;padding:12px;font:inherit;font-weight:600;min-width:0}
+button{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;flex:1}
+button.held{background:#6cf5c4;color:#10141c}input{width:50%}nav{margin:12px auto}
+.row{touch-action:none;user-select:none}.cross{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:4px;width:min(47%,245px);aspect-ratio:1.04}
+.cross button{padding:0;font-size:23px}.cross button:nth-child(1){grid-area:1/2}.cross button:nth-child(2){grid-area:2/1}.cross button:nth-child(3){grid-area:2/3}.cross button:nth-child(4){grid-area:3/2}
+#fire{border-radius:50%;max-width:120px;aspect-ratio:1;margin-right:6%;color:#0d2520;background:#64edbd;font-size:19px}
+#fire.held{background:white}#aim button{background:#82406a}#aim .held{background:white}#hint{font-size:14px;color:#b5c3da}#status{font-size:14px}
+[hidden]{display:none!important}
+@media (orientation:landscape) and (max-height:540px){main{position:relative}canvas,nav,#status,#hint,header{width:43%;margin:4px auto}.row{position:absolute;inset:0;pointer-events:none;height:88svh}.cross,#fire{pointer-events:auto}.cross{width:min(27%,82svh)}#fire{width:17%}nav button{font-size:13px;padding:9px 5px}#hint{font-size:12px}}
+</style></head>
+<body><main>
+<header><span id="title">iPixel Arcade</span><small id="score"></small></header>
+<form id="join"><input inputmode="numeric" autocomplete="off" placeholder="6-digit PIN" aria-label="PIN" id="pin" maxlength="6" required pattern="[0-9]{6}"><button>Connect</button></form>
+<p id="status" role="status">Enter the code on the PC.</p>
+<div id="pad" hidden>
+<canvas id="view" width="64" height="16"></canvas>
+<nav><button data-key="512" id="menu">Start</button><button data-key="1024">Restart</button><button data-key="2048">Next</button></nav>
+<div class="row"><div class="cross">
+<button data-key="4">↑</button><button data-key="1">←</button><button data-key="2">→</button><button data-key="8">↓</button>
+</div><button id="fire" data-key="16">A</button><div class="cross" id="aim" hidden>
+<button data-key="128">↑</button><button data-key="32">←</button><button data-key="64">→</button><button data-key="256">↓</button>
+</div></div>
+<p id="hint"></p></div>
+</main><script>
+"use strict";
+const $=id=>document.getElementById(id),keys=new Map(),screen2d=$("view").getContext("2d");
+let ws,heartbeat;
+function send(){
+  if(ws?.readyState!==1||ws.bufferedAmount>128)return;
+  let m=0;for(const bit of keys.values())m|=bit;
+  ws.send(String(m));
+}
+function release(){
+  keys.clear();document.querySelectorAll(".held").forEach(b=>b.classList.remove("held"));send();
+}
+for(const b of document.querySelectorAll("[data-key]")){
+  b.oncontextmenu=e=>e.preventDefault();
+  b.onpointerdown=e=>{
+    e.preventDefault();b.setPointerCapture(e.pointerId);b.classList.add("held");
+    keys.set(e.pointerId,Number(b.dataset.key));send();
+  };
+  b.onlostpointercapture=b.onpointercancel=b.onpointerup=e=>{
+    if(keys.delete(e.pointerId)){b.classList.remove("held");send();}
+  };
+  b.onclick=e=>{if(e.detail===0){keys.set(-1,Number(b.dataset.key));send();keys.delete(-1);send();}};
+}
+window.addEventListener("blur",release);window.addEventListener("pagehide",()=>{release();ws?.close();});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)release();});
+function connect(code){
+  if(ws&&ws.readyState<2)return;
+  $("status").textContent="Connecting…";
+  ws=new WebSocket("ws://"+location.host+"/pad");
+  ws.onopen=()=>{ws.send(code);send();heartbeat=setInterval(send,105);};
+  ws.onmessage=e=>{
+    const v=JSON.parse(e.data);if(!v.rows)return;
+    $("join").hidden=true;$("pad").hidden=false;
+    $("title").textContent=v.name;$("score").textContent=v.score+" pts · "+v.lives+" lives";
+    $("menu").textContent=v.menu;$("status").textContent=v.detail;
+    $("hint").textContent=v.goal;$("aim").hidden=!v.aim;$("fire").hidden=v.aim;
+    for(let i=0;i<1024;i++){
+      const c=v.rows[i>>6][i%64];screen2d.fillStyle="#"+v.palette[c];screen2d.fillRect(i%64,i>>6,1,1);
+    }
+  };
+  ws.onclose=()=>{
+    clearInterval(heartbeat);release();$("join").hidden=false;$("pad").hidden=true;
+    $("status").textContent="Disconnected. Check the code or open Phone again on the PC.";
+  };
+}
+$("join").onsubmit=e=>{e.preventDefault();connect($("pin").value);};
+const code=location.hash.slice(1);history.replaceState(null,"","/");
+if(/^\d{6}$/.test(code))connect(code);
+</script></body></html>

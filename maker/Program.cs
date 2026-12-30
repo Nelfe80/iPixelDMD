@@ -14,7 +14,7 @@ internal static class Maker
     private const string Help="""
         iPixelMaker                  Éditeur de GIF et de jeux
         iPixelMaker schema
-        iPixelMaker new maze|rain|gif|demo [projet.json]
+        iPixelMaker new game|gif|demo [projet.json]
         iPixelMaker check projet.json
         iPixelMaker simulate projet.json right,right,up,tick
         iPixelMaker add-block projet.json tick down
@@ -36,7 +36,7 @@ internal static class Maker
                 if(!preview)FreeConsole();
                 var app=new Application();
                 app.Resources.MergedDictionaries.Add(new ResourceDictionary{Source=new Uri("/iPixelMaker;component/Theme.xaml",UriKind.Relative)});
-                var window=new MakerWindow(args.Length>1 && !preview?Project.Read(args[1]):Project.New("maze"));
+                var window=new MakerWindow(args.Length>1 && !preview ? Project.Read(args[1]) : Project.New("game"));
                 if(preview){window.Snapshot(args[1]);return 0;}
                 return app.Run(window);
             }

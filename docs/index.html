@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>iPixel Web · Console LED</title>
 <link rel="stylesheet" href="style.css">
-<script defer src="pixel.js"></script><script defer src="app.js"></script>
+<script defer src="arcade.js"></script><script defer src="pixel.js"></script><script defer src="app.js"></script>
 </head>
 <body>
 <main>
@@ -16,16 +16,28 @@
 <div class="row"><span id="caption">Aperçu LED</span><span id="size">64 × 16</span></div>
 <canvas id="matrix" width="1024" height="256" aria-label="Aperçu de la matrice"></canvas>
 <div class="row bottom"><span id="state" role="status">Mode aperçu · Bluetooth déconnecté</span><button id="stop" class="ghost">Arrêter</button></div>
+<div class="row brightness" id="brightness" hidden><label><span id="lightLabel">Luminosité</span><input id="level" type="range" min="1" max="100" value="20"><output id="percent" for="level">20%</output></label><button id="applyLevel">Appliquer</button></div>
 </section>
-<div id="pad" hidden><div class="row"><b id="score">Score 0</b><div class="keys"><button data-dir="left">←</button><button data-dir="up">↑</button><button data-dir="down">↓</button><button data-dir="right">→</button></div></div></div>
+<div id="pad" hidden>
+  <div class="row"><b id="score">Score 0</b><span id="detail"></span></div>
+  <p id="goal" hidden></p>
+  <div class="row"><div class="keys"></div><div class="row" id="arcadeActions" hidden>
+    <button id="pause">Pause</button><button id="restart">Restart</button>
+  </div></div>
+</div>
 <section class="controls">
-<div class="row tabs"><button id="clip" class="active">Texte ou JSON</button><button id="pick">Image ou GIF</button><button id="games">Jeux</button></div>
+<div class="row tabs"><button id="clip" class="active">Texte ou JSON</button><button id="pick">Image ou GIF</button><button id="games">Arcade</button></div>
 <div id="inputPanel">
 <textarea id="data" rows="3" maxlength="2000000" spellcheck="false" placeholder="Écris un message ou colle ici le JSON de ChatGPT"></textarea>
 <div class="row"><label>Couleur <input type="color" id="ink" value="#67f2c1"></label><button class="ghost" id="paste">Coller le presse-papiers</button></div>
 </div>
 <div id="files" hidden><label class="drop" id="drop">Choisir ou déposer un GIF, PNG, JPG ou JSON<input type="file" id="file" accept=".gif,.png,.jpg,.jpeg,.json,.txt"></label></div>
-<div id="choices" hidden><p>Choisis un jeu ou importe un projet iPixel Maker. Joue avec les flèches du clavier ou les touches à l’écran.</p><div class="row"><button id="maze">Chasse aux étoiles</button><button id="rain">Pluie de pixels</button><button id="loadGame">Ouvrir un jeu</button></div></div>
+<div id="choices" hidden>
+  <div class="row"><strong>PixelH Arcade</strong><button id="loadGame" class="ghost">Import Maker game</button></div>
+  <div id="catalog"></div>
+  <p>Use arrows or touch controls. Space fires, P pauses, R restarts. Each game restarts after Game Over.</p>
+  <p id="gamepad">Gamepad · Press a button to connect. A fires, Start pauses, B restarts and Y selects the next game.</p>
+</div>
 <div class="row send"><button id="preview">Aperçu</button><button class="primary" id="send">Envoyer au panneau →</button></div>
 </section>
 <section class="help">

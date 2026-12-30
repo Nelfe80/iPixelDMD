@@ -21,5 +21,31 @@ textarea:focus{border-color:var(--mint)}input[type=color]{height:28px;width:42px
 input[type=file]{max-width:100%}.keys{display:flex;gap:6px}.keys button{font-size:20px;min-width:50px}
 .help{padding:0 18px}.help details+details{border-top:1px solid var(--line)}details{padding:15px 0}summary{cursor:pointer;font-weight:550;font-size:15px}
 .help .row,#choices .row{justify-content:flex-start;flex-wrap:wrap}a{color:var(--mint);text-decoration:none}footer{font-size:12px;padding:4px 8px}#state.error{color:#ffa092}
+#catalog{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:10px;margin-top:12px}
+#catalog button{display:grid;grid-template-columns:1fr auto;text-align:left;background:#10141d;border:2px solid #303747;gap:6px;padding:8px 10px 11px}
+#catalog button[aria-pressed=true]{border-color:var(--mint);color:var(--mint)}
+#catalog canvas{display:block;width:100%;aspect-ratio:4;grid-column:span 2;image-rendering:pixelated;background:black}
+#catalog small,#detail,#goal{color:var(--muted);font-size:13px;font-weight:400}
+#goal{margin:8px 0 15px}#score{font-variant-numeric:tabular-nums}
+.keys button{touch-action:none;user-select:none;min-height:48px;min-width:55px}
+.keys button.aim{font-size:15px;background:#804176}.keys button.down{background:var(--mint);color:#082d23}
+#arcadeActions{gap:6px}#choices p{margin:12px 0 0}
+.brightness{margin-top:5px;flex-wrap:wrap}.brightness label{flex:1}.brightness input{width:80px;flex:1;accent-color:var(--mint)}
+#gamepad.connected{color:var(--mint)}
+.keys.arcade{flex:1;user-select:none;touch-action:none;gap:8px}.keys.arcade button{height:54px}
+.keys .action{background:var(--mint);color:#082d23;margin-left:auto}
+@media(pointer:coarse),(max-width:640px){
+  #pad .keys.arcade{min-width:100%;margin-bottom:6px}
+  .keys.arcade button{flex:1;max-width:25%;font-size:23px}
+  .keys.arcade .action{font-size:16px;flex:1.5}
+  .keys.arcade .aim{padding:4px;flex-basis:20%;font-size:15px}
+  #arcadeActions{width:100%}#arcadeActions button{flex:1}
+  #goal{margin:5px 0 10px}.keys.arcade{gap:5px}
+}
+@media(orientation:landscape) and (max-height:520px){
+  #matrix{max-height:32svh}.screen,#pad{padding:9px;margin:6px 0}
+  #pad .keys.arcade{min-width:0}#arcadeActions{width:auto}#goal{margin:2px 0}
+}
+@media(max-width:410px){#catalog{grid-template-columns:repeat(2,minmax(0,1fr))}#catalog button{font-size:12px;padding:6px}}
 [hidden]{display:none!important}
 @media(max-width:550px){main{padding:16px 10px}.brand{font-size:20px}button{padding:9px 10px;font-size:13px}.tabs button{padding:7px;font-size:13px}section,#pad{padding:13px}#matrix{padding:3px}.send button{font-size:14px;padding:12px}.keys button{min-width:40px}.row{gap:6px}.bottom,footer,label{font-size:12px}#device{max-width:135px;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}}

@@ -26,7 +26,7 @@ $("forget").onclick=safe(()=>{
   known=known.filter(p=>p.id!==$("targets").value);
   localStorage.setItem("panels",JSON.stringify(known));localStorage.removeItem("target");profiles("");
 });
-let device,writer,notify,waiter,transmitting=false,queued=null,connection=0;
+let device,writer,notify,waiter,transmitting=false,queued=null,connection=0,pendingLight=null;
 let activeTab="clip",generation=0,game=null,timer=0,current=null,controls=[];
 const note=(s,err=false)=>{$("state").textContent=s;$("state").classList.toggle("error",err)};
 function safe(fn){return async(...args)=>{try{await fn(...args);}catch(e){note(e.message||"Action impossible.",true)}}}
@@ -35,9 +35,17 @@ function tab(id){
   for(const [b,p] of [["clip","inputPanel"],["pick","files"],["games","choices"]]){
     $(p).hidden=id!==b;$(b).classList.toggle("active",b===id);
   }
-  $("send").textContent=id==="games"?"Jouer sur le panneau →":"Envoyer au panneau →";
+  $("send").textContent=id==="games"?"Play on panel →":"Envoyer au panneau →";
+  $("preview").textContent=id==="games"?"Preview":"Aperçu";
+  $("stop").textContent=id==="games"?"Stop":"Arrêter";
+  $("lightLabel").textContent=id==="games"?"Brightness":"Luminosité";
+  $("applyLevel").textContent=id==="games"?"Apply":"Appliquer";
 }
-function stop(){generation++;clearTimeout(timer);game=null;queued=null;$("pad").hidden=true;}
+function stop(){
+  generation++;clearTimeout(timer);game=null;arcade=null;queued=null;
+  $("pad").hidden=$("goal").hidden=$("arcadeActions").hidden=true;$("detail").textContent="";
+  for(const b of $("catalog").children)b.setAttribute("aria-pressed","false");
+}
 function paint(){
   const data=ctx.getImageData(0,0,64,16).data;
   led.fillStyle="#070a10";led.fillRect(0,0,1024,256);
@@ -47,8 +55,8 @@ function paint(){
     led.beginPath();led.arc(i%64*16+8,Math.floor(i/64)*16+8,6.6,0,Math.PI*2);led.fill();
   }
 }
-function drawRows(rows){
-  rows.forEach((s,y)=>[...s].forEach((v,x)=>{ctx.fillStyle="#"+Pixel.inks[Pixel.symbols.indexOf(v)];ctx.fillRect(x,y,1,1)}));
+function drawRows(rows,colors={}){
+  rows.forEach((s,y)=>[...s].forEach((v,x)=>{ctx.fillStyle="#"+(colors[v]||Pixel.inks[Pixel.symbols.indexOf(v)]);ctx.fillRect(x,y,1,1)}));
 }
 function text(s,color){
   ctx.fillStyle="black";ctx.fillRect(0,0,64,16);
@@ -65,7 +73,15 @@ function show(toPanel){
 async function drain(){
   transmitting=true;
   try{
-    while(queued && writer){
+    while((queued||pendingLight) && writer){
+      if(pendingLight){
+        const job=pendingLight;pendingLight=null;
+        if(job.epoch===connection){
+          await exchange(new Uint8Array([5,0,4,128,job.value]));
+          $("percent").textContent=job.value+"% ✓";
+        }
+        continue;
+      }
       const job=queued;queued=null;
       const bytes=Uint8Array.from(atob(job.url.split(",")[1]),c=>c.charCodeAt(0));
       if(job.epoch===connection && job.id===generation)await exchange(Pixel.packet(bytes));
@@ -95,7 +111,8 @@ function exchange(data){
   });
 }
 function disconnected(){
-  connection++;writer=null;queued=null;waiter?.abort("Panneau déconnecté.");
+  pendingLight=null;$("brightness").hidden=true;
+  connection++;writer=null;queued=null;if(arcade)arcade.output=false;waiter?.abort("Panneau déconnecté.");
   $("targets").disabled=false;
   $("device").textContent="Connecter";$("connect").classList.remove("on");
   if(!$("state").classList.contains("error"))note("Bluetooth déconnecté · Aperçu local");
@@ -116,22 +133,160 @@ $("connect").onclick=safe(async()=>{
     await notify.startNotifications();writer=tx;
     const now=new Date(),reply=await exchange(new Uint8Array([8,0,1,128,now.getHours(),now.getMinutes(),now.getSeconds(),0]));
     if(reply[4]!==0x83)throw Error("Cette page nécessite le modèle iPixel 64 × 16 (83).");
+    $("brightness").hidden=false;$("percent").textContent=$("level").value+"%";
     $("device").textContent="Déconnecter";$("connect").classList.add("on");
     $("targets").disabled=true;
     note((wanted?.alias||device.name)+" connecté · Sélectionne Envoyer ou Jouer.");
   }catch(e){device?.gatt.disconnect();disconnected();throw e;}
   finally{$("connect").disabled=false;}
 });
+$("level").oninput=()=>$("percent").textContent=$("level").value+"%";
+$("applyLevel").onclick=()=>{
+  if(!writer||!device?.gatt.connected||$("brightness").hidden)return;
+  pendingLight={epoch:connection,value:Number($("level").value)};
+  if(!transmitting)void drain();
+};
+let arcade=null,selected="speed";
+const arrows={left:"←",up:"↑",down:"↓",right:"→",aimLeft:"Aim ←",aimUp:"Aim ↑",aimRight:"Aim →",aimDown:"Aim ↓"};
+const keys={ArrowUp:"up",ArrowDown:"down",ArrowRight:"right",ArrowLeft:"left"," ":"action",q:"aimLeft",a:"aimLeft",d:"aimRight",z:"aimUp",w:"aimUp",s:"aimDown"};
+const keyDir=e=>keys[e.key]||keys[e.key.toLowerCase()];
+function recordKey(){return "high."+arcade.run.info.id;}
+function saveBest(){
+  if(!arcade||arcade.run.score<=arcade.best)return;
+  arcade.best=arcade.run.score;
+  try{localStorage.setItem(recordKey(),String(arcade.best));}catch{}
+}
+function arcadeFrame(){
+  const {run,output,paused,ready}=arcade;
+  saveBest();
+  drawRows(run.rows(),run.info.colors);show(output);
+  $("score").textContent="Score "+run.score+"   ·   Best "+arcade.best+"   ·   Lives "+run.lives+"   ·   Level "+run.stage;
+  $("detail").textContent=run.detail;
+  $("pause").textContent=ready?"Start":paused?"Resume":"Pause";
+  const where=output?"Panel":"Preview";
+  note(ready?where+" · Press a control to start":paused?"Paused · P to resume":run.state==="lost"?"Game over · Restarting automatically":where+" · Playing");
+}
+function arcadeTick(){
+  if(!arcade||arcade.paused||arcade.ready)return;
+  const a=arcade;
+  a.run.step(a.held|a.taps|a.pad);a.taps=0;
+  arcadeFrame();
+  timer=setTimeout(arcadeTick,a.run.info.ms);
+}
+function arcadeKey(dir,held){
+  const a=arcade;
+  if(!a||!a.run.info.controls.includes(dir)||(held&&a.run.state!=="playing"))return;
+  const bit=Arcade.buttons[dir];
+  if(held){a.held|=bit;a.taps|=bit;}
+  else a.held&=~bit;
+  a.buttons[dir].classList.toggle("down",held);
+  if(held&&a.ready){a.ready=false;arcadeTick();}
+}
+function togglePause(){
+  if(!arcade)return;
+  const a=arcade;
+  clearTimeout(timer);
+  if(a.ready||a.paused){a.ready=a.paused=false;a.held=a.taps=0;arcadeTick();}
+  else{a.paused=true;a.held=a.taps=0;for(const b of Object.values(a.buttons))b.classList.remove("down");arcadeFrame();}
+}
+function pauseBlur(){if(arcade&&!arcade.paused&&!arcade.ready)togglePause();}
+window.addEventListener("blur",pauseBlur);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)pauseBlur();});
+$("pause").onclick=togglePause;
+$("restart").onclick=safe(()=>{if(arcade)return play({type:"arcade",name:selected},arcade.output&&!!writer);});
+function playArcade(id,output){
+  const run=Arcade.create(id);
+  selected=id;
+  arcade={run,output,ready:true,paused:false,held:0,taps:0,pad:0,best:0,buttons:{}};
+  try{arcade.best=Number(localStorage.getItem(recordKey()))||0;}catch{}
+  $("caption").textContent=run.info.name+" · PixelH";
+  $("pad").hidden=$("goal").hidden=$("arcadeActions").hidden=false;
+  $("goal").textContent=run.info.goal;
+  const area=document.querySelector(".keys");area.replaceChildren();area.classList.add("arcade");
+  for(const dir of ["left","up","down","right","action","aimLeft","aimUp","aimDown","aimRight"]){
+    if(!run.info.controls.includes(dir))continue;
+    const b=document.createElement("button");
+    b.textContent=arrows[dir]||run.info.action;
+    if(dir.startsWith("aim"))b.className="aim";
+    if(dir==="action")b.className="action";
+    b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);arcadeKey(dir,true);};
+    b.onlostpointercapture=b.onpointercancel=b.onpointerup=()=>arcadeKey(dir,false);
+    b.onclick=e=>{if(e.detail===0){arcadeKey(dir,true);arcadeKey(dir,false);}};
+    b.oncontextmenu=e=>e.preventDefault();
+    arcade.buttons[dir]=b;area.append(b);
+  }
+  for(const b of $("catalog").children)b.setAttribute("aria-pressed",String(b.dataset.id===id));
+  $("data").blur();arcadeFrame();
+}
+for(const info of Arcade.entries){
+  const b=document.createElement("button"),thumb=document.createElement("canvas"),year=document.createElement("small");
+  thumb.width=64;thumb.height=16;
+  const ink=thumb.getContext("2d");
+  Arcade.create(info.id).rows().forEach((row,y)=>[...row].forEach((s,x)=>{
+    ink.fillStyle="#"+(info.colors[s]||Pixel.inks[Pixel.symbols.indexOf(s)]);ink.fillRect(x,y,1,1);
+  }));
+  b.dataset.id=info.id;year.textContent=info.year;b.append(info.name,year,thumb);
+  b.onclick=safe(()=>play({type:"arcade",name:info.id},!!arcade?.output&&!!writer));
+  $("catalog").append(b);
+}
+document.addEventListener("keyup",e=>{if(arcade&&keyDir(e))arcadeKey(keyDir(e),false);});
+document.addEventListener("keydown",e=>{
+  if(!arcade||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.altKey||e.ctrlKey||e.metaKey)return;
+  const dir=keyDir(e),k=e.key.toLowerCase();
+  if(!dir&&k!=="p"&&k!=="r"&&k!=="escape")return;
+  e.preventDefault();if(e.repeat)return;
+  if(k==="p"||k==="escape")togglePause();
+  else if(k==="r")$("restart").click();
+  else arcadeKey(dir,true);
+});
+
+let lastPad=0,nextMove=0;
+function pollPad(){
+  if(document.hidden||!document.hasFocus()||(!game&&!arcade)){
+    if(arcade)arcade.pad=0;
+    lastPad=0;return;
+  }
+  let pad;
+  try{pad=Array.from(navigator.getGamepads()).find(p=>p?.connected);}
+  catch{return;}
+  const mask=Pixel.controller(pad),down=mask&~lastPad;
+  lastPad=mask;
+  if(arcade){
+    if($("gamepad").classList.contains("connected")!==!!pad){
+      $("gamepad").classList.toggle("connected",!!pad);
+      $("gamepad").textContent=pad?"Gamepad connected · A fires, Start pauses, B restarts, Y switches games.":"Gamepad · Press a button to connect.";
+    }
+    if(down&2048){
+      const next=(Arcade.entries.indexOf(arcade.run.info)+1)%Arcade.entries.length;
+      safe(()=>play({type:"arcade",name:Arcade.entries[next].id},arcade.output&&!!writer))();return;
+    }
+    if(down&1024){$("restart").click();return;}
+    if(down&512){togglePause();return;}
+    const allowed=arcade.run.info.controls.reduce((m,d)=>m|Arcade.buttons[d],0);
+    arcade.pad=mask&allowed;
+    if(!arcade.paused)arcade.taps|=down&allowed;
+    if(arcade.ready&&(down&(allowed|16))){arcade.ready=false;arcadeTick();}
+  }else if(game&&(mask&15)&&((down&15)||performance.now()>=nextMove)){
+    nextMove=performance.now()+120;
+    move(mask&1?"left":mask&2?"right":mask&4?"up":"down");
+  }
+}
+if(navigator.getGamepads)setInterval(pollPad,20);
 function drawScore(connected){
   drawRows(game.rows());show(connected);
-  $("score").textContent="Score "+game.score+(game.state==="won"?" · Gagné !":game.state==="lost"?" · Perdu":"");
-  if(game.state!=="playing"){clearTimeout(timer);note("Partie terminée. Relance le jeu pour recommencer.");}
+  $("score").textContent="Score "+game.score+(game.state==="won"?" · You win!":game.state==="lost"?" · Game over":"");
+  if(game.state!=="playing"){
+    clearTimeout(timer);
+    note(game.state==="won"?"You win! Restarting…":"Game over · Restarting…");
+    const id=generation;
+    timer=setTimeout(()=>{if(generation===id)safe(()=>play(current,connected&&!!writer))();},2500);
+  }
 }
 function move(dir){
   if(game?.state==="playing"){game.step(dir);drawScore(game.output);}
 }
 function pad(items){
-  const area=document.querySelector(".keys");area.replaceChildren();
+  const area=document.querySelector(".keys");area.replaceChildren();area.classList.remove("arcade");
   const valid=["left","up","down","right"];
   const fallback=valid.map((dir,i)=>({dir,label:["←","↑","↓","→"][i]}));
   controls=Array.isArray(items)?items.filter(it=>valid.includes(it?.dir)).slice(0,6):[];
@@ -158,8 +313,9 @@ function repeat(id,fn,ms){
 }
 async function play(item,output){
   stop();const id=generation;
-  if(output&&!writer)throw Error("Connecte le panneau, ou choisis Aperçu pour jouer sur cet appareil.");
+  if(output&&!writer)throw Error(item.type==="arcade"?"Connect a panel or choose Preview.":"Connecte le panneau, ou choisis Aperçu pour jouer sur cet appareil.");
   current=item;
+  if(item.type==="arcade"){tab("games");playArcade(item.name,output);return;}
   if(item.type==="demo"){
     const url="samples/"+item.name+".json";
     const p=Pixel.validate(await(await fetch(url)).json());
@@ -172,7 +328,7 @@ async function play(item,output){
   if(p?.mode==="game"){
     $("pad").hidden=false;
     game=Pixel.game(p);game.output=output;pad(p.controls);drawScore(output);
-    $("send").textContent="Jouer sur le panneau →";$("data").blur();
+    $("send").textContent="Play on panel →";$("data").blur();
     timer=setTimeout(()=>repeat(id,()=>move("tick"),p.tickMs),p.tickMs);
   }else if(p){
     let n=0;
@@ -220,17 +376,21 @@ async function load(file){
   }else grab(await createImageBitmap(file),100);
   await play({type:"image",frames,name:file.name},false);
 }
-for(const id of ["games","pick","clip"])$(id).onclick=()=>tab(id);
+for(const id of ["games","pick","clip"])$(id).onclick=safe(()=>{
+  if(id==="games"&&!arcade)return play({type:"arcade",name:selected},false);
+  if(id!=="games"&&arcade)stop();
+  tab(id);
+});
 $("file").onchange=safe(e=>load(e.target.files[0]));
 $("loadGame").onclick=()=>$("file").click();
 document.ondragover=e=>e.preventDefault();
 document.ondrop=safe(e=>{e.preventDefault();return load(e.dataTransfer.files[0])});
-$("stop").onclick=()=>{stop();note("Lecture arrêtée · Dernière image conservée.");};
+$("stop").onclick=()=>{stop();note(activeTab==="games"?"Stopped · Last frame kept":"Lecture arrêtée · Dernière image conservée.");};
 $("paste").onclick=safe(async()=>{$("data").value=await navigator.clipboard.readText();await play(Pixel.parse($("data").value),false);});
-for(const name of ["maze","rain"])$(name).onclick=safe(()=>play({type:"demo",name},false));
 function start(output){
   if(activeTab==="clip")return play(Pixel.parse($("data").value),output);
-  if(activeTab==="games"&&current?.type!=="demo")return play({type:"demo",name:"maze"},output);
+  if(activeTab==="games")return play({type:"arcade",name:selected},output);
+  if(activeTab==="pick"&&current?.type!=="image")throw Error("Choisis un fichier.");
   if(!current)throw Error("Choisis un fichier.");
   return play(current,output);
 }
@@ -264,7 +424,9 @@ if(query.has("text")){
   $("data").value=query.get("text").slice(0,120);
   if(/^[0-9a-f]{6}$/i.test(query.get("color")))$("ink").value="#"+query.get("color");
   safe(()=>start(false))();
-}else if(["maze","rain"].includes(query.get("game"))){tab("games");$(query.get("game")).click();}
+}else if(Arcade.entries.some(e=>e.id===query.get("game"))){
+  safe(()=>play({type:"arcade",name:query.get("game")},false))();
+}
 else{
   ctx.fillStyle="black";ctx.fillRect(0,0,64,16);
   const grad=ctx.createLinearGradient(9,0,55,0);

@@ -1,4 +1,6 @@
 {
+  "ipixel": 1,
+  "controls": null,
   "name": "Com\u00E8te",
   "mode": "animation",
   "tickMs": 300,

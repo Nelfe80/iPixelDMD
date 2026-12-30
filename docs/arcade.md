@@ -1,0 +1,79 @@
+# PixelH Arcade
+
+[Guide de la suite](../README.md) · [Jouer en ligne](https://nelfe80.github.io/iPixelDMD/#game=speed) · [Télécharger la version Windows](https://github.com/Nelfe80/iPixelDMD/releases/latest) · [Extension Chrome et ChatGPT](browser.md)
+
+![Aperçu de la console Windows avec Speed Pix](img/arcade.png)
+
+## Lancer une partie
+
+- **Sous Windows**, ouvrez **iPixel Arcade** dans le menu Démarrer ou lancez `bin\iPixelArcade.exe`. Vous pouvez jouer sans Bluetooth. Pour diffuser, choisissez un alias ou **Current Studio display**, puis cliquez sur **Play on panel**. Créez vos [associations et murs](windows.md#associations) dans Studio avant d’ouvrir Arcade. **Local preview** arrête la diffusion du jeu. **Déconnecter** dans Studio ou `iPixelDMD stop` libère la connexion du moteur.
+- **Dans le navigateur ou l’extension**, ouvrez **Arcade**. Les liens du tableau ouvrent directement l’aperçu. Pour jouer sur un panneau, cliquez sur **Connecter**, sélectionnez le bon appareil, puis utilisez **Play on panel**. La console Web s’adresse à un panneau 64 × 16 à la fois. Elle fonctionne sans application Windows.
+- **Start** ou une commande de jeu lance la boucle. Utilisez les flèches ou les touches à l’écran, **Espace** pour tirer, **P** pour suspendre ou reprendre et **R** pour revenir au départ. En quittant la fenêtre active, la partie se met en pause. Revenez et appuyez sur **P**.
+- Le texte des jeux est en anglais. Le joueur dispose de trois vies. Chaque jeu enchaîne les niveaux ou augmente la difficulté. Après **GAME OVER**, le panneau montre le score environ 2,5 secondes puis une nouvelle partie commence sur le même affichage. La meilleure marque **Best** reste dans le profil du navigateur, de l’extension ou dans `%LOCALAPPDATA%\iPixelDMD\scores` sous Windows. Ces trois espaces sont indépendants.
+
+## Manette et téléphone
+
+Avec une manette XInput sous Windows ou une [manette standard reconnue par le navigateur](https://developer.mozilla.org/en-US/docs/Web/API/Gamepad_API/Using_the_Gamepad_API), appuyez sur une touche pour l’activer. Utilisez la première manette détectée. La croix et le stick gauche donnent les directions. **A** ou la gâchette droite tire. **Start** lance la partie, la suspend ou la reprend. **B** revient au début, **Y** choisit le jeu suivant. Dans Pixotron, le stick droit vise indépendamment de la marche. Les projets à blocs acceptent les directions de la manette pendant la lecture.
+
+### Jouer directement sur mobile
+
+Sur Android, ouvrez [la console](https://nelfe80.github.io/iPixelDMD/#game=pixong) dans Chrome et maintenez les boutons tactiles pour jouer. Pour afficher la partie sur le DMD, libérez d’abord la connexion de l’application précédente. Utilisez **Connecter**, choisissez le panneau puis **Play on panel**. [Chrome pour Android prend en charge Web Bluetooth](https://developer.chrome.com/docs/capabilities/bluetooth). Sur iPhone et iPad, [Safari ne propose pas cette liaison](https://caniuse.com/web-bluetooth). L’aperçu local reste jouable. Pour contrôler le DMD avec ces appareils, utilisez le mode suivant.
+
+### Utiliser le téléphone comme manette du PC
+
+1. Connectez le téléphone et le PC à votre réseau privé de confiance. Lancez **iPixel Arcade** sur le PC. Vous pouvez d’abord sélectionner le DMD ou le mur avec **Play on panel**.
+2. Cliquez sur **Phone**. Si plusieurs interfaces réseau apparaissent, sélectionnez celle du réseau du téléphone et cliquez sur **Use network**.
+3. Dans les deux minutes, scannez le QR code avec le téléphone ou saisissez dans son navigateur l’adresse HTTP du PC indiquée sous le code puis le PIN à six chiffres. Gardez le QR et le PIN privés. Un seul téléphone peut rejoindre la partie. Le téléphone montre aussi une copie de la matrice.
+4. Touchez **Start**. Les flèches servent à se déplacer. **A** tire, la croix rose vise dans Pixotron. **Next** passe au jeu suivant. La manette du téléphone reste active quand Arcade perd le premier plan.
+5. **Stop phone** ferme la connexion et le serveur local. La fermeture de l’application ou la perte de la connexion met aussi fin à la session. Si le téléphone se verrouille, ouvrez à nouveau **Phone** pour obtenir un nouveau code.
+
+Le serveur écoute uniquement pendant le jumelage et la session, sur une adresse IPv4 privée et un port temporaire. HTTP et WebSocket ne sont pas chiffrés. Évitez les réseaux publics. Sous Windows, si le pare-feu demande un accès, limitez-le au réseau privé de confiance. N’ouvrez aucun port sur le routeur. Un réseau invité qui isole les appareils empêche cette connexion.
+
+### Luminosité
+
+Pour régler les LED dans Arcade, activez **Play on panel**, déplacez le curseur et choisissez **Set brightness**. Dans le navigateur, le curseur apparaît après connexion. Cliquez sur **Apply** ou **Appliquer**. Les deux curseurs proposent 20 % au départ. Seul un clic applique cette consigne au panneau. La luminosité réelle n’est pas lue au démarrage.
+
+## Jeux
+
+| Jeu | Commande et principe |
+| --- | --- |
+| [Speed Pix](https://nelfe80.github.io/iPixelDMD/#game=speed) | Évitez les voitures avec ← → et changez de rapport avec ↑ ↓. Visez les losanges. |
+| [Night Pixer](https://nelfe80.github.io/iPixelDMD/#game=night) | Suivez les poteaux en perspective. Maintenez ↑ pour accélérer et ↓ pour freiner dans les courbes. |
+| [Pixong](https://nelfe80.github.io/iPixelDMD/#game=pixong) | Défendez le côté gauche avec ↑ ↓ face au robot. Les extrémités de la raquette accentuent l’angle du renvoi. |
+| [Pixout](https://nelfe80.github.io/iPixelDMD/#game=pixout) | Utilisez ↑ ↓ pour percer le mur de trois colonnes de cinq briques. Un mur complet revient après la dernière brique. |
+| [Pixteroids](https://nelfe80.github.io/iPixelDMD/#game=pixteroids) | Tournez avec ← → et poussez avec ↑. Tirez sur les roches puis sur les fragments. Les bords communiquent. |
+| [Pix War](https://nelfe80.github.io/iPixelDMD/#game=pixwar) | Le radar de gauche complète la vue du couloir. Tournez avec ← →, avancez ou reculez avec ↑ ↓ et tirez dans l’axe. |
+| [Pix Invaders](https://nelfe80.github.io/iPixelDMD/#game=invaders) | Montez ou descendez à gauche, tirez vers la droite. Les abris verts se détériorent après chaque impact. |
+| [Lunar Pixer](https://nelfe80.github.io/iPixelDMD/#game=lunar) | Corrigez la dérive avec ← → et ralentissez la chute avec ↑. Les deux pieds doivent se poser entre les repères à faible vitesse. |
+| [Pix-Man](https://nelfe80.github.io/iPixelDMD/#game=pixman) | Déplacez le pilote jaune de 3 × 3 sur les quatre pistes. Une batterie permet de renverser la poursuite pendant quatre secondes. |
+| [Sea Pix](https://nelfe80.github.io/iPixelDMD/#game=seapix) | Déplacez le sous-marin avec ← →. Visez devant les navires. Évitez les mines et anticipez le rechargement après quatre torpilles. |
+| [Pixade](https://nelfe80.github.io/iPixelDMD/#game=pixade) | Pilotez la trace vert clair avec les flèches pour enfermer le rival sans toucher un mur. |
+| [Pixlaga](https://nelfe80.github.io/iPixelDMD/#game=pixlaga) | Esquivez les piqués avec ↑ ↓, touchez deux fois le chef vert et récupérez l’allié bleu pour doubler le tir. |
+| [Pixotron](https://nelfe80.github.io/iPixelDMD/#game=pixotron) | Marchez avec les flèches, visez avec ZQSD ou WASD et sauvez les silhouettes roses. Sans visée manuelle, le tir cible le robot le plus proche. |
+
+Le format logique commun est de 64 colonnes sur 16 lignes. Les raquettes de Pixong et Pixout mesurent 2 × 6 LED et leur balle 2 × 2. La suite Windows redimensionne ce plateau à la surface du mur avant la découpe. Un mur 128 × 32 double les deux axes. Un rapport différent étire le dessin. Les cases absentes d’un mur irrégulier créent des zones invisibles. Le débit réel et la latence dépendent du Bluetooth. La dernière image disponible remplace les images en attente.
+
+Les programmes tournent sur l’appareil de jeu, qui doit rester allumé et à portée du panneau. Les règles et graphismes de ces adaptations LED sont intégrés dans `docs/arcade.js`. Les jeux utilisent les couleurs et les principes visuels de PixelH, notamment le tracé blanc des jeux vectoriels, les couloirs verts et le bleu de Sea Pix.
+
+## Commandes pour une IA
+
+Depuis le dossier où se trouvent `bin` et `docs`, essayez les commandes suivantes.
+
+```powershell
+$a = ".\bin\iPixelArcade.exe"
+& $a list
+& $a play pixout
+& $a simulate pixong "up*3,tick*12,down*4"
+& $a simulate pixotron "left+aimRight*20,up*3"
+& $a send speed "right*2,up,tick*4"
+```
+
+`list` indique le nom court `id`, le pas en millisecondes `ms` et les commandes disponibles. `play` ouvre la console. `simulate` renvoie les lignes du plateau, l’état, le score, les vies, le niveau et le numéro de partie. `send` envoie une seule image du résultat à la cible Windows active. Les commandes acceptent `left`, `right`, `up`, `down`, `action` et `tick` pour un pas sans touche. Dans Pixotron, ajoutez `aimLeft`, `aimRight`, `aimUp` ou `aimDown`. Le signe `+` combine deux commandes, `*` répète la combinaison.
+
+Dans la console Web ou via le mode Auto de l’extension, faites produire à ChatGPT un seul bloc JSON comme celui-ci. Le nom est la valeur placée après `#game=` dans les liens du tableau.
+
+```json
+{"ipixel":1,"type":"arcade","name":"pixlaga"}
+```
+
+Le jeu s’ouvre prêt à jouer. Une première touche lance la partie. Le mode Auto exige une autorisation dans une conversation déterminée. Pour programmer un autre jeu, utilisez le [format de projets à blocs](maker.md) et ses contrôles personnalisés.

@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AssemblyName>iPixelArcade</AssemblyName>
+    <Version>0.1.0</Version>
+    <RootNamespace>IPixelDmd</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\Core\*.cs"/>
+    <Compile Include="..\maker\Project.cs" Link="Project.cs"/>
+    <Page Include="..\Core\Theme.xaml" Link="Theme.xaml"/>
+    <EmbeddedResource Include="..\docs\arcade.js" LogicalName="arcade.js"/>
+    <PackageReference Include="Jint" Version="4.19.0"/>
+    <FrameworkReference Include="Microsoft.AspNetCore.App"/>
+    <PackageReference Include="QRCoder" Version="1.10.0"/>
+    <EmbeddedResource Include="phone.html" LogicalName="phone.html"/>
+  </ItemGroup>
+</Project>

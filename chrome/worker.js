@@ -1,5 +1,5 @@
 "use strict";
-importScripts("pixel.js");
+importScripts("arcade.js","pixel.js");
 const session=chrome.storage.session;
 const patterns=["https://chatgpt.com/*","https://www.chatgpt.com/*"];
 const url=chrome.runtime.getURL("index.html");
@@ -110,7 +110,7 @@ chrome.runtime.onMessage.addListener((msg,sender,answer)=>{
       if(msg.command==="push" && typeof msg.raw==="string" && msg.raw.length<=150000){
         const command=Pixel.parse(msg.raw,true);
         await chrome.runtime.sendMessage({target:"receiver",raw:msg.raw,auto:true});
-        if(command.project?.mode==="game" || ["maze","rain"].includes(command.name))
+        if(command.project?.mode==="game" || command.type==="arcade")
           await chrome.tabs.update(s.tabId,{active:true});
       }
     }

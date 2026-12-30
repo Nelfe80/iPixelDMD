@@ -20,14 +20,14 @@ internal sealed class Cel
         var line=Rows[y].ToCharArray(); line[x]=c; Rows[y]=new string(line);
     }
     public Cel Clone()=>new(){Ms=Ms,Rows=(string[])Rows.Clone()};
-    public Frame Draw()
+    public Frame Draw(int[]? palette=null)
     {
         byte[] rgb=new byte[64*16*3];
         int i=0;
         foreach(var line in Rows)
         foreach(char c in line)
         {
-            int v=Project.Inks[Math.Max(0,Project.Symbols.IndexOf(c))];
+            int v=(palette??Project.Inks)[Math.Max(0,Project.Symbols.IndexOf(c))];
             rgb[i++]=(byte)(v>>16);rgb[i++]=(byte)(v>>8);rgb[i++]=(byte)v;
         }
         return new(Project.Size,rgb,Ms);
@@ -129,30 +129,11 @@ internal sealed class Project
             }
             return p;
         }
-        if(kind is not ("maze" or "rain")) throw new ArgumentException("Choisis gif, demo, maze ou rain.");
-        p.Mode="game";p.Name=kind=="maze"?"Chasse aux étoiles":"Pluie de pixels";
-        p.Blocks=[new("left","left"),new("right","right")];
-        var board=p.Frames[0];
-        if(kind=="maze")
-        {
-            p.Blocks.AddRange([new("up","up"),new("down","down")]);
-            for(int x=0;x<64;x++){board.Put(x,0,'#');board.Put(x,15,'#');}
-            for(int y=1;y<15;y++){board.Put(0,y,'#');board.Put(63,y,'#');}
-            for(int n=1;n<6;n++)
-            {
-                for(int y=0;y<10;y++) board.Put(n*10,y+(n%2==1?1:5),'#');
-                board.Put(n*10-3,n%2==1?12:3,'*');
-                board.Put(n*10+4,7,'!');
-            }
-            board.Put(3,7,'@');board.Put(4,7,'*');board.Put(60,8,'*');
-        }
-        else
-        {
-            p.TickMs=360; p.Blocks.Add(new("tick","fall")); board.Put(32,15,'@');
-            for(int i=0;i<10;i++) board.Put(20+(i*7)%23,i%13,i%3==0?'!':'*');
-            board.Put(32,12,'*');
-        }
-        p.Blocks.AddRange([new("star","collect"),new("danger","lose"),new("empty","win")]);
+        if(kind!="game")throw new ArgumentException("Choisis game, gif ou demo.");
+        p.Mode="game";p.Name="Mon jeu";
+        p.Frames[0].Put(32,8,'@');
+        p.Blocks=[new("left","left"),new("right","right"),new("up","up"),new("down","down"),
+            new("star","collect"),new("danger","lose")];
         return p;
     }
 }
