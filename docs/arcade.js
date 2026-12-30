@@ -2,9 +2,9 @@
 // PixelH for iPixel. All games use a fixed clock, the Maker palette and a
 // 64 × 16 framebuffer. Hosts supply a bitmask, never an executable project.
 const Arcade=(()=>{
-  const buttons={left:1,right:2,up:4,down:8,action:16,aimLeft:32,aimRight:64,aimUp:128,aimDown:256};
+  const buttons={left:1,right:2,up:4,down:8,action:16,aimLeft:32,aimRight:64,aimUp:128,aimDown:256,bomb:4096};
   const titles=[
-    ["speed",1979,"Speed Pix","Dodge traffic and collect diamonds. Steer with ← → and shift gears with ↑ ↓.","lrud","",95,traffic],
+    ["speed",1979,"Speed Pix","Dodge traffic and collect diamonds. Steer with ← → and shift gears with ↑ ↓.","lrud","",80,traffic],
     ["pixteroids",1979,"Pixteroids","Break the rocks. Turn with ← →, thrust with ↑ and hold Space to fire.","lrua","Fire",100,space],
     ["night",1976,"Night Pixer","Follow the roadside posts. Steer with ← →, hold ↑ to accelerate or ↓ to brake.","lrud","",90,night],
     ["pixong",1972,"Pixong","Move with ↑ ↓. Each return speeds up the ball. Aim with the tips or swing as you hit. Pass the gate for a bonus.","ud","",85,pixong],
@@ -18,7 +18,10 @@ const Arcade=(()=>{
     ["pixlaga",1981,"Pixlaga","Dodge diving squadrons with ↑ ↓. Hit the green carrier twice and catch the blue wing for twin fire.","uda","Fire",100,squad],
     ["pixotron",1982,"Pixotron","Save the pink crew. Move with the arrows. Aim with ZQSD or WASD, or let auto-fire target the nearest robot.","lrud","",105,arena],
     ["pixix",1981,"Pixix","Use the arrows to draw from safe ground and back. Claim 75%. Dodge the spinner and the red rim spark.","lrud","",90,territory],
-    ["pixile",1980,"Pixile Command","Aim with the arrows. Fire with Space ahead of the white tips. Chain bursts to save the six blue cities.","lruda","Fire",95,command]
+    ["pixile",1980,"Pixile Command","Aim with the arrows. Fire with Space ahead of the white tips. Chain bursts to save the six blue cities.","lruda","Fire",95,command],
+    ["pixfight",1975,"Pix Fight","Dodge with ↑ ↓, aim with ← → and fire with Space. Shoot through the cactus or bank a shot off the edge.","lruda","Fire",95,showdown],
+    ["pixcus",1977,"Pixcus","Move with ← → and flip with Space. Catch each acrobat on the raised end. Bounce high to pop 16 balloons.","lra","Flip",90,seesaw],
+    ["pixramble",1981,"Pixramble","Fly with the arrows. Fire with Space and drop bombs with X. Hit yellow tanks to refuel.","lrudab","Fire",90,canyon]
   ];
   // PixelH display tints, applied only to these games. Maker files always
   // use the standard palette, regardless of the previous game.
@@ -35,7 +38,10 @@ const Arcade=(()=>{
     seapix:{d:blue,i:"3975c9"},pixade:{e:"4dff5a",i:"1c9a35",h:"19642c"},
     pixlaga:{f:"ff9ad0","#":"4080ff","!":"ff4040"},pixotron:{f:"ff40ff","!":"ff3030",e:"40ff40",d:"40ffff","*":"ffff40"},
     pixix:{k:"c8d6e0",i:"108080",j:"a02818","!":"ff4040","*":"ffff40",e:"40ff40","#":"40ffff",f:"ff60ff",b:"ff8020"},
-    pixile:{d:"e0c020",h:"2040ff","#":"2060ff",i:"40a0ff","@":"40ffff","!":"ff2020","*":"ffff40",b:"ff8218",j:"8a7010",g:"902044",e:"40ff40",f:"ff40ff"}
+    pixile:{d:"e0c020",h:"2040ff","#":"2060ff",i:"40a0ff","@":"40ffff","!":"ff2020","*":"ffff40",b:"ff8218",j:"8a7010",g:"902044",e:"40ff40",f:"ff40ff"},
+    pixfight:{"*":"ffe81a",a:"fff8a0",e:"f1c531","!":"ffe81a"},
+    pixcus:{"@":white,a:white,e:white,k:"c1c6d0",i:ice,j:ice,h:dim,"!":white},
+    pixramble:{"#":"0000e0",e:"00a020",c:"8000d0",g:"b03000",a:white,d:"40ffff",b:"ff8820","*":"ffdc18","!":"ff2c24",j:"bc3828"}
   };
   const entries=titles.map(([id,year,name,goal,keys,action,ms])=>({
     id,year,name,goal,ms,action,colors:tints[id],
@@ -150,7 +156,7 @@ const Arcade=(()=>{
       if(k.pressed&4)gear=Math.min(4,gear+1);
       if(k.pressed&8)gear=Math.max(1,gear-1);
       x=clamp(x+k.x*.25,-1.23,1.23);
-      const speed=.012+.005*gear+Math.min(.014,travel*.0005);
+      const speed=1.25*(.012+.005*gear+Math.min(.014,travel*.0005));
       travel+=speed;next-=speed;flash=Math.max(0,flash-1);
       if(next<=0){
         const pos=g.rand(3)-1;
@@ -811,6 +817,245 @@ const Arcade=(()=>{
       for(const b of bots)d.sprite(b.x-1,b.y-1,"!e!","!!!","!.!");
       for(const b of shots)d.line(b.x,b.y,b.x-b.dx,b.y-b.dy,c);
       d.sprite(x-1,y-1,".a.","@a@","a.a");
+    }};
+  }
+
+  // A six-round cylinder and an independent seven-position gun arm.
+  // Bullets cross each LED in turn, chipping away at the cactus.
+  function showdown(g,d){
+    const gold="*",edge=1,bottom=15;
+    let left,right,shots,cacti,wagon,wait=0,aimDelay=0,won=false;
+    const gun=(x,dir)=>({x,dir,y:8,tilt:0,rounds:6,cool:dir===1?0:14});
+    function roundStart(){
+      left=gun(4,1);right=gun(59,-1);shots=[];aimDelay=0;cacti=new Set();
+      function cactus(x,y){
+        const shape=["..x..","..x.x","x.x.x","x.xxx","xxx..","..x..","..x.."];
+        shape.forEach((s,j)=>{for(let i=0;i<5;i++)if(s[i]==="x")cacti.add(64*(y+j-3)+x+i-2);});
+      }
+      if(g.stage===1)cactus(32,8);
+      else{cactus(23,5);cactus(41,11);}
+      wagon=g.stage>=3?8:null;stats();
+    }
+    function stats(){
+      g.detail=wait?(won?"Duel won":"Hit!"):(left.rounds?"Ammo "+left.rounds+"/6":"Reloading")+" · Aim "+
+        (left.tilt===0?"level":abs(left.tilt)+(left.tilt<0?" up":" down"));
+    }
+    function fire(f){
+      if(f.cool>0)return;
+      const slope=f.tilt*.115;
+      shots.push({x:f.x+5*f.dir,y:f.y+slope*5,dx:f.dir,dy:slope});
+      f.cool=--f.rounds?(f===left?5:Math.max(8,17-g.stage)):23;
+    }
+    function outfit(f){
+      const x=f.x,y=f.y;
+      if(wait&&won===(f===right)){
+        d.sprite(x-3,y+1,"..***..","*******");return;
+      }
+      d.sprite(x-2,y-3,f===left?".***.":".*.*.","*****",".***.","..*..",".***.",".*.*.");
+      d.line(x,y,x+4*f.dir,y+f.tilt*.55,"a");
+      d.dot(x+5*f.dir,y+f.tilt*.55,"a");
+      for(let i=0;i<f.rounds;i++)d.dot((f.dir===1?1:62)+f.dir*2*i,0,"e");
+    }
+    roundStart();
+    return {tick(k){
+      if(wait){if(--wait===0){if(won)g.stage++;roundStart();}return;}
+      for(const f of [left,right])if(f.cool&&--f.cool===0&&!f.rounds)f.rounds=6;
+      left.y=clamp(left.y+k.y,4,13);
+      if(!k.x)aimDelay=0;
+      else if(!aimDelay||k.pressed&3){left.tilt=clamp(left.tilt+k.x,-3,3);aimDelay=2;}
+      else aimDelay--;
+      if(k.a)fire(left);
+      if(g.t%Math.max(3,7-Math.floor(g.stage/2))===0){
+        const step=g.rand(3)-1;
+        right.y=clamp(right.y+step,4,13);
+      }
+      const aim=clamp(round((left.y-right.y)/6),-3,3);
+      if(g.t%3===0)right.tilt+=sign(aim-right.tilt);
+      fire(right);
+      if(wagon!==null)wagon=8+round(5*Math.sin(g.t*.06));
+      for(const shot of shots){
+        // Three substeps for the player, two for the robot.
+        for(let i=0;i<(shot.dx>0?3:2);i++){
+          shot.x+=shot.dx;shot.y+=shot.dy;
+          if(shot.y<edge||shot.y>bottom){
+            shot.y=shot.y<edge?2*edge-shot.y:2*bottom-shot.y;shot.dy=-shot.dy;
+          }
+          const cell=round(shot.y)*64+shot.x;
+          if(cacti.has(cell)){
+            cacti.delete(cell);
+            for(const step of [-64,64,-1,1])cacti.delete(cell+step);
+            shot.done=true;break;
+          }
+          if(wagon!==null&&abs(shot.x-32)<=2&&abs(shot.y-wagon)<=1){shot.done=true;break;}
+          const target=shot.dx>0?right:left;
+          if(abs(shot.x-target.x)<=1&&round(shot.y)>=target.y-3&&round(shot.y)<=target.y+2){
+            shot.done=true;
+            if(target===left&&!g.crash())break;
+            won=target===right;if(won)g.score+=150+left.rounds*10;
+            wait=10;shots=[];stats();return;
+          }
+        }
+      }
+      shots=shots.filter(s=>!s.done&&s.x>=0&&s.x<64);stats();
+    },draw(){
+      for(const n of cacti)d.dot(n%64,Math.floor(n/64),gold);
+      if(wagon!==null)d.sprite(30,wagon-1,"*****","*****",".*.*.");
+      outfit(left);outfit(right);
+      for(const s of shots)d.bar(s.x-(s.dx>0?1:0),s.y,2,1,"a");
+    }};
+  }
+
+  // The airborne acrobat launches their partner from the other end.
+  // Moving the pivot changes the lever arm and hence the height of flight.
+  function seesaw(g,d){
+    const goal=16;
+    let pivot,raised,x,y,vx,vy,balls,hits,limit,partner,wait=0,clear=false,pace;
+    function stats(){g.detail=wait?(clear?"Ring clear":"Miss!"):"Balloons "+hits+" / "+goal;}
+    function drop(){
+      x=pivot+raised*4;y=9.5;vx=-raised*.5;vy=0;limit=0;
+    }
+    function ring(){
+      pivot=32;raised=-1;partner=hits=0;pace=Math.min(1.45,1+.05*(g.stage-1));
+      balls=seq(36).map(i=>({x:2+(i%12)*5+(Math.floor(i/12)%2)*2,y:1+3*Math.floor(i/12)}));
+      drop();stats();
+    }
+    function clown(cx,cy,air,id){
+      const color=air?"a":"i";
+      d.dot(cx,cy-1,color);
+      d.bar(cx-1,cy,3,1,air?"e":"j");
+      if(id)d.dot(cx,cy+1,color);
+      else{d.dot(cx-1,cy+1,color);d.dot(cx+1,cy+1,color);}
+    }
+    ring();
+    return {tick(k){
+      if(wait){if(--wait===0){if(clear){g.stage++;ring();}else{drop();stats();}}return;}
+      pivot=clamp(pivot+k.x,7,56);
+      if(k.pressed&16)raised*=-1;
+      for(const b of balls)b.x=2+mod(b.x-2+(b.y===4?-.24:.2)*pace,60);
+      for(let step=0;step<2;step++){
+        const dt=pace*.5;
+        x+=vx*dt;y+=vy*dt+.055*dt*dt;vy+=.11*dt;
+        if(x<2||x>61){x=x<2?4-x:122-x;vx=-vx;}
+        if(y<1.5){y=1.5;vy=abs(vy);}
+        if(vy<0){
+          const n=balls.findIndex(b=>abs(b.x-x)<1.9&&abs(b.y-y+1)<1.2);
+          if(n>=0){
+            balls.splice(n,1);hits++;g.score+=20;
+            if(--limit<=0)vy=.18;
+            if(hits>=goal){g.score+=200;clear=true;wait=10;break;}
+          }
+        }
+        if(y<11.5||vy<=0)continue;
+        const contact=(x-pivot)*raised;
+        if(contact>=-.5&&contact<=7.5){
+          const leverage=clamp(contact/6,0,1);
+          x=pivot-raised*5;y=11.4;raised*=-1;partner=1-partner;
+          vx=(g.rand(64)<x?-1:1)*(.47+g.rand(32)/100);
+          vy=-(1.17+.42*leverage);limit=1+round(leverage*2);
+        }else{
+          if(g.crash()){wait=8;clear=false;}else drop();
+        }
+        break;
+      }
+      stats();
+    },draw(){
+      for(const b of balls)d.sprite(round(b.x)-1,b.y-1,".k.","kkk",".h.");
+      d.line(pivot-raised*6,15,pivot+raised*6,13,"e");
+      d.bar(pivot-1,15,3,1,"h");d.dot(pivot,14,"h");
+      d.dot(pivot+raised*6,13,"@");
+      clown(pivot-raised*5,13,false,1-partner);
+      if(!wait||clear)clown(round(x),round(y),true,partner);
+      else d.sprite(round(x)-1,12,"!.!",".!.","!.!");
+    }};
+  }
+
+  // Terrain and launch sites share world coordinates. Projectiles move
+  // relative to the screen, including the initial drift of a falling bomb.
+  function canyon(g,d){
+    const terrain=["#","e","c","g"];
+    const floor=u=>round(13+1.35*Math.sin(u*.13)+.8*Math.sin(u*.24));
+    const roof=u=>round(2+.95*Math.sin(u*.105)+.65*Math.sin(u*.18));
+    let scroll=0,x=10,y=7,fuel=70,tanks=0,gun=0,rack=0,next=25;
+    let sites=[],shots=[],bursts=[];
+    function populate(){
+      while(next<scroll+68){
+        const tank=(next-25)%30===0;
+        sites.push({u:next,y:floor(next)-2,tank,flying:false});
+        next+=15;
+      }
+    }
+    function stats(){g.detail="Fuel "+Math.ceil(fuel)+"% · Tanks "+tanks;}
+    function burst(x,y){bursts.push({x,y,life:5});}
+    function crash(){
+      if(!g.crash())return;
+      burst(x,y);x=10;y=7;fuel=70;
+    }
+    populate();stats();
+    return {tick(k){
+      const speed=1+Math.min(.6,(g.stage-1)*.08);
+      scroll+=speed;g.stage=1+Math.floor(scroll/120);
+      if(g.t%3===0)g.score++;
+      x=clamp(x+k.x,4,34);y=clamp(y+k.y,2,14);
+      fuel-=.5;
+      for(const b of bursts){b.life--;b.x-=speed;}
+      bursts=bursts.filter(b=>b.life);
+      populate();
+      for(const s of sites){
+        const gap=s.u-scroll-x;
+        if(!s.tank&&gap>0&&gap<17&&g.t%3===0)s.flying=true;
+        if(s.flying)s.y-=.53;
+      }
+      if(gun)gun--;
+      if(rack)rack--;
+      if(k.a&&!gun){shots.push({x:x+2,y,bomb:false});gun=4;}
+      if((k.mask&buttons.bomb)&&!rack){shots.push({x,y:y+1,bomb:true,vy:.24});rack=6;}
+      for(const p of shots){
+        // Step across every LED so narrow launchers cannot be skipped.
+        const n=p.bomb?2:3;
+        if(p.bomb)p.vy+=.27;
+        for(let i=0;i<n;i++){
+          p.x+=p.bomb ? .32 : 1;
+          if(p.bomb)p.y+=p.vy/n;
+          const u=p.x+scroll;
+          const hit=sites.find(s=>!s.dead&&abs(u-s.u)<(s.tank?2:1.5)&&abs(s.y-p.y)<1.6);
+          if(hit){
+            hit.dead=p.dead=true;burst(hit.u-scroll,hit.y);
+            if(hit.tank){tanks++;fuel=Math.min(100,fuel+26);g.score+=100;}
+            else g.score+=50;
+            break;
+          }
+          if(p.x>63||p.y>=floor(u)||p.y<=roof(u)){p.dead=true;break;}
+        }
+      }
+      shots=shots.filter(p=>!p.dead);
+      sites=sites.filter(s=>!s.dead&&s.u>=scroll-2&&s.y>roof(s.u));
+      const u=scroll+x;
+      if(fuel<=0||y-1<=roof(u)||y+1>=floor(u)||
+        sites.some(s=>abs(s.u-u)<3.5&&abs(s.y-y)<2.5))crash();
+      stats();
+    },draw(){
+      const color=terrain[(g.stage-1)%terrain.length];
+      for(let i=0;i<64;i++){
+        const u=scroll+i,hi=roof(u),lo=floor(u);
+        d.bar(i,1,1,hi,color);d.bar(i,lo,1,16-lo,color);
+        d.dot(i,lo,"b");d.dot(i,hi,"j");
+      }
+      for(const s of sites){
+        const sx=round(s.u-scroll);
+        if(s.tank)d.sprite(sx-1,s.y-1,".*.","*e*","***");
+        else d.sprite(sx-1,round(s.y)-1,".!.",".a.","!.!");
+      }
+      for(const p of shots){
+        if(p.bomb)d.sprite(p.x,p.y-1,"b","*");
+        else d.bar(p.x-1,p.y,2,1,"d");
+      }
+      for(const b of bursts){
+        const r=1+(5-b.life)%3;
+        for(const v of [-1,1])d.line(b.x-r,b.y-r*v,b.x+r,b.y+r*v,b.life%2?"!":"*");
+      }
+      d.sprite(x-2,y-1,".ad..","aaaaa",".aa..");
+      d.dot(x-3,y,g.t%2?"!":"b");
+      d.bar(0,0,Math.ceil(fuel/5),1,fuel<20?"!":"*");
     }};
   }
 

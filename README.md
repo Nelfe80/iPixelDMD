@@ -18,7 +18,7 @@ Pilotez un panneau **iPixel Color** depuis Windows, RetroBat Marquee Manager ou 
 | [iPixelDMD](docs/windows.md) | CLI, moteur Bluetooth, texte défilant, suivi de fichiers, trames RVB et vidéos |
 | [iPixel Studio](docs/windows.md#studio) | Images, GIF, textes, guichet ouvert ou fermé, horloge et luminosité |
 | [iPixel Maker](docs/maker.md) | Éditeur de pixels, animations GIF, petits jeux à blocs, simulation et CLI JSON |
-| [iPixel Arcade](docs/arcade.md) | 15 jeux PixelH en anglais, redémarrage automatique et records locaux |
+| [iPixel Arcade](docs/arcade.md) | 18 jeux PixelH en anglais, redémarrage automatique et records locaux |
 | [iPixel Live](docs/live.md) | Sources météo, crypto, bourse, heure, fichiers et API personnalisées |
 | [Marquee Manager](docs/marquee.md) | DLL 32 et 64 bits, rendu logique 128 × 32, installation réversible |
 | [iPixel Web et Chrome](docs/browser.md) | Jouer et afficher les créations d’un assistant depuis le navigateur, sans moteur Windows |
@@ -48,7 +48,9 @@ Le navigateur ou le PC exécute le jeu. Le panneau reçoit les images. Pour essa
 
 [Manette, téléphone et luminosité](docs/arcade.md#manette-et-téléphone) · [Jouer directement sur mobile](docs/arcade.md#jouer-directement-sur-mobile) · [Utiliser le téléphone comme manette du PC](docs/arcade.md#utiliser-le-téléphone-comme-manette-du-pc)
 
-![Les quinze jeux PixelH dans iPixel Arcade](docs/img/arcade.png)
+![Les dix-huit jeux PixelH dans iPixel Arcade](docs/img/arcade.png)
+
+Les trois derniers jeux sont [Pix Fight](https://nelfe80.github.io/iPixelDMD/#game=pixfight), [Pixcus](https://nelfe80.github.io/iPixelDMD/#game=pixcus) et [Pixramble](https://nelfe80.github.io/iPixelDMD/#game=pixramble).
 
 Sous Windows, lancez **iPixel Arcade** depuis le menu Démarrer. Dans [iPixel Web](https://nelfe80.github.io/iPixelDMD/#game=pixman) ou dans l’extension, ouvrez **Arcade**. Choisissez un jeu, puis **Play on panel** pour l’afficher aussi sur le panneau connecté. La première touche ou **Start** lance la partie. **P** suspend ou reprend le jeu. Après les trois vies, la partie suivante démarre toute seule. [Catalogue, commandes et automatisation](docs/arcade.md).
 

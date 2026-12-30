@@ -31,7 +31,7 @@ internal sealed partial class ArcadeWindow:Window
     private Frame? _waiting;
     private int _epoch;
     private static readonly (string Name,int Key,string Label)[] Controls=[
-        ("left",1,"←"),("up",4,"↑"),("down",8,"↓"),("right",2,"→"),("action",16,"Space"),
+        ("left",1,"←"),("up",4,"↑"),("down",8,"↓"),("right",2,"→"),("action",16,"Space"),("bomb",Gamepad.Bomb,"Bomb   X"),
         ("aimLeft",32,"←"),("aimUp",128,"↑"),("aimDown",256,"↓"),("aimRight",64,"→")];
     public ArcadeWindow(ArcadeRuntime engine,string id)
     {
@@ -54,7 +54,7 @@ internal sealed partial class ArcadeWindow:Window
             _engine.Select(title.Id);
             var shot=_engine.Snapshot().Draw(title);
             var b=Btn("",()=>Choose(title.Id));b.Height=60;b.Padding=new Thickness(3);
-            var mini=new Image{Source=Leds.Draw(shot,4),Width=106,Height=25};
+            var mini=new Image{Source=Leds.Draw(shot,4),Width=90,Height=23};
             var caption=Label(title.Name,13,0xE2ECFA,true);
             caption.Margin=new Thickness(2,3,2,3);
             var legend=new Viewbox{Child=caption,Stretch=Stretch.Uniform,StretchDirection=StretchDirection.DownOnly,
@@ -94,7 +94,7 @@ internal sealed partial class ArcadeWindow:Window
         Closed+=async(_,_)=>{_closed=true;_timer.Stop();_waiting=null;_epoch++;Save();await PhoneOff();};
         Choose(id);
     }
-    private static int Bit(Key key)=>key switch{Key.Left=>1,Key.Right=>2,Key.Up=>4,Key.Down=>8,Key.Space=>16,
+    private static int Bit(Key key)=>key switch{Key.Left=>1,Key.Right=>2,Key.Up=>4,Key.Down=>8,Key.Space=>16,Key.X=>Gamepad.Bomb,
         Key.Q or Key.A=>32,Key.D=>64,Key.Z or Key.W=>128,Key.S=>256,_=>0};
     private string RecordFile=>Path.Combine(Path.GetDirectoryName(Control.SettingsFile)!,"scores",_game.Id+".txt");
     private void Save()
@@ -120,8 +120,8 @@ internal sealed partial class ArcadeWindow:Window
         foreach(var c in Controls.Where(c=>_game.Controls.Contains(c.Name))){
             if(c.Key==32)_pad.Children.Add(Label("Aim",13));
             _valid|=c.Key;
-            var b=Btn(c.Key==16?_game.Action+"   Space":c.Label,()=>{},c.Key>16?0x804176:0x344259,c.Key==16?128:60);
-            b.Height=42;b.FontSize=c.Key==16?14:22;b.Focusable=false;
+            var b=Btn(c.Key==16?_game.Action+"   Space":c.Label,()=>{},c.Key>16?0x804176:0x344259,c.Key==16?128:c.Key==Gamepad.Bomb?105:60);
+            b.Height=42;b.FontSize=c.Key is 16 or Gamepad.Bomb?14:22;b.Focusable=false;
             b.PreviewMouseLeftButtonDown+=(_,e)=>{b.CaptureMouse();Press(c.Key);e.Handled=true;};
             b.PreviewMouseLeftButtonUp+=(_,e)=>{b.ReleaseMouseCapture();_held&=~c.Key;e.Handled=true;};
             b.LostMouseCapture+=(_,_)=>_held&=~c.Key;

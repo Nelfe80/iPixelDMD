@@ -33,11 +33,13 @@ input[type=file]{max-width:100%}.keys{display:flex;gap:6px}.keys button{font-siz
 .brightness{margin-top:5px;flex-wrap:wrap}.brightness label{flex:1}.brightness input{width:80px;flex:1;accent-color:var(--mint)}
 #gamepad.connected{color:var(--mint)}
 .keys.arcade{flex:1;user-select:none;touch-action:none;gap:8px}.keys.arcade button{height:54px}
-.keys .action{background:var(--mint);color:#082d23;margin-left:auto}
+.keys .bomb{background:#ffbf48;color:#362505}.keys .action{background:var(--mint);color:#082d23;margin-left:auto}
 @media(pointer:coarse),(max-width:640px){
   #pad .keys.arcade{min-width:100%;margin-bottom:6px}
   .keys.arcade button{flex:1;max-width:25%;font-size:23px}
-  .keys.arcade .action{font-size:16px;flex:1.5}
+  .keys.arcade .action,.keys.arcade .bomb{font-size:16px;flex:1.5;padding:6px}
+  .keys.arcade:has(.bomb){display:grid;grid-template-columns:repeat(4,1fr) repeat(2,1.55fr)}
+  .keys.arcade:has(.bomb) button{width:100%;min-width:0;max-width:none;padding:3px}
   .keys.arcade .aim{padding:4px;flex-basis:20%;font-size:15px}
   #arcadeActions{width:100%}#arcadeActions button{flex:1}
   #goal{margin:5px 0 10px}.keys.arcade{gap:5px}

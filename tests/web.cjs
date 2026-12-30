@@ -7,6 +7,10 @@ const fake={buttons:Array.from({length:16},(_,i)=>({pressed:[0,9,12].includes(i)
 assert.equal(Pixel.controller(fake),1|4|16|256|512);
 assert.equal(Pixel.controller({buttons:[],axes:[0,.05,.1,-.12]}),0);
 assert.equal(Pixel.controller(null),0);
+for(const buttons of [[0,2],[6,7]]){
+  const pair={buttons:fake.buttons.map((_,i)=>({pressed:buttons.includes(i)})),axes:[0,0,0,0]};
+  assert.equal(Pixel.controller(pair),Arcade.buttons.action|Arcade.buttons.bomb);
+}
 const demo=require("../docs/samples/demo.json");
 const rows=Array(16).fill(".".repeat(64));
 rows[7]="...@*".padEnd(64,".");

@@ -113,7 +113,7 @@ internal sealed class PhonePad:IAsyncDisposable
             int last=0;
             while(!cancel.IsCancellationRequested&&ws.State==WebSocketState.Open){
                 string? value=await Receive(ws,cancel.Token,3);
-                if(!int.TryParse(value,out int mask)||mask is <0 or >4095)break;
+                if(!int.TryParse(value,out int mask)||mask is <0 or >8191)break;
                 if(mask!=last){Input?.Invoke(mask);last=mask;}
                 await ws.SendAsync(new ArraySegment<byte>(Encoding.UTF8.GetBytes(Display)),WebSocketMessageType.Text,true,cancel.Token);
                 await Task.Delay(12,cancel.Token);
@@ -147,6 +147,8 @@ internal sealed class PhonePad:IAsyncDisposable
         async Task Send(string s)=>await peer.SendAsync(new ArraySegment<byte>(Encoding.ASCII.GetBytes(s)),WebSocketMessageType.Text,true,token);
         await Send(pad.Code);await Send("18");
         if(await Receive(peer,token,2)!=pad.Display||keys!=18)throw new IOException("Remote input failed.");
+        await Send("4112");
+        if(await Receive(peer,token,2)!=pad.Display||keys!=(16|Gamepad.Bomb))throw new IOException("Combined input failed.");
         await Send("0");
         if(await Receive(peer,token,2)!=pad.Display||keys!=0)throw new IOException("Remote release failed.");
         await peer.CloseOutputAsync(WebSocketCloseStatus.NormalClosure,"",token);

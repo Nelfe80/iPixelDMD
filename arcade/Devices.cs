@@ -52,7 +52,8 @@ internal sealed partial class ArcadeWindow
         foreach(var c in _game.Colors)colors[c.Key]=c.Value;
         _phone.Display=JsonSerializer.Serialize(new{
             name=_game.Name,goal=_game.Goal,score=_view.Score,lives=_view.Lives,detail=_view.Detail,
-            aim=_game.Id=="pixotron",palette=colors,rows=_view.Rows,menu=_ready?"Start":_timer.IsEnabled?"Pause":"Resume"
+            aim=_game.Id=="pixotron",bomb=_game.Controls.Contains("bomb"),action=_game.Action,
+            palette=colors,rows=_view.Rows,menu=_ready?"Start":_timer.IsEnabled?"Pause":"Resume"
         });
     }
     private async Task PhoneOff()

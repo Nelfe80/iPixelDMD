@@ -161,8 +161,8 @@ $("applyLevel").onclick=()=>{
   if(!transmitting)void drain();
 };
 let arcade=null,selected="speed";
-const arrows={left:"←",up:"↑",down:"↓",right:"→",aimLeft:"Aim ←",aimUp:"Aim ↑",aimRight:"Aim →",aimDown:"Aim ↓"};
-const keys={ArrowUp:"up",ArrowDown:"down",ArrowRight:"right",ArrowLeft:"left"," ":"action",q:"aimLeft",a:"aimLeft",d:"aimRight",z:"aimUp",w:"aimUp",s:"aimDown"};
+const arrows={bomb:"Bomb",left:"←",up:"↑",down:"↓",right:"→",aimLeft:"Aim ←",aimUp:"Aim ↑",aimRight:"Aim →",aimDown:"Aim ↓"};
+const keys={ArrowUp:"up",ArrowDown:"down",ArrowRight:"right",ArrowLeft:"left"," ":"action",x:"bomb",q:"aimLeft",a:"aimLeft",d:"aimRight",z:"aimUp",w:"aimUp",s:"aimDown"};
 const keyDir=e=>keys[e.key]||keys[e.key.toLowerCase()];
 function recordKey(){return "high."+arcade.run.info.id;}
 function saveBest(){
@@ -217,12 +217,12 @@ function playArcade(id,output){
   $("pad").hidden=$("goal").hidden=$("arcadeActions").hidden=false;
   $("goal").textContent=run.info.goal;
   const area=document.querySelector(".keys");area.replaceChildren();area.classList.add("arcade");
-  for(const dir of ["left","up","down","right","action","aimLeft","aimUp","aimDown","aimRight"]){
+  for(const dir of ["left","up","down","right","action","bomb","aimLeft","aimUp","aimDown","aimRight"]){
     if(!run.info.controls.includes(dir))continue;
     const b=document.createElement("button");
     b.textContent=arrows[dir]||run.info.action;
     if(dir.startsWith("aim"))b.className="aim";
-    if(dir==="action")b.className="action";
+    if(dir==="action"||dir==="bomb")b.className=dir;
     b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);arcadeKey(dir,true);};
     b.onlostpointercapture=b.onpointercancel=b.onpointerup=()=>arcadeKey(dir,false);
     b.onclick=e=>{if(e.detail===0){arcadeKey(dir,true);arcadeKey(dir,false);}};
@@ -268,7 +268,7 @@ function pollPad(){
   if(arcade){
     if($("gamepad").classList.contains("connected")!==!!pad){
       $("gamepad").classList.toggle("connected",!!pad);
-      $("gamepad").textContent=pad?"Gamepad connected · A fires, Start pauses, B restarts, Y switches games.":"Gamepad · Press a button to connect.";
+      $("gamepad").textContent=pad?"Gamepad connected · Press A to fire or flip, Start to pause, B to restart and Y to switch games. X drops bombs in Pixramble.":"Gamepad · Press a button to connect.";
     }
     if(down&2048){
       const next=(Arcade.entries.indexOf(arcade.run.info)+1)%Arcade.entries.length;

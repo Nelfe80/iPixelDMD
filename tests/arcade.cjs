@@ -75,12 +75,54 @@ for(const info of Arcade.entries){
     if(info.id==="lunar")mask=approach(t);
     if(info.id==="pixix")mask=t<15?4:t<31?2:t<46?8:0;
     if(info.id==="pixile")mask=defend(g.rows(),t);
+    if(info.id==="pixfight")mask=16;
+    if(info.id==="pixcus"){
+      const frame=g.rows(),x=frame.find(row=>row.includes("a"))?.indexOf("a");
+      const tip=frame[13].indexOf("@");
+      mask=x<tip?1:x>tip?2:0;
+    }
+    if(info.id==="pixramble")mask=16|Arcade.buttons.bomb;
     g.step(mask);
     if(t%10===0)check(g.rows());
   }
   assert.ok(g.score>0,info.name);
   if(info.id!=="pixade")assert.ok(g.stage>1,info.name);
   console.log(info.id,g.ticks,g.score,g.stage,g.lives);
+}
+// The race starts in second gear. Check distance after 960 ms, before
+// any pass can score a bonus, and require a release between gear shifts.
+{
+  const g=Arcade.create("speed");
+  for(let n=0;n<12;n++)g.step(0);
+  assert.equal(g.ticks*g.info.ms,960);assert.equal(g.score,33);
+  g.step(4);g.step(4);assert.equal(g.detail,"Gear 3 / 4");
+  g.step(0);g.step(4);assert.equal(g.detail,"Gear 4 / 4");
+}
+{
+  const g=Arcade.create("pixfight");
+  assert.equal(g.rows()[8][32],"*");
+  for(let n=0;n<26;n++)g.step(16);
+  assert.equal(g.rows()[8][32],".");
+  assert.match(g.detail,/Reloading/);
+  const tilt=Arcade.create("pixfight");
+  tilt.step(1);assert.match(tilt.detail,/Aim 1 up/);
+  tilt.step(2);assert.match(tilt.detail,/Aim level/);
+}
+{
+  const g=Arcade.create("pixcus");
+  const raised=()=>g.rows()[13].indexOf("@");
+  assert.equal(raised(),26);
+  g.step(16);g.step(16);assert.equal(raised(),38);
+  g.step(1);g.step(16);assert.equal(raised(),25);
+}
+{
+  assert.deepEqual(Arcade.entries.filter(e=>e.controls.includes("bomb")).map(e=>e.id),["pixramble"]);
+  const fire=Arcade.create("pixramble"),both=Arcade.create("pixramble");
+  for(let n=0;n<13;n++){fire.step(16);both.step(16|Arcade.buttons.bomb);}
+  assert.match(fire.detail,/Tanks 0$/);
+  assert.equal(both.detail,"Fuel 90% · Tanks 1");
+  assert.equal(both.score,fire.score+100);
+  assert.ok(both.rows()[7].includes("dd"));
 }
 function pilot(rows){
   const y=rows.findIndex(row=>row.includes("a"));

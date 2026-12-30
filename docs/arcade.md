@@ -13,7 +13,7 @@
 
 ## Manette et téléphone
 
-Avec une manette XInput sous Windows ou une [manette standard reconnue par le navigateur](https://developer.mozilla.org/en-US/docs/Web/API/Gamepad_API/Using_the_Gamepad_API), appuyez sur une touche pour l’activer. Utilisez la première manette détectée. La croix et le stick gauche donnent les directions. **A** ou la gâchette droite tire. **Start** lance la partie, la suspend ou la reprend. **B** revient au début, **Y** choisit le jeu suivant. Dans Pixotron, le stick droit vise indépendamment de la marche. Les projets à blocs acceptent les directions de la manette pendant la lecture.
+Avec une manette XInput sous Windows ou une [manette standard reconnue par le navigateur](https://developer.mozilla.org/en-US/docs/Web/API/Gamepad_API/Using_the_Gamepad_API), appuyez sur une touche pour l’activer. Utilisez la première manette détectée. La croix et le stick gauche donnent les directions. **A** ou la gâchette droite déclenche l’action principale. Dans Pixramble, utilisez **X** ou la gâchette gauche pour les bombes. Les deux armes peuvent servir en même temps. **Start** lance la partie, la suspend ou la reprend. **B** revient au début, **Y** choisit le jeu suivant. Dans Pixotron, le stick droit vise indépendamment de la marche. Les projets à blocs acceptent les directions de la manette pendant la lecture.
 
 ### Jouer directement sur mobile
 
@@ -24,7 +24,7 @@ Sur Android, ouvrez [la console](https://nelfe80.github.io/iPixelDMD/#game=pixon
 1. Connectez le téléphone et le PC à votre réseau privé de confiance. Lancez **iPixel Arcade** sur le PC. Vous pouvez d’abord sélectionner le DMD ou le mur avec **Play on panel**.
 2. Cliquez sur **Phone**. Si plusieurs interfaces réseau apparaissent, sélectionnez celle du réseau du téléphone et cliquez sur **Use network**.
 3. Dans les deux minutes, scannez le QR code avec le téléphone ou saisissez dans son navigateur l’adresse HTTP du PC indiquée sous le code puis le PIN à six chiffres. Gardez le QR et le PIN privés. Un seul téléphone peut rejoindre la partie. Le téléphone montre aussi une copie de la matrice.
-4. Touchez **Start**. Les flèches servent à se déplacer. **A** tire, la croix rose vise dans Pixotron. **Next** passe au jeu suivant. La manette du téléphone reste active quand Arcade perd le premier plan.
+4. Touchez **Start**. Les flèches servent à se déplacer. **Fire** tire, **Flip** inverse la bascule de Pixcus et **Bomb** largue une bombe dans Pixramble. La croix rose vise dans Pixotron. **Next** passe au jeu suivant. La manette du téléphone reste active quand Arcade perd le premier plan.
 5. **Stop phone** ferme la connexion et le serveur local. La fermeture de l’application ou la perte de la connexion met aussi fin à la session. Si le téléphone se verrouille, ouvrez à nouveau **Phone** pour obtenir un nouveau code.
 
 Le serveur écoute uniquement pendant le jumelage et la session, sur une adresse IPv4 privée et un port temporaire. HTTP et WebSocket ne sont pas chiffrés. Évitez les réseaux publics. Sous Windows, si le pare-feu demande un accès, limitez-le au réseau privé de confiance. N’ouvrez aucun port sur le routeur. Un réseau invité qui isole les appareils empêche cette connexion.
@@ -37,7 +37,7 @@ Pour régler les LED dans Arcade, activez **Play on panel**, déplacez le curseu
 
 | Jeu | Commande et principe |
 | --- | --- |
-| [Speed Pix](https://nelfe80.github.io/iPixelDMD/#game=speed) | Évitez les voitures avec ← → et changez de rapport avec ↑ ↓. Visez les losanges. |
+| [Speed Pix](https://nelfe80.github.io/iPixelDMD/#game=speed) | Évitez les voitures avec ← → et visez les losanges. Vous démarrez en deuxième. Appuyez sur ↑ ou ↓ pour monter ou descendre un rapport. À rapport et distance identiques, la route défile environ 48 % plus vite depuis la version 0.1.4. |
 | [Night Pixer](https://nelfe80.github.io/iPixelDMD/#game=night) | Suivez les poteaux en perspective. Maintenez ↑ pour accélérer et ↓ pour freiner dans les courbes. |
 | [Pixong](https://nelfe80.github.io/iPixelDMD/#game=pixong) | Défendez le côté gauche avec ↑ ↓. La balle accélère à chaque renvoi. L’angle dépend de l’arrivée de la balle, du point de contact et du déplacement de la raquette. |
 | [Pixout](https://nelfe80.github.io/iPixelDMD/#game=pixout) | Déplacez la raquette avec ↑ ↓. Le mur de droite compte neuf colonnes de trois briques verticales de 2 × 4 LED, soit 27 briques. La dernière brique cassée déclenche le mur suivant. |
@@ -52,6 +52,23 @@ Pour régler les LED dans Arcade, activez **Play on panel**, déplacez le curseu
 | [Pixotron](https://nelfe80.github.io/iPixelDMD/#game=pixotron) | Marchez avec les flèches, visez avec ZQSD ou WASD et sauvez les silhouettes roses. Sans visée manuelle, le tir cible le robot le plus proche. |
 | [Pixix](https://nelfe80.github.io/iPixelDMD/#game=pixix) | Partez du bord avec les flèches. Refermez le trait blanc pour prendre la zone sans tourbillon. Atteignez 75 % pour passer au terrain suivant. |
 | [Pixile Command](https://nelfe80.github.io/iPixelDMD/#game=pixile) | Déplacez le viseur turquoise avec les flèches. Tirez avec Espace ou le bouton **Fire** en anticipant les trajectoires rouges. Défendez les six villes bleues. |
+| [Pix Fight](https://nelfe80.github.io/iPixelDMD/#game=pixfight) | Esquivez avec ↑ ↓. Réglez l’angle avec ← →, puis tirez avec Espace. |
+| [Pixcus](https://nelfe80.github.io/iPixelDMD/#game=pixcus) | Déplacez la bascule avec ← → et retournez-la avec Espace. Faites éclater 16 ballons par niveau. |
+| [Pixramble](https://nelfe80.github.io/iPixelDMD/#game=pixramble) | Pilotez avec les flèches. Espace tire devant, X largue une bombe. Détruisez les réservoirs jaunes pour refaire le plein. |
+
+### Duel, cirque et canyon
+
+**Pix Fight** se joue en jaune sur fond noir. Vous êtes à gauche. Orientez le bras sur sept positions avec ← →. Visez un bord pour faire ricocher un tir ou creusez un passage dans les cactus. Surveillez les six points en haut à gauche. Après six tirs, le revolver se recharge tout seul. À partir du troisième duel, un chariot mobile intercepte les tirs.
+
+![Pix Fight avec les deux tireurs, les munitions et le cactus](img/pixfight.png)
+
+Dans **Pixcus**, visez l’extrémité haute de la planche avec le personnage qui retombe. Près du pivot, le saut suivant sera court. Plus vous le rattrapez près du bout, plus son partenaire montera haut. Appuyez brièvement sur **Espace** pour changer de côté. Chaque série de 16 ballons ouvre une nouvelle piste.
+
+![Pixcus avec ses trois rangées de ballons et sa bascule](img/pixcus.png)
+
+Dans **Pixramble**, la jauge en haut à gauche devient rouge sous 20 % de carburant. Tirez sur les fusées rouges et larguez une bombe un peu avant de survoler un réservoir jaune. Chaque réservoir détruit rapporte 100 points et rend 26 points de carburant dans la limite de 100. Le canyon change de couleur tous les 120 pixels parcourus.
+
+![Le vaisseau, les réservoirs et une fusée dans le canyon de Pixramble](img/pixramble.png)
 
 ### Le mur de Pixout
 
@@ -109,12 +126,15 @@ $a = ".\bin\iPixelArcade.exe"
 & $a play pixout
 & $a simulate pixix "up*15,right*16,down*15,tick*10"
 & $a simulate pixile "right*3,action,tick*5"
+& $a simulate pixfight "action*48"
+& $a simulate pixcus "left*5,action,tick*5"
+& $a simulate pixramble "action+bomb*13"
 & $a simulate pixong "up*3,tick*12,down*4"
 & $a simulate pixotron "left+aimRight*20,up*3"
 & $a send speed "right*2,up,tick*4"
 ```
 
-`list` indique le nom court `id`, le pas en millisecondes `ms` et les commandes disponibles. `play` ouvre la console. `simulate` renvoie les lignes du plateau, l’état, le score, les vies, le niveau et le numéro de partie. `send` envoie une seule image du résultat à la cible Windows active. Les commandes acceptent `left`, `right`, `up`, `down`, `action` et `tick` pour un pas sans touche. Dans Pixotron, ajoutez `aimLeft`, `aimRight`, `aimUp` ou `aimDown`. Le signe `+` combine deux commandes, `*` répète la combinaison.
+`list` indique le nom court `id`, le pas en millisecondes `ms` et les commandes disponibles. `play` ouvre la console. `simulate` renvoie les lignes du plateau, l’état, le score, les vies, le niveau et le numéro de partie. `send` envoie une seule image du résultat à la cible Windows active. Les commandes acceptent `left`, `right`, `up`, `down`, `action` et `tick` pour un pas sans touche. Dans Pixcus, `action` retourne la bascule. Dans Pixramble, `action` tire et `bomb` largue une bombe. Dans Pixotron, ajoutez `aimLeft`, `aimRight`, `aimUp` ou `aimDown`. Le signe `+` combine deux commandes, `*` répète la combinaison.
 
 Dans la console Web ou via le mode Auto de l’extension, faites produire à ChatGPT un seul bloc JSON comme celui-ci. Le nom est la valeur placée après `#game=` dans les liens du tableau.
 

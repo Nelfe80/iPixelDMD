@@ -12,10 +12,12 @@ button{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch
 button.held{background:#6cf5c4;color:#10141c}input{width:50%}nav{margin:12px auto}
 .row{touch-action:none;user-select:none}.cross{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:4px;width:min(47%,245px);aspect-ratio:1.04}
 .cross button{padding:0;font-size:23px}.cross button:nth-child(1){grid-area:1/2}.cross button:nth-child(2){grid-area:2/1}.cross button:nth-child(3){grid-area:2/3}.cross button:nth-child(4){grid-area:3/2}
-#fire{border-radius:50%;max-width:120px;aspect-ratio:1;margin-right:6%;color:#0d2520;background:#64edbd;font-size:19px}
-#fire.held{background:white}#aim button{background:#82406a}#aim .held{background:white}#hint{font-size:14px;color:#b5c3da}#status{font-size:14px}
+.actions{width:39%;display:flex;flex-direction:column;align-items:center;gap:8px}
+.actions button{border-radius:50%;width:min(100%,120px);aspect-ratio:1;flex:none;padding:0;color:#0d2520;background:#64edbd;font-size:19px}
+#bomb{background:#ffbf48;color:#362505}.actions.dual button{width:min(100%,94px,36svh)}
+#fire.held,#bomb.held{background:white}#aim button{background:#82406a}#aim .held{background:white}#hint{font-size:14px;color:#b5c3da}#status{font-size:14px}
 [hidden]{display:none!important}
-@media (orientation:landscape) and (max-height:540px){main{position:relative}canvas,nav,#status,#hint,header{width:43%;margin:4px auto}.row{position:absolute;inset:0;pointer-events:none;height:88svh}.cross,#fire{pointer-events:auto}.cross{width:min(27%,82svh)}#fire{width:17%}nav button{font-size:13px;padding:9px 5px}#hint{font-size:12px}}
+@media (orientation:landscape) and (max-height:540px){main{position:relative}canvas,nav,#status,#hint,header{width:43%;margin:4px auto}.row{position:absolute;inset:0;pointer-events:none;height:88svh}.cross,.actions button{pointer-events:auto}.cross{width:min(27%,82svh)}.actions{width:27%}nav button{font-size:13px;padding:9px 5px}#hint{font-size:12px}}
 </style></head>
 <body><main>
 <header><span id="title">iPixel Arcade</span><small id="score"></small></header>
@@ -26,7 +28,7 @@ button.held{background:#6cf5c4;color:#10141c}input{width:50%}nav{margin:12px aut
 <nav><button data-key="512" id="menu">Start</button><button data-key="1024">Restart</button><button data-key="2048">Next</button></nav>
 <div class="row"><div class="cross">
 <button data-key="4">↑</button><button data-key="1">←</button><button data-key="2">→</button><button data-key="8">↓</button>
-</div><button id="fire" data-key="16">A</button><div class="cross" id="aim" hidden>
+</div><div class="actions" id="actions"><button id="fire" data-key="16">A</button><button id="bomb" data-key="4096" hidden>Bomb</button></div><div class="cross" id="aim" hidden>
 <button data-key="128">↑</button><button data-key="32">←</button><button data-key="64">→</button><button data-key="256">↓</button>
 </div></div>
 <p id="hint"></p></div>
@@ -65,7 +67,8 @@ function connect(code){
     $("join").hidden=true;$("pad").hidden=false;
     $("title").textContent=v.name;$("score").textContent=v.score+" pts · "+v.lives+" lives";
     $("menu").textContent=v.menu;$("status").textContent=v.detail;
-    $("hint").textContent=v.goal;$("aim").hidden=!v.aim;$("fire").hidden=v.aim;
+    $("hint").textContent=v.goal;$("aim").hidden=!v.aim;$("actions").hidden=v.aim;
+    $("fire").textContent=v.action||"A";$("bomb").hidden=!v.bomb;$("actions").classList.toggle("dual",v.bomb);
     for(let i=0;i<1024;i++){
       const c=v.rows[i>>6][i%64];screen2d.fillStyle="#"+v.palette[c];screen2d.fillRect(i%64,i>>6,1,1);
     }

@@ -61,7 +61,7 @@ internal static class ArcadeApp
     {
         int mask=0;
         foreach(var part in item.Split('+',StringSplitOptions.TrimEntries))mask|=part switch {
-            "left"=>1,"right"=>2,"up"=>4,"down"=>8,"action"=>16,"tick"=>0,
+            "left"=>1,"right"=>2,"up"=>4,"down"=>8,"action"=>16,"bomb"=>Gamepad.Bomb,"tick"=>0,
             "aimLeft"=>32,"aimRight"=>64,"aimUp"=>128,"aimDown"=>256,
             _=>throw new ArgumentException("Unknown input. Use iPixelArcade help.")
         };
@@ -92,13 +92,23 @@ internal static class ArcadeApp
                     Result(new{ok=true,phone="loopback"});break;
                 case "selftest":
                     if(Gamepad.Decode(new Gamepad.State{X=-20000,RightY=18000,Buttons=0x1001})!=(1|4|16|128) ||
+                        Gamepad.Decode(new Gamepad.State{Buttons=0x5000})!=(16|Gamepad.Bomb) ||
+                        Gamepad.Decode(new Gamepad.State{LeftTrigger=100})!=Gamepad.Bomb ||
                         Gamepad.Decode(new Gamepad.State{X=400,Y=500})!=0)throw new IOException("Gamepad mapping");
                     foreach(var title in engine.Titles)
                     {
                         engine.Select(title.Id);
                         var first=engine.Snapshot();
-                        for(int i=0;i<60;i++)engine.Step((i*3)%32);
+                        // A random flip on every landing in Pixcus can end the run before tick 60.
+                        for(int i=0;i<60;i++)engine.Step(title.Id switch {
+                            "pixcus"=>0,
+                            "pixfight"=>16,
+                            "pixramble"=>16|Gamepad.Bomb,
+                            _=>(i*3)%32
+                        });
                         var last=engine.Snapshot();
+                        if((title.Id is "pixcus" or "pixfight" or "pixramble")&&last.Score==0)
+                            throw new InvalidDataException(title.Name+" score");
                         if(first.Rows.Length!=16||last.Rows.Any(r=>r.Length!=64||r.Any(c=>!Project.Symbols.Contains(c)))||
                             last.Ticks!=60||last.Draw(title).Rgb.Length!=3072||first.Rows.SequenceEqual(last.Rows))
                             throw new InvalidDataException(title.Name);
@@ -127,8 +137,9 @@ internal static class ArcadeApp
                     Console.WriteLine("""
                         iPixelArcade list
                         iPixelArcade play [game]
-                        iPixelArcade simulate game [left,right,up,down,action,tick]
+                        iPixelArcade simulate game [left,right,up,down,action,bomb,tick]
                         iPixelArcade send game [up+action*5,tick*10]
+                        Pixramble accepts bomb or action+bomb for both weapons.
                         Pixotron also accepts aimLeft, aimRight, aimUp and aimDown.
                         send shows a single frame on the active panel. play opens the console.
                         """);break;
