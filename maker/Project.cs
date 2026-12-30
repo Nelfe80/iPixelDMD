@@ -63,17 +63,17 @@ internal sealed class Project
     public static readonly JsonSerializerOptions Json=new(JsonSerializerDefaults.Web){WriteIndented=true,UnmappedMemberHandling=JsonUnmappedMemberHandling.Disallow};
     public static readonly Dictionary<string,string> Events=new()
     {
-        ["left"]="Flèche gauche",["right"]="Flèche droite",["up"]="Flèche haut",["down"]="Flèche bas",
-        ["tick"]="À chaque pas",["star"]="Sur une étoile",["danger"]="Sur un piège",["empty"]="Plus d’étoiles"
+        ["left"]="Left arrow",["right"]="Right arrow",["up"]="Up arrow",["down"]="Down arrow",
+        ["tick"]="Each tick",["star"]="On a star",["danger"]="On a trap",["empty"]="No stars left"
     };
     public static readonly Dictionary<string,string> Actions=new()
     {
-        ["left"]="Aller à gauche",["right"]="Aller à droite",["up"]="Monter",["down"]="Descendre",
-        ["fall"]="Faire tomber les objets",["collect"]="Prendre et marquer +1",["lose"]="Perdre",["win"]="Gagner",["score"]="Ajouter 1 point",["reset"]="Retour au départ"
+        ["left"]="Move left",["right"]="Move right",["up"]="Move up",["down"]="Move down",
+        ["fall"]="Drop objects",["collect"]="Collect and score +1",["lose"]="Lose",["win"]="Win",["score"]="Add 1 point",["reset"]="Return to start"
     };
     public int Ipixel {get;set;}=1;
     public List<GameControl>? Controls {get;set;}
-    public string Name {get;set;}="Mon projet";
+    public string Name {get;set;}=Lang.T("My project");
     public string Mode {get;set;}="animation";
     public int TickMs {get;set;}=300;
     public List<Cel> Frames {get;set;}=[new()];
@@ -81,35 +81,35 @@ internal sealed class Project
     public Project Validate()
     {
         void Require(bool ok,string why){ if(!ok) throw new InvalidDataException(why); }
-        Require(Mode is "animation" or "game","mode = animation ou game");
-        Require(Ipixel==1 && (Controls==null || (Controls.Count<=6 && Controls.All(c=>c.Dir is "left" or "right" or "up" or "down"))),"Version de projet ou contrôles invalides.");
-        Require(Name is {Length:>0 and <=100},"Nom de 1 à 100 caractères.");
-        Require(TickMs is >=50 and <=5000,"tickMs doit être compris entre 50 et 5000.");
-        Require(Frames is {Count:>=1 and <=600},"1 à 600 images.");
+        Require(Mode is "animation" or "game",Lang.T("mode must be animation or game"));
+        Require(Ipixel==1 && (Controls==null || (Controls.Count<=6 && Controls.All(c=>c.Dir is "left" or "right" or "up" or "down"))),Lang.T("Invalid project version or controls."));
+        Require(Name is {Length:>0 and <=100},Lang.T("Use a name of 1 to 100 characters."));
+        Require(TickMs is >=50 and <=5000,Lang.T("tickMs must be between 50 and 5000."));
+        Require(Frames is {Count:>=1 and <=600},Lang.T("Use 1 to 600 frames."));
         foreach(var f in Frames)
         {
-            Require(f is {Ms:>=20 and <=60000} && f.Rows is {Length:16},"Chaque image doit avoir 16 lignes et une durée de 20 à 60000 ms.");
-            Require(f.Rows.All(l=>l is {Length:64} && l.All(c=>Symbols.Contains(c))),"Chaque ligne exige 64 caractères de la palette "+Symbols);
+            Require(f is {Ms:>=20 and <=60000} && f.Rows is {Length:16},Lang.T("Each frame must have 16 rows and last 20 to 60000 ms."));
+            Require(f.Rows.All(l=>l is {Length:64} && l.All(c=>Symbols.Contains(c))),Lang.T("Each row requires 64 characters from the palette ")+Symbols);
         }
-        Require(Blocks is {Count:<=64} && Blocks.All(b=>b!=null && Events.ContainsKey(b.When) && Actions.ContainsKey(b.Do)),"Bloc inconnu. Consulte iPixelMaker schema.");
+        Require(Blocks is {Count:<=64} && Blocks.All(b=>b!=null && Events.ContainsKey(b.When) && Actions.ContainsKey(b.Do)),Lang.T("Unknown block. See iPixelMaker schema."));
         if(Mode=="game")
         {
-            Require(Frames.Count==1,"Un jeu contient un plateau.");
-            Require(Frames[0].Rows.Sum(line=>line.Count(c=>c=='@'))==1,"Place exactement un joueur vert @.");
+            Require(Frames.Count==1,Lang.T("A game must contain exactly one board."));
+            Require(Frames[0].Rows.Sum(line=>line.Count(c=>c=='@'))==1,Lang.T("Place exactly one green player @."));
         }
         return this;
     }
     public void Save(string path)=>File.WriteAllText(path,JsonSerializer.Serialize(Validate(),Json),new UTF8Encoding(false));
     public static Project Read(string path)
     {
-        if(path!="-" && new FileInfo(path).Length>8*1024*1024)throw new InvalidDataException("Projet trop grand.");
+        if(path!="-" && new FileInfo(path).Length>8*1024*1024)throw new InvalidDataException(Lang.T("Project too large."));
         var json=path=="-"?Console.In.ReadToEnd():File.ReadAllText(path);
-        return (JsonSerializer.Deserialize<Project>(json,Json)??throw new InvalidDataException("Projet vide.")).Validate();
+        return (JsonSerializer.Deserialize<Project>(json,Json)??throw new InvalidDataException(Lang.T("Empty project."))).Validate();
     }
     public static Project Import(string path)
     {
         var frames=Visuals.Read(path,Size,Fit.Contain);
-        if(frames.Length>600)throw new InvalidDataException("600 images maximum pour l’éditeur.");
+        if(frames.Length>600)throw new InvalidDataException(Lang.T("The editor supports up to 600 frames."));
         return new Project{Name=Path.GetFileNameWithoutExtension(path),Frames=frames.Select(Cel.From).ToList()}.Validate();
     }
     public static Project New(string kind)
@@ -118,7 +118,7 @@ internal sealed class Project
         if(kind=="gif")return p;
         if(kind=="demo")
         {
-            p.Name="Comète"; p.Frames.Clear();
+            p.Name=Lang.T("Comet"); p.Frames.Clear();
             for(int n=0;n<12;n++)
             {
                 Cel f=new(){Ms=140};
@@ -129,8 +129,8 @@ internal sealed class Project
             }
             return p;
         }
-        if(kind!="game")throw new ArgumentException("Choisis game, gif ou demo.");
-        p.Mode="game";p.Name="Mon jeu";
+        if(kind!="game")throw new ArgumentException(Lang.T("Choose game, gif or demo."));
+        p.Mode="game";p.Name=Lang.T("My game");
         p.Frames[0].Put(32,8,'@');
         p.Blocks=[new("left","left"),new("right","right"),new("up","up"),new("down","down"),
             new("star","collect"),new("danger","lose")];
@@ -150,7 +150,7 @@ internal sealed class Game
     public Game(Project project)
     {
         _project=project.Validate();
-        if(project.Mode!="game")throw new InvalidDataException("Sélectionne un jeu.");
+        if(project.Mode!="game")throw new InvalidDataException(Lang.T("Select a game."));
         _map=project.Frames[0].Clone();
         Y=_sy=Array.FindIndex(_map.Rows,line=>line.Contains('@'));
         X=_sx=_map.Rows[Y].IndexOf('@');
@@ -169,7 +169,7 @@ internal sealed class Game
     }
     public void Step(string trigger)
     {
-        if(trigger is not ("left" or "right" or "up" or "down" or "tick")) throw new InvalidDataException("Entrée de jeu invalide.");
+        if(trigger is not ("left" or "right" or "up" or "down" or "tick")) throw new InvalidDataException(Lang.T("Invalid game input."));
         foreach(var block in _project.Blocks)
         {
             if(State!="playing")return;

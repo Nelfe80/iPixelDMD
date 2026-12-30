@@ -1,16 +1,18 @@
 "use strict";
 importScripts("arcade.js","pixel.js");
-const session=chrome.storage.session;
+const session=chrome.storage.session,tr=Pixel.tr;
+const languageReady=chrome.storage.local?.get("language").then(v=>Pixel.setLanguage(v.language));
 const patterns=["https://chatgpt.com/*","https://www.chatgpt.com/*"];
 const url=chrome.runtime.getURL("index.html");
 const enabledOn=tab=>tab?.url && /^https:\/\/(www\.)?chatgpt\.com\//.test(tab.url);
-chrome.runtime.onInstalled.addListener(()=>{
+function menus(){
   chrome.contextMenus.removeAll(()=>{
-    chrome.contextMenus.create({id:"send",title:"Envoyer la sélection à iPixel",contexts:["selection"],documentUrlPatterns:patterns});
-    chrome.contextMenus.create({id:"auto",title:"iPixel · Activer Auto pour ce chat (30 min)",contexts:["action","page","selection"],documentUrlPatterns:patterns});
-    chrome.contextMenus.create({id:"off",title:"iPixel · Désactiver Auto",contexts:["action","page","selection"]});
+    chrome.contextMenus.create({id:"send",title:tr("Send selection to iPixel","Envoyer la sélection à iPixel"),contexts:["selection"],documentUrlPatterns:patterns});
+    chrome.contextMenus.create({id:"auto",title:tr("iPixel · Enable Auto for this chat (30 min)","iPixel · Activer Auto pour ce chat (30 min)"),contexts:["action","page","selection"],documentUrlPatterns:patterns});
+    chrome.contextMenus.create({id:"off",title:tr("iPixel · Disable Auto","iPixel · Désactiver Auto"),contexts:["action","page","selection"]});
   });
-});
+}
+chrome.runtime.onInstalled.addListener(async()=>{await languageReady;menus();});
 async function receiver(focus=true,raw=null){
   const {tabId}=await session.get("tabId");
   const tab=tabId?await chrome.tabs.get(tabId).catch(()=>null):null;
@@ -36,7 +38,7 @@ async function off(){
     await chrome.scripting.executeScript({target:{tabId:source},func:()=>globalThis.stopIPixel?.()}).catch(()=>{});
   }
   await chrome.action.setBadgeText({text:""});
-  await status("Auto désactivé. Active-le depuis le menu contextuel dans la page ChatGPT.");
+  await status(tr("Auto is off. Enable it from the ChatGPT context menu.","Auto désactivé. Active-le depuis le menu contextuel dans la page ChatGPT."));
 }
 function observe(until){
   globalThis.stopIPixel?.();
@@ -72,6 +74,7 @@ function observe(until){
 }
 chrome.action.onClicked.addListener(()=>receiver());
 chrome.contextMenus.onClicked.addListener(async(info,tab)=>{
+  await languageReady;
   if(info.menuItemId==="off")return off();
   if(!enabledOn(tab))return;
   if(info.menuItemId==="send"){
@@ -88,7 +91,7 @@ chrome.contextMenus.onClicked.addListener(async(info,tab)=>{
     await chrome.action.setBadgeBackgroundColor({color:"#146342"});
     await chrome.action.setBadgeText({text:"AUTO"});
     await receiver(true);
-    await status("Auto actif pour l’onglet ChatGPT choisi jusqu’à "+new Date(expires).toLocaleTimeString()+". Connecte le panneau et laisse cet onglet ouvert.");
+    await status(tr("Auto is on for the selected ChatGPT tab until ","Auto actif pour l’onglet ChatGPT choisi jusqu’à ")+new Date(expires).toLocaleTimeString()+tr(". Connect the panel and keep this tab open.",". Connecte le panneau et laisse cet onglet ouvert."));
   }catch{await off();}
 });
 chrome.runtime.onMessage.addListener((msg,sender,answer)=>{
@@ -96,6 +99,14 @@ chrome.runtime.onMessage.addListener((msg,sender,answer)=>{
   (async()=>{
     const s=await session.get(null);
     if(sender.url===url){
+      if(msg.command==="language"&&["en","fr"].includes(msg.language)){
+        await languageReady;
+        Pixel.setLanguage(msg.language);
+        await chrome.storage.local.set({language:msg.language});
+        menus();
+        if(s.expires>Date.now())await status(tr("Auto is on until ","Auto actif jusqu’à ")+new Date(s.expires).toLocaleTimeString());
+        else if(s.info)await status(tr("Auto is off.","Auto désactivé."));
+      }
       if(msg.command==="ready"){
         await session.set({tabId:sender.tab.id});
         if(s.pending){

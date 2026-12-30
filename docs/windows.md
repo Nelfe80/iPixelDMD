@@ -1,54 +1,60 @@
-# Windows et ligne de commande
+# Windows and PowerShell
 
-[Retour au guide](../README.md) · [Murs et associations](#associations) · [Marquee Manager](marquee.md)
+[Home](../README.md) · [Install Windows x64](https://github.com/Nelfe80/iPixelDMD/releases/latest/download/iPixelDMD-Setup.exe) · [Portable ZIP](https://github.com/Nelfe80/iPixelDMD/releases/latest/download/iPixelDMD-win-x64.zip)
 
-L’installateur par utilisateur place la suite dans `%LOCALAPPDATA%\Programs\iPixelDMD` par défaut. Les exécutables et leurs bibliothèques résident dans `bin`. Gardez ce dossier entier. Dans la version ZIP, extrayez tous les fichiers avant de lancer une application. Aucune installation de Python ni de pilote USB spécifique n’est nécessaire.
+The default per-user installation is `%LOCALAPPDATA%\Programs\iPixelDMD`. Keep the entire `bin` folder together. Extract the full ZIP before starting the portable version. The suite includes the .NET runtime. No Python or special USB driver is required.
 
 ## Studio
 
-- **Mire** permet de vérifier la couleur et l’orientation. L’application montre un aperçu avant envoi.
-- **Image ou GIF** accepte le glisser-déposer. *Ajuster* conserve toute l’image avec des marges noires. *Remplir* recadre au centre. *Étirer* couvre toute la surface. Les GIF de la taille du panneau et de 12 Kio maximum sont proposés en envoi direct. Les grands GIF, les GIF redimensionnés et les animations des murs sont lus en boucle par le moteur Windows. Le document est limité à 1 500 images et 6 millions de pixels au total.
-- **Texte** accepte jusqu’à 120 caractères. Réglez la couleur, le sens et la vitesse. Avec une phrase longue, préférez le défilement au mode fixe.
-- **Fichier lié** surveille un TXT UTF-8, un JSON ou un XML. Réglez d’abord la couleur et la vitesse dans Texte, puis choisissez le fichier, le champ éventuel et la période. Le texte défile vers la gauche sauf si le sens droite a été sélectionné. Une lecture identique ne redémarre pas l’animation. En cas d’erreur de lecture, la dernière valeur reste affichée. Un changement d’onglet ou la fermeture du Studio arrête la surveillance.
-- **Guichet** propose OUVERT en vert et FERMÉ en rouge. Les boutons envoient directement le statut. Cochez la case pour obtenir OPEN et CLOSED.
-- Le curseur de luminosité est une consigne. Il ne reflète pas une lecture de la valeur du firmware. Cliquez sur **Appliquer** pour transmettre la consigne. **Écran noir** envoie des pixels noirs sans effacer la liste des programmes. **Éteindre** et **Allumer** commandent le panneau.
-- **Pause** suspend l’aperçu local. Un visuel déjà envoyé peut continuer à jouer. Une nouvelle image ou la commande `black` le remplace.
+![Studio showing the 64 by 16 color test](img/studio.png)
 
-## Associations
+Power the panel over USB, close other Bluetooth clients and open **iPixel Studio**. Select the `LED_BLE_…` device, choose **Connect**, then **Send to panel**. Connecting synchronizes the panel clock. Closing Studio leaves the shared engine available for Marquee Manager. Use **Disconnect** before moving to a phone or browser.
 
-Dans Studio, cliquez sur la flèche circulaire pour actualiser les appareils. **Associations** affiche les adresses. Nommez chaque panneau et utilisez **Sélectionner la cible**, puis **Connecter**. Pour identifier un panneau inconnu, laissez-le seul sous tension pendant la première association. Le programme mémorise la dernière connexion aboutie et ne choisit pas un appareil de remplacement selon la puissance radio.
+The **EN / FR** selector switches the current interface and saves the preference for the next Windows app you open. The first launch follows the Windows display language, with English as the fallback. The web console and extension keep separate settings. Game titles, controls and play remain in English.
 
-Le menu permet aussi de placer plusieurs panneaux. X et Y sont mesurés en pixels à partir du bord supérieur gauche. Réglez la rotation du panneau en degrés, cliquez sur **Placer le panneau** pour chacun, puis **Créer le mur**. Vérifiez la taille après connexion. Les panneaux peuvent être de tailles différentes. Les trous entre les panneaux n’affichent rien. Un panneau peut être utilisé dans différents murs mais une seule fois dans chaque mur. Une session Windows contrôle une cible à la fois, panneau ou groupe.
+- **Image or GIF** accepts drag and drop. **Fit** adds margins, **Fill** crops from the center and **Stretch** uses the entire display. A compatible native-size GIF up to 12 KiB can play directly on the panel. Windows streams larger or resized animations and all wall animations. Keep imports within 1,500 frames and six million pixels total.
+- **Text** accepts up to 120 characters. Choose a color, direction and speed. Use scrolling for long messages.
+- **Linked file** reads a UTF-8 TXT, JSON or XML file. Set color and speed under Text first. Choose the file, optional field and interval, then **Watch file**. Text scrolls left unless you selected right. Identical values keep scrolling uninterrupted. On read failure, the last display remains. Switching tabs or closing Studio stops monitoring.
+- **Counter** sends a green open sign or a red closed sign immediately. Select **Show OPEN / CLOSED on the panel** for English, or clear it for OUVERT / FERMÉ. The sign language is independent of the interface.
+- **Set brightness** applies the slider value. The slider starts at a preset and does not read the firmware setting. **Black screen** sends black pixels without clearing programs. **Power off** and **Power on** control the display.
+- **Pause** pauses the local preview. To replace a loop already on the panel, send another frame or use `black`.
 
-| Surface | Coordonnées de chaque panneau 64 × 16 |
-|---|---|
-| 128 × 16 | (0,0) et (64,0) |
-| 64 × 32 | (0,0) et (0,16) |
-| 128 × 32 | (0,0), (64,0), (0,16), (64,16) |
-| 16 × 64 | (0,0) avec rotation de 90° |
+![Open and closed signs](img/counter.gif)
 
-Le moteur découpe chaque image en rectangles et lance leurs transferts en parallèle. Le Bluetooth ne garantit pas la synchronisation à la milliseconde. L’adaptateur doit supporter les connexions simultanées. Les contrôles logiciels acceptent jusqu’à 16 tuiles dans 1024 × 256 pixels. Les deux limites sont des plafonds logiciels. La découpe a été testée en simulation. Un montage de plusieurs panneaux physiques reste à valider.
+## Panels and walls
+
+Use the circular scan button and **Panels & walls** to find panels by Bluetooth address. Give each a local name, select **Use selection**, then **Connect**. If several have the same name, power just one at a time for initial identification. The engine remembers the last successful target and will not choose a stronger nearby signal instead.
+
+Choose each panel, its top-left pixel coordinates and a rotation of 0, 90, 180 or 270 degrees. Click **Place panel** after each one, then **Create wall**. Check the dimensions after connecting.
+
+| Two 64 × 16 panels | First origin | Second origin | Result |
+| --- | --- | --- | --- |
+| Side by side | (0, 0) | (64, 0) | 128 × 16 |
+| Stacked | (0, 0) | (0, 16) | 64 × 32 |
+
+Different panel sizes are allowed. A gap stays invisible. A panel can belong to multiple walls but can appear only once per wall. One Windows session controls one target at a time. The engine slices frames and transmits the regions concurrently. Your adapter must support simultaneous connections. The software accepts up to 16 panels within 1024 × 256 pixels. Slicing and rotation have been tested in simulation. Physical walls still need validation and radio timing may vary.
 
 ## CLI
 
-Ouvrez PowerShell dans le dossier contenant `bin`. Remplacez les adresses d’exemple par celles du scan.
+Run these commands from the folder containing `bin`. Replace the sample addresses with the ones from `scan`. Choose the single panel or create the wall after naming both panels.
 
 ```powershell
 $d = ".\bin\iPixelDMD.exe"
 & $d scan
-& $d pair Gauche --device AA:BB:CC:DD:EE:01
-& $d pair Droite --device AA:BB:CC:DD:EE:02
+& $d pair Left --device AA:BB:CC:DD:EE:01
+& $d pair Right --device AA:BB:CC:DD:EE:02
 & $d panels
-& $d connect --device Gauche
+& $d connect --device Left
 & $d test
-& $d wall Duo --layout "Gauche@0,0,0;Droite@64,0,0"
+& $d stop
+& $d wall Duo --layout "Left@0,0,0;Right@64,0,0"
 & $d connect --device Duo
 & $d text "SCORE 100" --color FFBB22
 & $d status
 & $d stop
 ```
 
-Le champ `--layout` suit la forme `Nom@X,Y,rotation`. La rotation vaut 0, 90, 180 ou 270. L’adresse BLE sert d’identité pour un panneau. `pair` ajoute un alias local. `connect --device` accepte aussi une adresse ou un nom BLE unique. Après `stop`, utilisez `forget Duo` pour oublier le mur avant d’oublier ses membres. Les noms et les identifiants sont locaux à l’utilisateur, dans `%LOCALAPPDATA%\iPixelDMD`. Ils restent sur le PC après désinstallation.
+Use `Name@X,Y,rotation` for each placement. `connect --device` also accepts a Bluetooth address or unique advertised name. Run `stop` before `forget Duo` and remove a wall before forgetting its members. Settings stay in `%LOCALAPPDATA%\iPixelDMD` after uninstalling.
 
 ```powershell
 & $d info
@@ -56,7 +62,7 @@ Le champ `--layout` suit la forme `Nom@X,Y,rotation`. La rotation vaut 0, 90, 18
 & $d brightness 30
 & $d counter open
 & $d counter closed --en
-& $d text "Bienvenue au tournoi !" --scroll left --speed 12 --color 62FABC
+& $d text "Welcome to the tournament!" --scroll left --speed 12 --color 62FABC
 & $d play -f .\examples\comete.gif --stream
 & $d clock
 & $d black
@@ -64,11 +70,13 @@ Le champ `--layout` suit la forme `Nom@X,Y,rotation`. La rotation vaut 0, 90, 18
 & $d stop
 ```
 
-La vitesse est exprimée en pixels par seconde, de 2 à 40 dans la CLI. Les images trop lentes à transmettre peuvent être sautées. Les options de `play` incluent `--fit contain`, `--fit cover` et `--fit stretch`. `--stream` force la lecture par le PC. Les vidéos sont lues en boucle tant que le processus de lecture reste actif. La prise en charge MP4, MOV, WebM, AVI et MKV dépend des codecs de Windows.
+Use `--en` for English counter signs. Scrolling accepts 2–40 pixels per second. `play` supports `--fit contain`, `--fit cover` and `--fit stretch`. Use `--stream` to force PC playback. Video loops while its player runs. MP4, MOV, WebM, AVI and MKV decoding depends on installed Windows codecs. Slow links can skip frames.
 
-## Fichier actualisé
+## Watch a file
 
-Testez une commande à la fois. Modifiez la valeur dans un éditeur et enregistrez le fichier. Arrêtez la surveillance avec Ctrl+C.
+![Example scrolling score](img/ticker.gif)
+
+Run one command at a time. Edit the file, save and wait for the next poll. Stop with Ctrl+C.
 
 ```powershell
 & $d watch -f .\examples\message.txt --every 2
@@ -76,12 +84,12 @@ Testez une commande à la fois. Modifiez la valeur dans un éditeur et enregistr
 & $d watch -f .\examples\score.xml --field /match/score --every 5 --scroll right
 ```
 
-Le moteur accepte les index JSON comme `items[0].name`. Pour XML, choisissez un élément ou un attribut par XPath. Les DTD sont désactivées. Taille maximale de fichier 2 Mo. La valeur est normalisée sur une ligne et tronquée à 120 caractères.
+For JSON you can also use paths such as `items[0].name`. XML accepts element or attribute XPath expressions. DTDs are disabled. Files are limited to 2 MB. Whitespace is normalized and output is limited to 120 characters.
 
-## Flux et diagnostics
+## Frame input and diagnostics
 
-`iPixelDMD rgb24 --width 128 --height 32` lit des images RVB24 brutes depuis l’entrée standard. Chaque pixel occupe trois octets R, V, B. Les lignes vont de haut en bas sans remplissage. Chaque image occupe exactement largeur × hauteur × 3 octets. Un producteur binaire peut ouvrir ce processus et alimenter son entrée standard.
+`iPixelDMD rgb24 --width 128 --height 32` reads raw RGB24 from standard input. Each frame has exactly width × height × 3 bytes, in red, green, blue order, left to right and top to bottom with no padding.
 
-`serve --trace` garde le moteur au premier plan et affiche les échanges. `serve --simulate` utilise un écran virtuel 64 × 16 pour des tests sans matériel. Utilisez `stop` avant de démarrer une autre instance et après les tests. `selftest` s’exécute lorsque le moteur est arrêté.
+Run `serve --trace` for foreground logs or `serve --simulate` for a virtual 64 × 16 display. Use `stop` before starting another instance and before `selftest`.
 
-Si l’écran ne répond plus, fermez les autres clients Bluetooth, coupez puis rétablissez l’alimentation et relancez un scan. L’appairage dans les paramètres Windows n’est généralement pas nécessaire. Si Windows refuse les annonces BLE, vérifiez les autorisations Bluetooth et de localisation de cette machine. Évitez les sources concurrentes. La dernière trame reçue est prioritaire.
+If a panel stops responding, close other Bluetooth clients, power-cycle it and scan again. Windows pairing is usually unnecessary. Check Bluetooth and location permissions if advertisements are missing. Avoid competing sources as the most recent frame wins.

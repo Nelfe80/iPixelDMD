@@ -1,0 +1,5 @@
+{
+  "name": {"message":"iPixel · ChatGPT to LED"},
+  "description": {"message":"Send a selection or new iPixel JSON blocks from the active chat to a nearby Bluetooth LED panel."},
+  "title": {"message":"Open iPixel LED"}
+}

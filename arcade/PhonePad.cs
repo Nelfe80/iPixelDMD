@@ -45,7 +45,7 @@ internal sealed class PhonePad:IAsyncDisposable
 
     internal PhonePad(IPAddress address)
     {
-        if(!Private(address)&&!IPAddress.IsLoopback(address))throw new IOException("Choose a private LAN address.");
+        if(!Private(address)&&!IPAddress.IsLoopback(address))throw new IOException(Lang.T("Choose a private LAN address."));
         using var stream=Assembly.GetExecutingAssembly().GetManifestResourceStream("phone.html")!;
         using var memory=new MemoryStream();stream.CopyTo(memory);_html=memory.ToArray();
         var builder=WebApplication.CreateSlimBuilder(new WebApplicationOptions{ContentRootPath=AppContext.BaseDirectory,Args=[]});

@@ -11,7 +11,7 @@ namespace IPixelDmd;
 internal static class Maker
 {
     [DllImport("kernel32.dll")]private static extern bool FreeConsole();
-    private const string Help="""
+    private static readonly string Help=Lang.French?"""
         iPixelMaker                  Éditeur de GIF et de jeux
         iPixelMaker schema
         iPixelMaker new game|gif|demo [projet.json]
@@ -24,6 +24,19 @@ internal static class Maker
         iPixelMaker send projet.json
         iPixelMaker edit projet.json
         Le chemin - en entrée lit du JSON sur stdin. Les résultats CLI sont au format JSON.
+        """:"""
+        iPixelMaker                  Game and GIF editor
+        iPixelMaker schema
+        iPixelMaker new game|gif|demo [project.json]
+        iPixelMaker check project.json
+        iPixelMaker simulate project.json right,right,up,tick
+        iPixelMaker add-block project.json tick down
+        iPixelMaker import image.gif project.json
+        iPixelMaker export project.json output.gif
+        iPixelMaker render project.json preview.png [right,tick]
+        iPixelMaker send project.json
+        iPixelMaker edit project.json
+        Le path - en entrée lit du JSON sur stdin. Les résultats CLI sont au format JSON.
         """;
     [STAThread]
     public static int Main(string[] args)
@@ -41,7 +54,7 @@ internal static class Maker
                 return app.Run(window);
             }
             Console.OutputEncoding=Encoding.UTF8;
-            string Arg(int i)=>i<args.Length?args[i]:throw new ArgumentException("Argument manquant. Consulte iPixelMaker help.");
+            string Arg(int i)=>i<args.Length?args[i]:throw new ArgumentException(Lang.T("Missing argument. See iPixelMaker help."));
             static void Result(object data)=>Console.WriteLine(JsonSerializer.Serialize(data,Project.Json));
             if(args[0]=="schema")
             {
@@ -73,7 +86,7 @@ internal static class Maker
                     if(Arg(1)=="-")Result(p);else{p.Save(Arg(1));Result(new{ok=true,blocks=p.Blocks.Count});}break;
                 case "export":File.WriteAllBytes(Arg(2),Gif.Encode(p));Result(new{ok=true,path=Arg(2),frames=p.Frames.Count});break;
                 case "send":Result(MakerWindow.SendAsync(p).GetAwaiter().GetResult());break;
-                default:throw new ArgumentException("Commande inconnue. Utilise iPixelMaker help.");
+                default:throw new ArgumentException(Lang.T("Unknown command. See iPixelMaker help."));
             }
             return 0;
         }

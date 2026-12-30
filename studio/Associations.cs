@@ -12,7 +12,7 @@ internal sealed class Associations:Window
 {
     private readonly Device[] _scanned;
     private readonly ComboBox _devices=new(){Width=345,Height=32,VerticalContentAlignment=VerticalAlignment.Center};
-    private readonly TextBox _alias=Entry("",145),_x=Entry("0",56),_y=Entry("0",56),_name=Entry("Mon mur",150);
+    private readonly TextBox _alias=Entry("",145),_x=Entry("0",56),_y=Entry("0",56),_name=Entry(Lang.T("My wall"),150);
     private readonly ComboBox _rotation=new(){Width=72,Height=32,ItemsSource=new[]{0,90,180,270},SelectedIndex=0,VerticalContentAlignment=VerticalAlignment.Center};
     private readonly List<Tile> _tiles=[];
     private readonly ListBox _placed=new(){Height=105,Margin=new(5)};
@@ -21,23 +21,23 @@ internal sealed class Associations:Window
     public Associations(Device[] scanned,Device? chosen)
     {
         _scanned=scanned;
-        Init(this,"Panneaux et murs",764,522);
+        Init(this,Lang.T("Panels and walls"),764,522);
         ResizeMode=ResizeMode.NoResize;
         WindowStartupLocation=WindowStartupLocation.CenterOwner;
         Content=new StackPanel{Margin=new(14),Children={
-            Label("Panneaux et murs",20,0xF5F7FF,true),
-            Card(Col(Row(_devices,_alias,Btn("Nommer",()=>Run(Save)),Btn("Oublier",()=>Run(Forget))),
-                Label("Choisis un panneau par son adresse puis donne-lui un nom local.",12,0xB5C4D5))),
-            Card(Col(Label("Composer un mur",16,0xF5F7FF,true),
-                Row(Label("X"),_x,Label("Y"),_y,Label("Rotation"),_rotation,Btn("＋ Placer le panneau",()=>Run(Add)),Btn("Retirer",Remove)),
+            Label("Panels and walls",20,0xF5F7FF,true),
+            Card(Col(Row(_devices,_alias,Btn("Name",()=>Run(Save)),Btn("Forget",()=>Run(Forget))),
+                Label("Select a panel by address and give it a local name.",12,0xB5C4D5))),
+            Card(Col(Label("Build a wall",16,0xF5F7FF,true),
+                Row(Label("X"),_x,Label("Y"),_y,Label("Rotation"),_rotation,Btn("＋ Place panel",()=>Run(Add)),Btn("Remove",Remove)),
                 _placed,_summary,
-                Row(_name,Btn("Créer le mur",()=>Run(Create),0x255E52),Btn("Sélectionner la cible",Use,0x63F0C0)))),
+                Row(_name,Btn("Create wall",()=>Run(Create),0x255E52),Btn("Use selection",Use,0x63F0C0)))),
             _note
         }};
         _devices.SelectionChanged+=(_,_)=>{if(_devices.SelectedItem is Device d)_alias.Text=d.Name;};
         Refresh(chosen);Render();
     }
-    private Device Current=>_devices.SelectedItem as Device??throw new InvalidOperationException("Sélectionne un panneau.");
+    private Device Current=>_devices.SelectedItem as Device??throw new InvalidOperationException(Lang.T("Select a panel."));
     private void Run(Action a){try{a();}catch(Exception e){_note.Text=e.Message;}}
     private void Refresh(Device? chosen)
     {
@@ -46,11 +46,11 @@ internal sealed class Associations:Window
         _devices.SelectedItem=list.FirstOrDefault(p=>p.Address==chosen?.Address)??list.FirstOrDefault();
     }
     private void Use()=>Run(()=>{Selection=Current;DialogResult=true;});
-    private void Save(){var saved=Profiles.Save(_alias.Text,Current);Refresh(saved);_note.Text="Nom enregistré.";}
-    private void Forget(){Profiles.Forget(Current.Name);Refresh(null);_note.Text="Association oubliée.";}
+    private void Save(){var saved=Profiles.Save(_alias.Text,Current);Refresh(saved);_note.Text=Lang.T("Name saved.");}
+    private void Forget(){Profiles.Forget(Current.Name);Refresh(null);_note.Text=Lang.T("Panel or wall forgotten.");}
     private void Add()
     {
-        if(Current.Tiles!=null || _tiles.Any(t=>t.Panel.Address==Current.Address))throw new InvalidOperationException("Sélectionne un autre panneau individuel.");
+        if(Current.Tiles!=null || _tiles.Any(t=>t.Panel.Address==Current.Address))throw new InvalidOperationException(Lang.T("Select a different individual panel."));
         int x=int.Parse(_x.Text),y=int.Parse(_y.Text);
         var tile=new Tile(Current,x,y,(int)_rotation.SelectedItem);
         _tiles.Add(tile);
@@ -60,15 +60,15 @@ internal sealed class Associations:Window
     private void Create()
     {
         var wall=Profiles.Wall(_name.Text,_tiles.ToArray());
-        Refresh(wall);_note.Text="Mur enregistré. Sélectionne la cible, puis clique sur Connecter.";
+        Refresh(wall);_note.Text=Lang.T("Wall saved. Select the wall, then click Connect.");
     }
     private void Render()
     {
         _placed.ItemsSource=_tiles.Select(t=>$"{t.Panel.Name}    ·    {t.Panel.Mac}    ·    X {t.X}    Y {t.Y}    ·    {t.Rotation}°").ToArray();
-        _summary.Text="Origine en haut à gauche. Pour superposer deux 64 × 16, place-les en (0,0) et (0,16).";
+        _summary.Text=Lang.T("Coordinates start at the top left. Stack two 64 × 16 panels at (0,0) and (0,16).");
         if(_tiles.Count>0)
         {
-            try{_summary.Text="Estimation sur panneaux 64 × 16   ·   "+Tile.Layout(_tiles.ToArray(),_tiles.Select(t=>new Matrix(64,16)).ToArray())+"   ·   Vérification à la connexion";}
+            try{_summary.Text=Lang.T("Estimate for 64 × 16 panels   ·   ")+Tile.Layout(_tiles.ToArray(),_tiles.Select(t=>new Matrix(64,16)).ToArray())+Lang.T("   ·   Verified on connection");}
             catch(Exception e){_summary.Text=e.Message;}
         }
     }

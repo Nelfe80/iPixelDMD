@@ -1,154 +1,159 @@
 # PixelH Arcade
 
-[Guide de la suite](../README.md) · [Jouer en ligne](https://nelfe80.github.io/iPixelDMD/#game=speed) · [Télécharger la version Windows](https://github.com/Nelfe80/iPixelDMD/releases/latest) · [Extension Chrome et ChatGPT](browser.md)
+[Home](../README.md) · [Play online](https://nelfe80.github.io/iPixelDMD/?v=0.1.7#game=speed) · [Start Attract](https://nelfe80.github.io/iPixelDMD/?v=0.1.7#game=attract) · [Windows](https://github.com/Nelfe80/iPixelDMD/releases/latest) · [Chrome and ChatGPT](browser.md)
 
-![Aperçu de la console Windows avec Speed Pix](img/arcade.png)
+![Speed Pix in the Windows arcade](img/arcade.png)
 
-## Lancer une partie
+## Start playing
 
-- **Sous Windows**, ouvrez **iPixel Arcade** dans le menu Démarrer ou lancez `bin\iPixelArcade.exe`. Vous pouvez jouer sans Bluetooth. Pour diffuser, choisissez un alias ou **Current Studio display**, puis cliquez sur **Play on panel**. Créez vos [associations et murs](windows.md#associations) dans Studio avant d’ouvrir Arcade. **Local preview** arrête la diffusion du jeu. **Déconnecter** dans Studio ou `iPixelDMD stop` libère la connexion du moteur.
-- **Dans le navigateur ou l’extension**, ouvrez **Arcade**. Les liens du tableau ouvrent directement l’aperçu. Pour jouer sur un panneau, cliquez sur **Connecter**, sélectionnez le bon appareil, puis utilisez **Play on panel**. La console Web s’adresse à un panneau 64 × 16 à la fois. Elle fonctionne sans application Windows.
-- **Start** ou une commande de jeu lance la boucle. Utilisez les flèches ou les touches à l’écran, **Espace** pour tirer, **P** pour suspendre ou reprendre et **R** pour revenir au départ. En quittant la fenêtre active, la partie se met en pause. Revenez et appuyez sur **P**.
-- Le texte des jeux est en anglais. Le joueur dispose de trois vies. Chaque jeu enchaîne les niveaux ou augmente la difficulté. Après **GAME OVER**, le panneau montre le score environ 2,5 secondes puis une nouvelle partie commence sur le même affichage. La meilleure marque **Best** reste dans le profil du navigateur, de l’extension ou dans `%LOCALAPPDATA%\iPixelDMD\scores` sous Windows. Ces trois espaces sont indépendants.
+- **Windows** — Launch **iPixel Arcade** from Start or run `bin\iPixelArcade.exe`. Choose **Current Studio display** or a saved [panel or wall](windows.md#panels-and-walls) and click **Play on panel**. **Local preview** stops broadcasting. Use **Disconnect** in Studio or `iPixelDMD stop` to release Bluetooth.
+- **Web or Chrome extension** — Open **Arcade** or follow any game link below. Try the preview without hardware. For a nearby 64 × 16 panel, select **Connect**, choose the matching device, then **Play on panel**. No Windows host is required.
+- **Play** — Press **Start**, a direction or an action. Use the arrows, Space or touch controls. **P** pauses and resumes. **R** restarts. A player-controlled game normally pauses when the window loses focus.
+- **Scores** — Each game starts with three lives. After GAME OVER, the score stays on the panel for roughly 2.5 seconds and the next run starts automatically. Records are separate for the browser, extension and Windows profile (`%LOCALAPPDATA%\iPixelDMD\scores`). The games stay in English in both interface languages.
 
-## Mode Attract
+## Attract mode
 
-[**Lancer les démos dans le navigateur**](https://nelfe80.github.io/iPixelDMD/?v=0.1.6#game=attract)
+[Watch the tour](https://nelfe80.github.io/iPixelDMD/?v=0.1.7#game=attract) or press **Attract** on the console. No game needs to be running. Use **Back / View** on a gamepad or **Attract** on the phone controller.
 
-1. Dans **Arcade**, choisissez le premier jeu puis **Attract**. Sur la manette, utilisez **Back / View**. La télécommande du téléphone propose également **Attract**.
-2. Pour diffuser sur les LED, connectez le panneau puis activez **Play on panel**. Chaque jeu affiche son titre et **PRESS START** pendant environ 1,6 seconde. La machine joue ensuite toute seule. Elle change de jeu au bout de 14,5 secondes au maximum et recommence après les 18 jeux. Les démos ne modifient aucun record.
-3. Quand un jeu vous plaît, appuyez sur **Start**, **Entrée** ou une commande de jeu. Vous commencez une nouvelle partie avec trois vies et un score à zéro. **Exit demo** revient à l’écran de départ. Pour relancer le défilement, choisissez **Attract**.
+![Speed Pix title and Press Start](img/attract.png)
 
-![Lancement de Speed Pix en mode Attract](img/attract.png)
+The tour opens each game with its title and PRESS START for about 1.6 seconds. A computer player uses the same controls and collision rules as a human. The next demo starts within 14.5 seconds. After all 18 games, the tour loops. It never writes scores.
 
-## Traînées et son
+On the web, **Attract → panel** starts the tour on a connected panel. If you connect during a preview, click **Play on panel** to continue the same tour on the LEDs. On Windows, select **Play on panel** before or during the demo.
 
-**LED** affiche les pixels bruts. **Glow** ajoute un halo dans les aperçus sur PC et téléphone. **Trails**, sélectionné par défaut, ajoute aussi des traînées sur le panneau. **Trails+** les laisse visibles plus longtemps. Les points du radar de Pix War restent nets. Ces effets ne changent ni les collisions ni le réglage de luminosité du panneau.
+Press **Start**, Enter or a gameplay control to begin a fresh game with three lives and zero points. **Exit demo** returns to the ready screen. To resume the tour later, choose **Attract** again.
 
-Les démos commencent en silence. Cliquez sur **Muted** pour les écouter et sur **Sound** pour couper le son. En partie, le volume initial est de 32 %. Le curseur règle uniquement Arcade. Le son sort de l’appareil qui exécute le jeu. Si le téléphone sert de manette au PC, c’est le PC qui joue les sons. Le panneau reçoit les images par Bluetooth.
+A hidden web tab skips the preview drawing and uses a separate timer to advance the tour. A browser can still suspend background pages. For unattended playback, use Windows Arcade or keep the console visible.
 
-Les 16 sons originaux comprennent le sonar de Sea Pix, le radar de Pix War, le moteur de Speed Pix qui suit l’accélération, les turbines, les tirs et les explosions. Douze jeux ont aussi un court thème de départ et de fin de partie. Le thème de départ ne se répète pas à chaque redémarrage automatique.
+## Trails and sound
 
-## Manette et téléphone
+**LED** shows raw pixels. **Glow** adds a halo to the preview. **Trails** adds fading light to the hardware as well and is the default. **Trails+** leaves a longer trace. The Pix War map and the red Sea Pix sight stay sharp. Effects leave collision rules and hardware brightness unchanged.
 
-Avec une manette XInput sous Windows ou une [manette standard reconnue par le navigateur](https://developer.mozilla.org/en-US/docs/Web/API/Gamepad_API/Using_the_Gamepad_API), appuyez sur une touche pour l’activer. Utilisez la première manette détectée. La croix et le stick gauche donnent les directions. **A** ou la gâchette droite déclenche l’action principale. Dans Pixramble, utilisez **X** ou la gâchette gauche pour les bombes. Les deux armes peuvent servir en même temps. **Start** lance la partie, la suspend ou la reprend. **B** revient au début, **Y** choisit le jeu suivant. Dans Pixotron, le stick droit vise indépendamment de la marche. Les projets à blocs acceptent les directions de la manette pendant la lecture.
+Demos start silently. Click **Muted** to listen or **Sound** to mute. The initial game volume is 32%. Audio plays on the device running the game. With a phone as a remote, the PC plays the sounds. The panel receives only images.
 
-### Jouer directement sur mobile
+The 16 original clips include sonar, radar, engine revs, turbines, shots and explosions. Twelve games use short opening and game-over themes. Automatic restarts skip the opening theme.
 
-Sur Android, ouvrez [la console](https://nelfe80.github.io/iPixelDMD/#game=pixong) dans Chrome et maintenez les boutons tactiles pour jouer. Pour afficher la partie sur le DMD, libérez d’abord la connexion de l’application précédente. Utilisez **Connecter**, choisissez le panneau puis **Play on panel**. [Chrome pour Android prend en charge Web Bluetooth](https://developer.chrome.com/docs/capabilities/bluetooth). Sur iPhone et iPad, [Safari ne propose pas cette liaison](https://caniuse.com/web-bluetooth). L’aperçu local reste jouable. Pour contrôler le DMD avec ces appareils, utilisez le mode suivant.
+## Controllers and phones
 
-### Utiliser le téléphone comme manette du PC
+Press a button on an XInput controller on Windows or a [standard browser gamepad](https://developer.mozilla.org/en-US/docs/Web/API/Gamepad_API/Using_the_Gamepad_API). The first detected controller is used. Move with the D-pad or left stick. **A** or the right trigger performs the main action. In Pixramble, **X** or the left trigger drops bombs even while firing. In Pixotron the right stick fires independently of movement. **Start** starts, pauses or resumes. **B** restarts and **Y** skips to the next game. Maker projects also accept directions.
 
-1. Connectez le téléphone et le PC à votre réseau privé de confiance. Lancez **iPixel Arcade** sur le PC. Vous pouvez d’abord sélectionner le DMD ou le mur avec **Play on panel**.
-2. Cliquez sur **Phone**. Si plusieurs interfaces réseau apparaissent, sélectionnez celle du réseau du téléphone et cliquez sur **Use network**.
-3. Dans les deux minutes, scannez le QR code avec le téléphone ou saisissez dans son navigateur l’adresse HTTP du PC indiquée sous le code puis le PIN à six chiffres. Gardez le QR et le PIN privés. Un seul téléphone peut rejoindre la partie. Le téléphone montre aussi une copie de la matrice.
-4. Touchez **Start**. Les flèches servent à se déplacer. **Fire** tire, **Flip** inverse la bascule de Pixcus et **Bomb** largue une bombe dans Pixramble. La croix rose vise dans Pixotron. **Next** passe au jeu suivant. La manette du téléphone reste active quand Arcade perd le premier plan.
-5. **Stop phone** ferme la connexion et le serveur local. La fermeture de l’application ou la perte de la connexion met aussi fin à la session. Si le téléphone se verrouille, ouvrez à nouveau **Phone** pour obtenir un nouveau code.
+### Play directly on mobile
 
-Le serveur écoute uniquement pendant le jumelage et la session, sur une adresse IPv4 privée et un port temporaire. HTTP et WebSocket ne sont pas chiffrés. Évitez les réseaux publics. Sous Windows, si le pare-feu demande un accès, limitez-le au réseau privé de confiance. N’ouvrez aucun port sur le routeur. Un réseau invité qui isole les appareils empêche cette connexion.
+Open [Pixong](https://nelfe80.github.io/iPixelDMD/?v=0.1.7#game=pixong) in Chrome on Android and hold the touch controls. For hardware, release the previous Bluetooth connection, choose **Connect**, select the panel and choose **Play on panel**. See [Web Bluetooth in Chrome](https://developer.chrome.com/docs/capabilities/bluetooth). On devices [without Web Bluetooth](https://caniuse.com/web-bluetooth), including Safari on iPhone and iPad, use local preview or the PC controller below.
 
-### Luminosité
+### Use a phone as a PC controller
 
-Pour régler les LED dans Arcade, activez **Play on panel**, déplacez le curseur et choisissez **Set brightness**. Dans le navigateur, le curseur apparaît après connexion. Cliquez sur **Apply** ou **Appliquer**. Les deux curseurs proposent 20 % au départ. Seul un clic applique cette consigne au panneau. La luminosité réelle n’est pas lue au démarrage.
+1. Connect the phone and PC to the same trusted private network. Open **iPixel Arcade** on Windows. Select a panel or wall if desired.
+2. Choose **Phone**. If several network interfaces appear, choose the one used by the phone, then **Use network**.
+3. Within two minutes scan the QR code, or open the displayed HTTP address and enter the six-digit PIN. Keep the PIN and QR code private. One phone can connect and mirror the matrix.
+4. Tap **Start**. Use **Fire**, **Flip** or **Bomb** where available. The pink directional pad fires in Pixotron. **Next** changes games. The phone stays active if Arcade loses focus.
+5. **Stop phone** closes the server and connection. Closing Arcade or losing the connection ends the session. If the phone locks, open **Phone** again for a new code.
 
-## Jeux
+The server listens on a private IPv4 address and temporary port during pairing and use. HTTP and WebSocket traffic is unencrypted. Use a trusted network, restrict any firewall prompt to that private network and leave router ports closed. Guest networks that isolate devices may prevent pairing.
 
-| Jeu | Commande et principe |
+### Brightness
+
+In Arcade choose **Play on panel**, adjust the slider and select **Set brightness**. On the web the slider appears after connection. Click **Apply**. Both start at a proposed 20%. Only applying the setting changes the panel. The UI does not read current hardware brightness.
+
+## Games
+
+| Open a game | How to play |
 | --- | --- |
-| [Speed Pix](https://nelfe80.github.io/iPixelDMD/#game=speed) | Évitez les voitures avec ← → et visez les losanges. Vous démarrez en deuxième. Appuyez sur ↑ ou ↓ pour monter ou descendre un rapport. À rapport et distance identiques, la route défile environ 48 % plus vite depuis la version 0.1.4. |
-| [Night Pixer](https://nelfe80.github.io/iPixelDMD/#game=night) | Suivez les poteaux en perspective. Maintenez ↑ pour accélérer et ↓ pour freiner dans les courbes. |
-| [Pixong](https://nelfe80.github.io/iPixelDMD/#game=pixong) | Défendez le côté gauche avec ↑ ↓. La balle accélère à chaque renvoi. L’angle dépend de l’arrivée de la balle, du point de contact et du déplacement de la raquette. |
-| [Pixout](https://nelfe80.github.io/iPixelDMD/#game=pixout) | Déplacez la raquette avec ↑ ↓. Le mur de droite compte neuf colonnes de trois briques verticales de 2 × 4 LED, soit 27 briques. La dernière brique cassée déclenche le mur suivant. |
-| [Pixteroids](https://nelfe80.github.io/iPixelDMD/#game=pixteroids) | Tournez avec ← → et poussez avec ↑. Tirez sur les roches puis sur les fragments. Les bords communiquent. |
-| [Pix War](https://nelfe80.github.io/iPixelDMD/#game=pixwar) | Sur le plan de 14 × 14 cases à gauche, vous êtes le point vert et votre adversaire le point rouge. Tournez avec ← →, avancez ou reculez avec ↑ ↓ et tirez avec Espace. |
-| [Pix Invaders](https://nelfe80.github.io/iPixelDMD/#game=invaders) | Déplacez-vous avec ↑ ↓ et tirez avec Espace. Les abris verts bloquent vos tirs et ceux de la flotte. Chaque abri disparaît au troisième impact. Visez entre les abris pour les préserver. |
-| [Lunar Pixer](https://nelfe80.github.io/iPixelDMD/#game=lunar) | Inclinez le module avec ← →. Poussez avec ↑ et redressez-le avec ↓. Posez-vous à la verticale sur la zone verte. |
-| [Pix-Man](https://nelfe80.github.io/iPixelDMD/#game=pixman) | Un seul appui lance le pilote jaune dans les couloirs. Anticipez les virages et ramassez tous les points blancs. Une batterie permet de renverser la poursuite pendant quatre secondes. |
-| [Sea Pix](https://nelfe80.github.io/iPixelDMD/#game=seapix) | Déplacez le sous-marin avec ← →. Visez devant les navires. Évitez les mines et anticipez le rechargement après quatre torpilles. |
-| [Pixade](https://nelfe80.github.io/iPixelDMD/#game=pixade) | Pilotez la trace vert clair avec les flèches pour enfermer le rival sans toucher un mur. |
-| [Pixlaga](https://nelfe80.github.io/iPixelDMD/#game=pixlaga) | Esquivez les piqués avec ↑ ↓, touchez deux fois le chef vert et récupérez l’allié bleu pour doubler le tir. |
-| [Pixotron](https://nelfe80.github.io/iPixelDMD/#game=pixotron) | Marchez avec les flèches, visez avec ZQSD ou WASD et sauvez les silhouettes roses. Sans visée manuelle, le tir cible le robot le plus proche. |
-| [Pixix](https://nelfe80.github.io/iPixelDMD/#game=pixix) | Partez du bord avec les flèches. Refermez le trait blanc pour prendre la zone sans tourbillon. Atteignez 75 % pour passer au terrain suivant. |
-| [Pixile Command](https://nelfe80.github.io/iPixelDMD/#game=pixile) | Déplacez le viseur turquoise avec les flèches. Tirez avec Espace ou le bouton **Fire** en anticipant les trajectoires rouges. Défendez les six villes bleues. |
-| [Pix Fight](https://nelfe80.github.io/iPixelDMD/#game=pixfight) | Esquivez avec ↑ ↓. Réglez l’angle avec ← →, puis tirez avec Espace. |
-| [Pixcus](https://nelfe80.github.io/iPixelDMD/#game=pixcus) | Déplacez la bascule avec ← → et retournez-la avec Espace. Faites éclater 16 ballons par niveau. |
-| [Pixramble](https://nelfe80.github.io/iPixelDMD/#game=pixramble) | Pilotez avec les flèches. Espace tire devant, X largue une bombe. Détruisez les réservoirs jaunes pour refaire le plein. |
+| [Speed Pix](https://nelfe80.github.io/iPixelDMD/?v=0.1.7#game=speed) | Steer with ← →, dodge cars and collect diamonds. Start in second gear. Tap ↑ or ↓ to shift. |
+| [Night Pixer](https://nelfe80.github.io/iPixelDMD/?v=0.1.7#game=night) | Follow the roadside posts. Hold ↑ to accelerate and ↓ to brake through bends. |
+| [Pixong](https://nelfe80.github.io/iPixelDMD/?v=0.1.7#game=pixong) | Defend the left with ↑ ↓. The point of contact and paddle motion change the outgoing angle. |
+| [Pixout](https://nelfe80.github.io/iPixelDMD/?v=0.1.7#game=pixout) | Move with ↑ ↓ and clear all 27 bricks on the right. Breaking the last one builds a new wall. |
+| [Pixteroids](https://nelfe80.github.io/iPixelDMD/?v=0.1.7#game=pixteroids) | Turn with ← → and thrust with ↑. Shoot the rocks and fragments. The edges wrap. |
+| [Pix War](https://nelfe80.github.io/iPixelDMD/?v=0.1.7#game=pixwar) | Move with ↑ ↓ and turn with ← →. Find your red opponent on the map and fire with Space. |
+| [Pix Invaders](https://nelfe80.github.io/iPixelDMD/?v=0.1.7#game=invaders) | Move with ↑ ↓ and shoot with Space. Green bunkers block both sides and collapse on the third impact. |
+| [Lunar Pixer](https://nelfe80.github.io/iPixelDMD/?v=0.1.7#game=lunar) | Tilt with ← →, thrust with ↑ and straighten with ↓. Land upright on green. |
+| [Pix-Man](https://nelfe80.github.io/iPixelDMD/?v=0.1.7#game=pixman) | Start with one arrow press. Queue turns and collect all the white dots. A battery reverses the chase for four seconds. |
+| [Sea Pix](https://nelfe80.github.io/iPixelDMD/?v=0.1.7#game=seapix) | Pan the red sight with ← → and fire with Space. Lead the ships, avoid mines and watch for fast bonus boats. |
+| [Pixade](https://nelfe80.github.io/iPixelDMD/?v=0.1.7#game=pixade) | Use arrows to steer the bright green line. Trap your opponent without hitting a wall. |
+| [Pixlaga](https://nelfe80.github.io/iPixelDMD/?v=0.1.7#game=pixlaga) | Dodge diving ships with ↑ ↓. Hit the green leader twice and recover the blue wing for twin fire. |
+| [Pixotron](https://nelfe80.github.io/iPixelDMD/?v=0.1.7#game=pixotron) | Move with arrows. Fire independently with WASD, ZQSD or the right stick. Rescue the pink crew. |
+| [Pixix](https://nelfe80.github.io/iPixelDMD/?v=0.1.7#game=pixix) | Leave the edge, draw a white line and close it to capture the area without the vortex. Reach 75% to advance. |
+| [Pixile Command](https://nelfe80.github.io/iPixelDMD/?v=0.1.7#game=pixile) | Aim the turquoise sight with arrows. Fire ahead of the red missiles with Space to protect six blue cities. |
+| [Pix Fight](https://nelfe80.github.io/iPixelDMD/?v=0.1.7#game=pixfight) | Dodge with ↑ ↓. Set the angle with ← → and shoot with Space. |
+| [Pixcus](https://nelfe80.github.io/iPixelDMD/?v=0.1.7#game=pixcus) | Move the seesaw with ← →, flip with Space and pop 16 balloons per level. |
+| [Pixramble](https://nelfe80.github.io/iPixelDMD/?v=0.1.7#game=pixramble) | Fly with arrows. Space fires ahead and X drops a bomb. Destroy yellow tanks to refuel. |
 
-### Duel, cirque et canyon
+### Sea Pix
 
-**Pix Fight** se joue en jaune sur fond noir. Vous êtes à gauche. Orientez le bras sur sept positions avec ← →. Visez un bord pour faire ricocher un tir ou creusez un passage dans les cactus. Surveillez les six points en haut à gauche. Après six tirs, le revolver se recharge tout seul. À partir du troisième duel, un chariot mobile intercepte les tirs.
+![Sea Pix with a 14-LED red sight, convoy, speedboat and mines](img/seapix.png)
 
-![Pix Fight avec les deux tireurs, les munitions et le cactus](img/pixfight.png)
+The red line covers 14 of the 16 rows. A white torpedo stays in the column where you fired, so move the sight to line up your next shot. Four lights along the bottom count the loaded tubes. After four shots you reload for 2.2 seconds. A mine blocks a torpedo. A convoy ship earns 100 points and an escape costs a life. A small boat occasionally races across the horizon from either side. It earns 300 points and carries no penalty if missed.
 
-Dans **Pixcus**, les acrobates vert et rose se relaient pour faire éclater les ballons rouges, jaunes et turquoise. Placez le bout blanc de la bascule violette sous l’acrobate qui retombe. Plus vous le rattrapez près du bout, plus son partenaire montera haut. Appuyez brièvement sur **Espace** pour changer de côté. Chaque série de 16 ballons ouvre une nouvelle piste.
+### Pixotron
 
-![Pixcus avec ses trois rangées de ballons et sa bascule](img/pixcus.png)
+![Pixotron twin-stick controls](img/pixotron.png)
 
-Dans **Pixramble**, la jauge en haut à gauche devient rouge sous 20 % de carburant. Tirez sur les fusées rouges et larguez une bombe un peu avant de survoler un réservoir jaune. Chaque réservoir détruit rapporte 100 points et rend 26 points de carburant dans la limite de 100. Le canyon change de couleur tous les 120 pixels parcourus.
+Movement alone never fires. Press or hold a direction on the right stick or the pink aim pad, or use WASD or ZQSD. Combine two directions for a diagonal shot. Release the aim control to stop shooting. Only the demo aims on its own.
 
-![Le vaisseau, les réservoirs et une fusée dans le canyon de Pixramble](img/pixramble.png)
+### Pix Fight, Pixcus and Pixramble
 
-### Le mur de Pixout
+**Pix Fight** puts you on the left. Choose one of seven arm angles, bank shots off the edges or cut a route through the cactus. The six upper-left dots show the rounds left before automatic reloading. From duel three a moving wagon intercepts bullets.
 
-![Les neuf colonnes de briques de Pixout](img/pixout.png)
+![Pix Fight with both players and the cactus](img/pixfight.png)
 
-### Se repérer dans Pix War
+In **Pixcus**, catch the falling acrobat near the white tip of the purple seesaw to launch the partner higher. Tap Space to flip. The green and pink acrobats take turns popping red, yellow and turquoise balloons.
 
-Chaque LED du plan représente une case. Le point blanc sur le bord indique la direction de votre regard. Les 93 cases praticables communiquent et les 18 intersections permettent de contourner l’adversaire.
+![Pixcus balloon rows and seesaw](img/pixcus.png)
 
-![Pix War avec le labyrinthe de 14 × 14 cases et la vue en perspective](img/pixwar.png)
+In **Pixramble**, the upper-left gauge turns red below 20% fuel. Shoot red rockets and drop a bomb just before passing a yellow tank. A destroyed tank earns 100 points and restores 26 fuel, up to 100. The canyon changes color every 120 pixels.
 
-La vue de droite montre le couloir devant vous. Vous pouvez atteindre la cible même au bout d’un long couloir. Un mur bloque le tir. Quand la séparation verticale devient rouge, tirez ou quittez la ligne de vue de votre adversaire.
+![Pixramble canyon, tanks and rocket](img/pixramble.png)
 
-### Diriger le pilote de Pix-Man
+### Pixout and Pixong
 
-Le pilote est un carré jaune de 3 × 3 LED. Une seule LED s’éteint au milieu du côté où il se dirige. Elle se rallume pour fermer la bouche, puis s’éteint à nouveau tant qu’il avance. Après avoir relâché la touche, il continue jusqu’au mur. Appuyez sur la direction voulue avant un carrefour pour tourner dès le prochain passage disponible. Une nouvelle consigne remplace celle en attente. La direction opposée permet de faire immédiatement demi-tour.
+The paddles are 2 × 6 LED and the ball is 2 × 2. Pixout has nine columns of three vertical 2 × 4 bricks. Pixong increases speed by six percentage points per return, up to 220%. Each new serve adjusts to the level. Use the center for a flatter shot or move a tip through the ball for a steep angle.
 
-Les points blancs jalonnent tous les couloirs, y compris les passages verticaux. Le premier niveau en compte 78. Le score augmente de 10 à chaque ramassage. Ramassez le dernier pour gagner un bonus de 200 points et passer au labyrinthe suivant. Le tunnel du couloir médian relie les bords gauche et droit dans les deux sens. Les poursuivants peuvent aussi l’emprunter.
+![The nine columns in Pixout](img/pixout.png)
 
-Les quatre croix clignotantes, une par coin, sont facultatives. Chacune donne quatre secondes pour capturer les poursuivants bleus. Ils ralentissent puis clignotent avant de retrouver leur couleur.
+### Pix War
 
-Les fantômes mesurent 3 × 3 LED, avec deux rangées pleines et une LED éteinte entre les pieds. Ils avancent de 5 LED par seconde au premier niveau et gagnent une LED par seconde tous les deux niveaux, jusqu’à 8. Le pilote avance à 10 LED par seconde. Une batterie ralentit les fantômes à 3 LED par seconde pendant quatre secondes.
+The 14 × 14 map uses one LED per cell. Green is your position and red is the opponent. The white edge marker shows your heading. The 93 walkable cells connect through 18 junctions. The right view shows the corridor ahead. Shots reach the end of a long passage but stop at a wall. When the divider turns red, fire or break line of sight.
 
-Pendant **Patrol**, chacun vise son coin. Pendant **Chase**, le rouge vous suit, le rose anticipe votre progression, le turquoise essaie de couper votre route selon la position du rouge et l’orange s’éloigne quand vous êtes proche.
+![Pix War map and corridor view](img/pixwar.png)
 
-La case centrale de 3 × 3 LED accueille un seul poursuivant. Les quatre poursuivants sortent à tour de rôle par la porte du haut. Seuls les poursuivants peuvent la franchir. Touchez un poursuivant bleu pour gagner 75 points. Deux points blancs signalent son retour jusqu’à la porte. Il entre dès que la case se libère et y reste au moins 2,5 secondes avant de repartir.
+### Pix-Man
 
-![Pix-Man sur une grille de 64 × 16 LED avec les points blancs et la case centrale](img/pixman.png)
+One pixel on the leading edge of the 3 × 3 yellow pilot opens and closes. Release the controls to keep moving up to a wall. Queue a turn before a junction or reverse immediately. The latest turn replaces any pending one.
 
-### Renvoyer la balle dans Pixong
+Collect the 78 white dots on the first board for 10 points each, plus 200 for clearing the maze. Both you and your pursuers can cross the side tunnel in either direction. The four optional flashing corner batteries turn pursuers blue for four seconds. They blink before returning to normal.
 
-L’indicateur **Speed** passe de 100 % à 106 % au premier renvoi, puis augmente de six points par contact, jusqu’à 220 %. Après un point, le service repart à une vitesse adaptée au niveau. Pour un renvoi tendu, visez le centre de la raquette. Pour fermer l’angle, touchez la balle avec une extrémité et déplacez la raquette au moment du contact.
+The pilot moves at ten LEDs per second. The 3 × 3 pursuers start at five, gain one every two levels up to eight, and slow to three under battery power. In **Patrol** each heads to a corner. In **Chase**, red follows, pink anticipates, cyan tries to intercept based on red’s position and orange retreats at close range.
 
-### Prendre le terrain dans Pixix
+The 3 × 3 center pen holds one pursuer. They leave through the upper gate one at a time. Catching a blue one earns 75 points. Two white lights mark its path back to the gate. It waits for the pen to be free and stays inside for at least 2.5 seconds.
 
-La pointe jaune se déplace sur les bords et les zones conquises. Le tourbillon coupe les tracés encore ouverts. Évitez de vous arrêter près de deux secondes pendant un tracé et surveillez l’étincelle rouge qui suit le périmètre. Une coupure efface le trait en cours et coûte une vie. Les zones déjà prises restent acquises. Il n’y a pas de limite de temps pour le niveau.
+![White dots, tunnel and center pen](img/pixman.png)
 
-![Pixix sur la matrice de 64 × 16 LED](img/pixix.png)
+### Pixix
 
-### Protéger les villes dans Pixile Command
+The yellow tip moves on the border and captured territory. Keep your exposed line clear of the vortex, avoid stopping for two seconds and watch for the red spark on the perimeter. A cut costs a life and erases the open line. Claimed territory stays yours and there is no time limit.
 
-Les trois silos disposent chacun de cinq tirs par vague. Le silo chargé le plus proche répond automatiquement. Visez quelques LED devant la pointe blanche du tir ennemi. L’explosion reste active un instant et peut déclencher une réaction en chaîne. Les villes et le stock de tirs sont rétablis au début de la vague suivante.
+![Pixix territory](img/pixix.png)
 
-![Pixile Command avec ses trois silos et six villes](img/pixile.png)
+### Pixile Command
 
-### Piloter Lunar Pixer
+Each of three silos holds five shots per wave. The closest loaded silo responds. Aim a few LEDs ahead of the white missile tip. Explosions linger and can chain together. Cities and ammunition reset at the next wave.
 
-Chaque pas de rotation ajoute 15° à gauche ou à droite, jusqu’à 60°. Relâchez la touche pour conserver l’inclinaison. Le repère en haut au centre indique l’angle. Seule la poussée consomme du carburant. Pour freiner une dérive vers la droite, inclinez le module vers la gauche, donnez une brève impulsion avec ↑ puis redressez le module avec ↓. L’inertie persiste. Le voyant en haut à droite devient vert quand l’angle, la dérive et la vitesse de descente permettent de se poser. Les deux pieds doivent atteindre la piste verte.
+![Three silos and six cities](img/pixile.png)
 
-### Affichage
+### Lunar Pixer
 
-Le format logique commun est de 64 colonnes sur 16 lignes. Les raquettes de Pixong et Pixout mesurent 2 × 6 LED et leur balle 2 × 2. La suite Windows redimensionne ce plateau à la surface du mur avant la découpe. Un mur 128 × 32 double les deux axes. Un rapport différent étire le dessin. Les cases absentes d’un mur irrégulier créent des zones invisibles. Le débit réel et la latence dépendent du Bluetooth. La dernière image disponible remplace les images en attente.
+Rotate in 15° steps up to 60° in either direction. Release to keep your angle. The top-center marker shows the tilt. Only thrust burns fuel. To brake a rightward drift, tilt left, tap ↑ and straighten with ↓. The upper-right light turns green when tilt, drift and descent are safe. Both feet must reach the green pad.
 
-Les programmes tournent sur l’appareil de jeu, qui doit rester allumé et à portée du panneau. Les règles et graphismes de ces adaptations LED sont intégrés dans `docs/arcade.js`. Les jeux utilisent les couleurs et les principes visuels de PixelH, notamment le tracé blanc des jeux vectoriels, les couloirs verts et le bleu de Sea Pix.
+## Display and automation
 
-## Commandes pour une IA
+All games use a 64 × 16 logical canvas. Windows scales it to the whole wall before splitting the image. A 128 × 32 wall doubles both axes. Other aspect ratios stretch the image, and gaps hide parts of it. Bluetooth throughput varies. New frames replace waiting ones. Keep the host running within range.
 
-Depuis le dossier où se trouvent `bin` et `docs`, essayez les commandes suivantes.
+From the folder containing `bin` and `docs`, try the following commands.
 
 ```powershell
 $a = ".\bin\iPixelArcade.exe"
 & $a list
+& $a simulate seapix "tick*75,action,tick*10"
 & $a play pixout
 & $a play attract
 & $a simulate pixout "tick*14" Trails
@@ -162,16 +167,14 @@ $a = ".\bin\iPixelArcade.exe"
 & $a send speed "right*2,up,tick*4"
 ```
 
-`list` indique le nom court `id`, le pas en millisecondes `ms` et les commandes disponibles. `play` ouvre la console. `simulate` renvoie les lignes du plateau, l’état, le score, les vies, le niveau et le numéro de partie. `send` envoie une seule image du résultat à la cible Windows active. Les commandes acceptent `left`, `right`, `up`, `down`, `action` et `tick` pour un pas sans touche. Dans Pixcus, `action` retourne la bascule. Dans Pixramble, `action` tire et `bomb` largue une bombe. Dans Pixotron, ajoutez `aimLeft`, `aimRight`, `aimUp` ou `aimDown`. Le signe `+` combine deux commandes, `*` répète la combinaison.
+`list` reports IDs, tick durations and controls. `play` opens the console. `simulate` reports rows, state, score, lives, level and run. `send` sends just the final frame to the active Windows target. Use `left`, `right`, `up`, `down`, `action` or `tick` for no input. Use `bomb` in Pixramble and `aimLeft`, `aimRight`, `aimUp` or `aimDown` in Pixotron. Combine with `+` and repeat with `*`.
 
-Après la séquence de commandes, `simulate` et `send` acceptent en option `LED`, `Glow`, `Trails` ou `Trails+`. Avec cette option, `simulate` ajoute les champs `cue`, `music`, `motor` et `tail`. Cette dernière liste contient des triplets consécutifs donnant la position `y * 64 + x`, le code du caractère de la palette et l’intensité de 0 à 255. Les lignes `rows` restent celles du jeu. Sans option, le format JSON habituel est conservé.
+Append `LED`, `Glow`, `Trails` or `Trails+` to `simulate` or `send` to choose an effect. With a mode, `simulate` adds `cue`, `music`, `motor` and `tail`. Each triple in `tail` holds the index `y * 64 + x`, palette character code and opacity from 0 to 255. The raw `rows` stay unchanged. Omitting the mode preserves the original JSON format.
 
-Dans la console Web ou via le mode Auto de l’extension, faites produire à ChatGPT un seul bloc JSON comme celui-ci. Le nom est la valeur placée après `#game=` dans les liens du tableau.
+For the web console or Chrome Auto mode, send a single object. Replace `attract` with a game ID such as `pixlaga` for a ready-to-play game.
 
 ```json
-{"ipixel":1,"type":"arcade","name":"pixlaga"}
+{"ipixel":1,"type":"arcade","name":"attract"}
 ```
 
-Pour lancer la rotation automatique des démos, envoyez à la place `{"ipixel":1,"type":"arcade","name":"attract"}`.
-
-Avec un nom de jeu, le jeu s’ouvre prêt à jouer. Une première touche lance la partie. Le mode Auto exige une autorisation dans une conversation déterminée. Pour programmer un autre jeu, utilisez le [format de projets à blocs](maker.md) et ses contrôles personnalisés.
+Auto needs permission for a specific conversation. For custom projects and buttons see the [Maker format](maker.md#json-format).

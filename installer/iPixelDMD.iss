@@ -1,4 +1,4 @@
-#define AppVersion "0.1.6"
+#define AppVersion "0.1.7"
 [Setup]
 AppId={{76679458-605A-4033-AB00-419A8F7575BB}
 AppName=iPixelDMD
@@ -25,10 +25,29 @@ Uninstallable=not IsExtraction
 VersionInfoVersion={#AppVersion}.0
 
 [Languages]
+Name: "en"; MessagesFile: "compiler:Default.isl"
 Name: "fr"; MessagesFile: "compiler:Languages\French.isl"
 
+[CustomMessages]
+en.Shortcuts=Create desktop shortcuts for Studio, Maker, Live and Arcade
+fr.Shortcuts=Créer les raccourcis Studio, Maker, Live et Arcade sur le Bureau
+en.SetupDmd=Set up Marquee Manager
+fr.SetupDmd=Configurer Marquee Manager
+en.RestoreDmd=Restore DMD settings
+fr.RestoreDmd=Restaurer la configuration DMD
+en.EngineStop=Stop engine
+fr.EngineStop=Arrêter le moteur
+en.AppFolder=iPixelDMD folder
+fr.AppFolder=Dossier iPixelDMD
+en.Docs=iPixelDMD guide
+fr.Docs=Guide iPixelDMD
+en.Configure=Choose config.ini to set up Marquee Manager
+fr.Configure=Configurer Marquee Manager en sélectionnant config.ini
+en.Launch=Launch iPixel Studio
+fr.Launch=Ouvrir iPixel Studio
+
 [Tasks]
-Name: "desktop"; Description: "Créer les raccourcis Studio, Maker, Live et Arcade sur le Bureau"; Flags: unchecked
+Name: "desktop"; Description: "{cm:Shortcuts}"; Flags: unchecked
 
 [Files]
 Source: "..\artifacts\standalone\*"; DestDir: "{app}\bin"; Flags: ignoreversion recursesubdirs createallsubdirs
@@ -42,18 +61,18 @@ Name: "{userdesktop}\iPixel Arcade"; Filename: "{app}\bin\iPixelArcade.exe"; Tas
 Name: "{group}\iPixel Studio"; Filename: "{app}\bin\iPixelStudio.exe"; WorkingDir: "{app}"; Check: not IsExtraction
 Name: "{group}\iPixel Maker"; Filename: "{app}\bin\iPixelMaker.exe"; WorkingDir: "{app}"; Check: not IsExtraction
 Name: "{group}\iPixel Live"; Filename: "{app}\bin\iPixelLive.exe"; WorkingDir: "{app}"; Check: not IsExtraction
-Name: "{group}\Configurer Marquee Manager"; Filename: "{app}\bin\iPixelDMD.exe"; Parameters: "marquee"; WorkingDir: "{app}"; Check: not IsExtraction
-Name: "{group}\Restaurer la configuration DMD"; Filename: "{app}\bin\iPixelDMD.exe"; Parameters: "marquee --restore"; WorkingDir: "{app}"; Check: not IsExtraction
-Name: "{group}\Arrêter le moteur"; Filename: "{app}\bin\iPixelDMD.exe"; Parameters: "stop"; WorkingDir: "{app}"; Check: not IsExtraction
-Name: "{group}\Dossier iPixelDMD"; Filename: "{app}"; Check: not IsExtraction
-Name: "{group}\Guide iPixelDMD"; Filename: "https://github.com/Nelfe80/iPixelDMD#readme"; Check: not IsExtraction
+Name: "{group}\{cm:SetupDmd}"; Filename: "{app}\bin\iPixelDMD.exe"; Parameters: "marquee"; WorkingDir: "{app}"; Check: not IsExtraction
+Name: "{group}\{cm:RestoreDmd}"; Filename: "{app}\bin\iPixelDMD.exe"; Parameters: "marquee --restore"; WorkingDir: "{app}"; Check: not IsExtraction
+Name: "{group}\{cm:EngineStop}"; Filename: "{app}\bin\iPixelDMD.exe"; Parameters: "stop"; WorkingDir: "{app}"; Check: not IsExtraction
+Name: "{group}\{cm:AppFolder}"; Filename: "{app}"; Check: not IsExtraction
+Name: "{group}\{cm:Docs}"; Filename: "https://github.com/Nelfe80/iPixelDMD#readme"; Check: not IsExtraction
 Name: "{userdesktop}\iPixel Studio"; Filename: "{app}\bin\iPixelStudio.exe"; Tasks: desktop; Check: not IsExtraction
 Name: "{userdesktop}\iPixel Maker"; Filename: "{app}\bin\iPixelMaker.exe"; Tasks: desktop; Check: not IsExtraction
 Name: "{userdesktop}\iPixel Live"; Filename: "{app}\bin\iPixelLive.exe"; Tasks: desktop; Check: not IsExtraction
 
 [Run]
-Filename: "{app}\bin\iPixelDMD.exe"; Parameters: "marquee"; Description: "Configurer Marquee Manager en sélectionnant config.ini"; Flags: postinstall unchecked skipifsilent; Check: not IsExtraction
-Filename: "{app}\bin\iPixelStudio.exe"; Description: "Ouvrir iPixel Studio"; Flags: postinstall nowait skipifsilent; Check: not IsExtraction
+Filename: "{app}\bin\iPixelDMD.exe"; Parameters: "marquee"; Description: "{cm:Configure}"; Flags: postinstall unchecked skipifsilent; Check: not IsExtraction
+Filename: "{app}\bin\iPixelStudio.exe"; Description: "{cm:Launch}"; Flags: postinstall nowait skipifsilent; Check: not IsExtraction
 
 [Code]
 function IsExtraction: Boolean;

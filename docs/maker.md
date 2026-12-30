@@ -1,68 +1,71 @@
-# Maker, GIF et petits jeux
+# iPixel Maker
 
-[Retour au guide](../README.md) · [Jouer dans le navigateur](browser.md)
+[Home](../README.md) · [Play in a browser](browser.md) · [Try the comet](https://nelfe80.github.io/iPixelDMD/?v=0.1.7#sample=comet)
 
-## Dessiner une animation
+![Maker with a board, palette and rules](img/maker.png)
 
-1. Lancez **iPixel Maker**, cliquez sur **Nouveau GIF** ou ouvrez un GIF, une image ou un projet JSON. L’éditeur utilise une grille de 64 × 16 et une palette de seize couleurs. Pour conserver toutes les couleurs d’un visuel, envoyez-le directement avec Studio.
-2. Choisissez une couleur. Dessinez avec le bouton gauche, effacez avec le bouton droit et utilisez **Annuler le trait** pour corriger le dernier geste.
-3. Réglez la durée de l’image dans **Pas (ms)**, puis cliquez sur **Dupliquer** ou **Nouvelle image**. Cliquez sur les miniatures pour revenir à une image.
-4. Cliquez sur **Jouer** pour l’aperçu. **Sur le DMD** active la diffusion pendant la lecture. **Envoyer** transmet l’animation. Sur une matrice 64 × 16, les courtes animations exportées par Maker, jusqu’à 16 images, peuvent être transférées sous forme de GIF direct. Les autres sont lues par le moteur.
-5. Conservez un projet JSON pour le rééditer. **Exporter GIF** produit un GIF 64 × 16 en boucle. Un GIF de plateau de jeu ne contient que son image. Conservez le JSON pour garder les règles.
+## Draw a GIF
 
-## Construire un jeu
+1. Choose **New GIF** or open an image, GIF or JSON project. Maker uses a 64 × 16 grid with 16 colors. For full-color images, send the original in [Studio](windows.md#studio).
+2. Pick a color. Left-click to paint, right-click to erase and use **Undo stroke** to undo the last gesture.
+3. Set **Step (ms)**, then use **Duplicate** or **New frame**. Select a thumbnail to edit that frame.
+4. Choose **Play** to preview. **On panel** streams while playing. **Send** transfers the animation. Compatible Maker GIFs up to 16 frames can play directly on a 64 × 16 panel. The engine plays longer animations.
+5. **Save** keeps an editable JSON project. **Export GIF** creates a looping 64 × 16 GIF. Exporting a game captures the board. Keep the JSON to preserve the rules.
 
-Choisissez **Nouveau jeu**. Le plateau initial contient un seul personnage au centre et des règles pour les mouvements, la collecte et les pièges. Ajoutez une étoile et le bloc **Plus d’étoiles → Gagner** pour donner un objectif. Chaque jeu utilise un plateau et une pile de règles. Placez le joueur vert, les murs bleus, les étoiles jaunes et les pièges rouges. Chaque clic avec la couleur du joueur le déplace, il n’y a qu’un seul joueur.
+![Comet animation](img/comet.gif)
 
-- Ajoutez un bloc violet avec un clic ou déposez-le sur une règle. Le menu orangé choisit le déclencheur et le bleu choisit l’action.
-- Réordonnez les règles avec leur poignée de déplacement ou les deux flèches. Retirez une ligne avec ×.
-- Réglez le pas du jeu entre 50 et 5 000 ms. Cliquez sur **Jouer**, dirigez-vous avec les flèches et utilisez Échap pour arrêter. La coche **Sur le DMD** envoie les images pendant que le PC calcule la partie.
-- Les règles sont parcourues dans l’ordre à chaque touche ou pas du minuteur. Placez les mouvements avant les collisions, puis la condition de victoire après la collecte. Après une victoire ou une défaite, la partie repart au bout de 2,5 secondes. Échap arrête la boucle.
+## Build a game
 
-| Événement JSON | Déclenchement |
-|---|---|
-| `left`, `right`, `up`, `down` | Touche directionnelle |
-| `tick` | Pas du minuteur |
-| `star`, `danger` | Le joueur se trouve sur une étoile ou un piège au moment de ce bloc |
-| `empty` | Le plateau ne contient plus d’étoile |
+Choose **New game**. The starter board has one player and movement, collection and trap rules. Paint blue walls, yellow stars and red traps. Placing the green player again moves it. Add a star and the **No stars left → Win** rule to give the player a goal.
 
-| Action JSON | Effet |
-|---|---|
-| `left`, `right`, `up`, `down` | Avancer d’une case, sauf obstacle ou bord |
-| `fall` | Faire descendre les objets, avec retour en haut |
-| `collect` | Retirer l’étoile courante et ajouter un point |
-| `score` | Ajouter un point |
-| `reset` | Replacer le joueur à son départ |
-| `win`, `lose` | Terminer la partie |
+Click a purple block or drop it on a rule. The orange menu selects the trigger and the blue menu sets the action. Reorder rules with the handle or arrows. Click × to delete one. Rules run in order on every input and timer tick. Put movement before collisions, then the win test after collection.
 
-## CLI et automatisation par une IA
+Set the step between 50 and 5,000 ms. Click **Play**, use the arrows and press Esc to stop. **On panel** sends the frames while the PC runs the game. A new round starts 2.5 seconds after a win or loss.
 
-Depuis la racine d’iPixelDMD, essayez le parcours suivant. Aucune connexion au panneau n’est nécessaire avant `send`.
+| Trigger | Runs when |
+| --- | --- |
+| `left`, `right`, `up`, `down` | A direction is pressed |
+| `tick` | The game timer advances |
+| `star`, `danger` | The player is on a star or trap at this point in the rule list |
+| `empty` | The board has no stars left |
+
+| Action | Result |
+| --- | --- |
+| `left`, `right`, `up`, `down` | Move one cell unless blocked by a wall or edge |
+| `fall` | Move objects down and wrap to the top |
+| `collect` | Remove the current star and score one point |
+| `score` | Add one point |
+| `reset` | Return to the starting position |
+| `win`, `lose` | End the round |
+
+## CLI and automation
+
+Run from the iPixelDMD root. Only `send` needs a panel.
 
 ```powershell
 $m = ".\bin\iPixelMaker.exe"
 & $m schema
-& $m new game jeu.json
-& $m check jeu.json
-& $m simulate jeu.json right,down,tick
-& $m render jeu.json apercu.png right,down
-& $m edit jeu.json
+& $m new game game.json
+& $m check game.json
+& $m simulate game.json right,down,tick
+& $m render game.json preview.png right,down
+& $m edit game.json
 & $m new demo animation.json
-& $m export animation.json sortie.gif
-& $m import sortie.gif copie.json
-& $m send copie.json
+& $m export animation.json export.gif
+& $m import export.gif copy.json
+& $m send copy.json
 ```
 
-`new` accepte `game`, `demo` et `gif`. Sans chemin de sortie, il écrit le projet en JSON. Un tiret en entrée lit le JSON sur l’entrée standard. `add-block jeu.json tick right` ajoute une règle et réenregistre le fichier. `simulate` renvoie état, coordonnées, score et plateau. `render` produit un PNG. `send` transmet une animation ou le plateau initial. Pour jouer, ouvrez le projet dans Maker ou dans le navigateur.
+`new` accepts `game`, `demo` and `gif`. Omit the output path to print a JSON project. Use `-` to read JSON from standard input. `add-block game.json tick right` appends a rule and saves the file. `simulate` reports state, coordinates, score and board. `render` produces a PNG. `send` transmits an animation or starting board. To play, open the project in Maker or the browser.
 
-Les commandes machine écrivent du JSON sur la sortie standard et renvoient le code 0 en cas de succès. Une erreur renvoie le code 1 et un objet sur la sortie d’erreur. Le moteur interprète une liste fermée de blocs. Les projets ne peuvent pas lancer de scripts ou de commandes système.
+Machine commands write JSON to standard output and exit with 0 on success. Errors use exit code 1 and a JSON object on standard error. Projects use a fixed set of rules and cannot execute scripts or shell commands.
 
-### Contrat JSON
+## JSON format
 
-- `ipixel` vaut 1. `name` contient le titre. `mode` vaut `game` ou `animation`.
-- `frames` contient 1 à 600 objets avec une durée `ms` entre 20 et 60 000 et exactement 16 lignes `rows` de 64 caractères. Un jeu utilise une seule image.
-- Les symboles de palette sont `.@#*!abcdefghijk`. Le point est noir, `@` représente le joueur, `#` un mur, `*` une étoile et `!` un piège. La commande `schema` donne les couleurs exactes.
-- `tickMs` règle la cadence du jeu. `blocks` accepte jusqu’à 64 objets comportant `when` et `do`.
-- Le navigateur accepte jusqu’à six boutons optionnels dans `controls`, par exemple `[{"dir":"right","key":"d","label":"Avancer","color":"#205090"}]`. Maker conserve ces paramètres dans le JSON. Sur Windows, il utilise les flèches.
+- `ipixel` is 1, `name` is the title and `mode` is `game` or `animation`.
+- `frames` contains 1–600 objects. Each has `ms` from 20 to 60,000 and exactly 16 `rows` of 64 characters. A game has one frame.
+- The alphabet is `.@#*!abcdefghijk`. A period is black. `@` is the player, `#` a wall, `*` a star and `!` a trap. Run `schema` for exact colors.
+- `tickMs` is the game interval. `blocks` accepts up to 64 objects with `when` and `do`.
+- The browser accepts up to six optional buttons in `controls`. For example, `[{"dir":"right","key":"d","label":"Forward","color":"#205090"}]`. Maker preserves these in JSON and uses the arrow keys on Windows.
 
-L’[animation Comète](samples/demo.json) sert d’exemple complet. Les jeux PixelH s’ouvrent dans [Arcade](arcade.md). Ils possèdent leur propre logique et ne sont pas des projets à blocs. Pour automatiser une création, demandez à l’IA d’utiliser `schema`, de produire le projet puis d’exécuter `check` et `simulate` avant un envoi.
+The [comet example](samples/demo.json) is a complete animation. [Arcade](arcade.md) runs its own built-in games. For an assistant workflow, request `schema`, generate the project, then run `check` and `simulate` before sending.

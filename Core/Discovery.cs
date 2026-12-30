@@ -12,7 +12,7 @@ namespace IPixelDmd;
 internal sealed record Panel(ulong Address, BluetoothAddressType Type, string Name, int Signal, Tile[]? Tiles=null)
 {
     public string Mac => string.Join(":", Enumerable.Range(0,6).Select(i => ((Address >> (8*(5-i))) & 255).ToString("X2")));
-    public override string ToString() => Tiles!=null?$"{Name}   ·   {Tiles.Length} panneaux":$"{Name}    ·    {Mac}    ·    {Signal} dBm";
+    public override string ToString() => Tiles!=null?$"{Name}   ·   {Tiles.Length} {Lang.T("panels")}":$"{Name}    ·    {Mac}    ·    {Signal} dBm";
 }
 
 internal static class Discovery
@@ -22,10 +22,10 @@ internal static class Discovery
     {
         var adapter = await BluetoothAdapter.GetDefaultAsync();
         if (adapter is null || !adapter.IsLowEnergySupported)
-            throw new InvalidOperationException("Aucun adaptateur Bluetooth LE disponible sur ce PC.");
+            throw new InvalidOperationException(Lang.T("No Bluetooth LE adapter available on this PC."));
         var radio = await adapter.GetRadioAsync();
         if (radio != null && radio.State == RadioState.Off)
-            throw new InvalidOperationException("Active le Bluetooth dans les paramètres Windows.");
+            throw new InvalidOperationException(Lang.T("Enable Bluetooth in Windows Settings."));
         var found = new Dictionary<ulong,Panel>();
         var watcher = new BluetoothLEAdvertisementWatcher { ScanningMode = BluetoothLEScanningMode.Active };
         var stopped = new TaskCompletionSource<BluetoothError>(TaskCreationOptions.RunContinuationsAsynchronously);

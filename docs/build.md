@@ -1,22 +1,22 @@
-# Compilation et validation
+# Build and test
 
-[Retour](../README.md)
+[Home](../README.md)
 
-Sur Windows x64, installez le SDK .NET 8, les outils de compilation Visual C++ avec le SDK Windows et Inno Setup 6 avec la langue française. Le script cherche Visual Studio avec vswhere. Ouvrez un terminal PowerShell dans le dépôt. Fermez les applications iPixel et arrêtez le moteur avant la construction.
+Use Windows x64, the .NET 8 SDK, Visual C++ build tools with a Windows SDK and Inno Setup 6 or 7 with French language support. The build looks for Visual Studio using vswhere. Close the apps and stop the engine first. Run PowerShell from the repository root.
 
 ```powershell
 .\build.ps1
 ```
 
-L’option `-SkipInstaller` génère les archives sans Inno Setup. La construction compile les DLL Win32 et x64, publie les cinq applications autonomes dans un répertoire partagé et exécute `selftest`. Les fichiers de distribution se trouvent dans `dist`. Le ZIP Chrome assemble `chrome/manifest.json` et `chrome/worker.js` avec les scripts, les styles et les exemples du dossier `docs`.
+Use `-SkipInstaller` to build archives without Inno Setup. The script compiles both native DLLs, publishes the five self-contained programs to a shared folder and runs self-tests. Distribution files go to `dist`. The Chrome ZIP combines the manifest, service worker and locales with the web UI, Attract clock, sample data and sound bank.
 
-## Contrôles
+## Hardware-free checks
 
 ```powershell
 .\artifacts\standalone\iPixelDMD.exe selftest
-.\artifacts\standalone\iPixelMaker.exe new game .\artifacts\jeu.json
-.\artifacts\standalone\iPixelMaker.exe check .\artifacts\jeu.json
-.\artifacts\standalone\iPixelMaker.exe simulate .\artifacts\jeu.json right
+.\artifacts\standalone\iPixelMaker.exe new game .\artifacts\game.json
+.\artifacts\standalone\iPixelMaker.exe check .\artifacts\game.json
+.\artifacts\standalone\iPixelMaker.exe simulate .\artifacts\game.json right
 .\artifacts\standalone\iPixelArcade.exe selftest
 .\artifacts\standalone\iPixelArcade.exe test-phone
 node tests\web.cjs
@@ -25,14 +25,21 @@ node tests\cabinet.cjs
 node tests\gif.cjs
 ```
 
-Le test `cabinet.cjs` vérifie la rotation des 18 démos, le passage à une partie neuve, la préservation des records, les traînées et les 16 sons. Le test Windows `iPixelArcade.exe selftest` vérifie aussi le mixage sans envoyer de son aux haut-parleurs.
+Maker moves the starter player from (32,8) to (33,8). Arcade tests dimensions, colors, restart logic and collisions. The cabinet test exercises all 18 demos, records, trails, 16 samples, direct launch, language changes and the hidden-tab clock. Windows also checks mixing without speaker output. The engine tests CRC32, RGB PNG, GIF, packet headers, file sources, wall rotation and 200 native frames without Bluetooth.
 
-Le déplacement à droite fait passer le joueur de (32,8) à (33,8). Le test Arcade vérifie les dimensions, les couleurs, la reprise automatique et les collisions des deux jeux de raquette. Le test du moteur couvre le CRC32, le PNG RVB, les GIF, l’entête des paquets, les sources locales, les rotations du mur et le passage de 200 trames par la DLL native. Il n’ouvre pas le Bluetooth. Pour tester la communication interprocessus, lancez `iPixelDMD serve --simulate` puis dans un autre terminal `iPixelDMD test`, `iPixelDMD status` et `iPixelDMD stop`.
+To test interprocess communication, run `iPixelDMD serve --simulate`. In another terminal run `iPixelDMD test`, `iPixelDMD status` and `iPixelDMD stop`. The `test-phone` command checks the phone page, code exchange and combined button press and release on loopback. Phone pairing uses [QRCoder](https://github.com/Shane32/QRCoder) and ASP.NET Core.
 
-Le test `test-phone` ouvre uniquement une boucle locale sur le PC. Il vérifie le chargement de la manette, son code, un appui combiné et le relâchement des boutons. L’application utilise [QRCoder](https://github.com/Shane32/QRCoder) et ASP.NET Core pour cette fonction.
+Use `iPixelLive.exe --probe results.txt` for an online check of the four default feeds. For interface previews, set `$env:IPIXEL_LANG = "en"` or `"fr"` in a test shell and run a GUI executable with `--preview capture.png`. This override leaves the saved language untouched.
 
-Pour tester les sources publiques, `iPixelLive.exe --probe resultats.txt` vérifie les quatre exemples et écrit un état par ligne. Prévoyez un accès Internet. Les applications graphiques acceptent `--preview capture.png` pour rendre une fenêtre d’essai hors écran.
+## Web and media
 
-La page statique se publie avec GitHub Pages depuis `main /docs`. Pour la développer localement, servez ce dossier sur localhost. Les navigateurs exigent un contexte sécurisé et une action humaine pour autoriser le Bluetooth.
+GitHub Pages serves `main /docs`. Use a localhost server for development. Bluetooth requires a secure context and a user gesture. Arcade embeds `docs/arcade.js` and `docs/arcade.wav` at compile time. Rebuild Windows after game or audio changes.
 
-Arcade incorpore le module `docs/arcade.js` et la banque sonore `docs/arcade.wav` à la compilation et utilise [Jint](https://github.com/sebastienros/jint) et [Acornima](https://github.com/adams85/acornima). [NAudio.WinMM](https://github.com/naudio/NAudio) assure la sortie audio sous Windows. Les projets JSON restent des données sans accès à cet interpréteur. Relancez la compilation après avoir modifié les jeux. Les archives Windows incluent le runtime .NET et les notices disponibles dans ses paquets. [Licence SDK Windows](https://aka.ms/WinSDKLicenseURL). L’installateur n’est pas signé. Vérifiez l’origine et les empreintes des fichiers depuis la release avant de l’utiliser.
+To regenerate the README animations after publishing the local Windows build, run these commands from PowerShell 7. The encoder is a development tool. The captures use simulated gameplay and sample data without Bluetooth or real market requests.
+
+```powershell
+npm install --prefix .\artifacts\showcase --ignore-scripts --no-save gifenc@1.0.3
+.\tools\showcase.ps1
+```
+
+Windows uses [Jint](https://github.com/sebastienros/jint), [Acornima](https://github.com/adams85/acornima) and [NAudio](https://github.com/naudio/NAudio). User JSON cannot access the script interpreter. Archives include the runtime and available notices. [Windows SDK license](https://aka.ms/WinSDKLicenseURL). The installer is unsigned. Verify its origin and SHA-256 digest on the release page.

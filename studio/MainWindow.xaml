@@ -7,18 +7,19 @@
    <RowDefinition Height="58"/><RowDefinition Height="*"/><RowDefinition Height="38"/>
   </Grid.RowDefinitions>
   <DockPanel LastChildFill="False" VerticalAlignment="Top">
+   <ContentControl x:Name="LanguageMenu" DockPanel.Dock="Right" Margin="6,0,0,0"/>
    <Border VerticalAlignment="Center" CornerRadius="10" Background="#203D38" Width="41" Height="41">
     <UniformGrid x:Name="Brand" Columns="4" Rows="4" Margin="7"/>
    </Border>
    <TextBlock Margin="12,0,0,0" FontSize="23" FontWeight="SemiBold">iPixel <Run Foreground="#AAB5C6" FontWeight="Normal">Studio</Run></TextBlock>
-   <Button x:Name="Connect" DockPanel.Dock="Right" Click="ToggleConnection" Margin="8,0,0,0" Content="Connecter" MinWidth="112"/>
-   <Button DockPanel.Dock="Right" x:Name="ScanButton" Content="&#xE72C;" FontFamily="Segoe MDL2 Assets" FontSize="15" Width="38" Padding="0" Margin="6,0,0,0" ToolTip="Rechercher les panneaux Bluetooth" Click="ScanClick"/>
-   <Button DockPanel.Dock="Right" Content="Associations" Click="Manage" Padding="10,0" FontSize="13" Margin="6,0,0,0"/>
+   <Button x:Name="Connect" DockPanel.Dock="Right" Click="ToggleConnection" Margin="8,0,0,0" Content="Connect" MinWidth="112"/>
+   <Button DockPanel.Dock="Right" x:Name="ScanButton" Content="&#xE72C;" FontFamily="Segoe MDL2 Assets" FontSize="15" Width="38" Padding="0" Margin="6,0,0,0" ToolTip="Scan for Bluetooth panels" Click="ScanClick"/>
+   <Button DockPanel.Dock="Right" Content="Panels &amp; walls" Click="Manage" Padding="10,0" FontSize="13" Margin="6,0,0,0"/>
    <Border DockPanel.Dock="Right" Background="#1B202B" BorderBrush="{StaticResource Line}" BorderThickness="1" Height="36" CornerRadius="8">
     <Button x:Name="Devices" Click="PickDevice" Background="Transparent" Padding="12,0" Height="34">
      <StackPanel Orientation="Horizontal">
       <Ellipse x:Name="Signal" Fill="#738098" Width="8" Height="8"/>
-      <TextBlock x:Name="DeviceName" Text="Choisir un écran" Margin="10,0" FontSize="13" MaxWidth="166" TextTrimming="CharacterEllipsis"/>
+      <TextBlock x:Name="DeviceName" Text="Choose a panel" Margin="10,0" FontSize="13" MaxWidth="166" TextTrimming="CharacterEllipsis"/>
       <TextBlock Text="&#xE70D;" FontFamily="Segoe MDL2 Assets" FontSize="11" Foreground="#99A7B9"/>
      </StackPanel>
     </Button>
@@ -32,7 +33,7 @@
      <Grid>
       <Grid.RowDefinitions><RowDefinition Height="26"/><RowDefinition Height="*"/><RowDefinition Height="25"/></Grid.RowDefinitions>
       <DockPanel>
-       <TextBlock Text="Aperçu LED" FontSize="17" FontWeight="SemiBold"/>
+       <TextBlock Text="LED preview" FontSize="17" FontWeight="SemiBold"/>
        <TextBlock x:Name="Resolution" Text="64 × 16" Style="{StaticResource Caption}" HorizontalAlignment="Right" FontFamily="Consolas" FontSize="14"/>
       </DockPanel>
       <Border Grid.Row="1" Background="#070A0F" Padding="9" CornerRadius="9" Margin="0,10">
@@ -40,7 +41,7 @@
       </Border>
       <DockPanel Grid.Row="2" LastChildFill="False">
        <Button DockPanel.Dock="Right" x:Name="Pause" Click="PauseClick" Visibility="Collapsed" Height="25" Padding="11,0" FontSize="12" Content="Pause"/>
-       <TextBlock x:Name="Description" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis" MaxWidth="440" Text="Mire couleur"/>
+       <TextBlock x:Name="Description" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis" MaxWidth="440" Text="Color test"/>
       </DockPanel>
      </Grid>
     </Border>
@@ -48,105 +49,105 @@
      <Grid>
       <Grid.RowDefinitions><RowDefinition Height="35"/><RowDefinition Height="*"/></Grid.RowDefinitions>
       <StackPanel Orientation="Horizontal">
-       <RadioButton x:Name="FileTab" Content="Image ou GIF" Checked="TabChanged"/>
-       <RadioButton x:Name="TextTab" Content="Texte" Checked="TabChanged" Margin="6,0"/>
-       <RadioButton x:Name="DemoTab" Content="Mire" Checked="TabChanged"/>
-       <RadioButton x:Name="WatchTab" Content="Fichier lié" Checked="TabChanged"/>
-       <RadioButton x:Name="CounterTab" Content="Guichet" Checked="TabChanged"/>
+       <RadioButton x:Name="FileTab" Content="Image or GIF" Checked="TabChanged"/>
+       <RadioButton x:Name="TextTab" Content="Text" Checked="TabChanged" Margin="6,0"/>
+       <RadioButton x:Name="DemoTab" Content="Test" Checked="TabChanged"/>
+       <RadioButton x:Name="WatchTab" Content="Linked file" Checked="TabChanged"/>
+       <RadioButton x:Name="CounterTab" Content="Counter" Checked="TabChanged"/>
       </StackPanel>
       <StackPanel x:Name="WatchPane" Grid.Row="1" Visibility="Collapsed" VerticalAlignment="Center">
        <DockPanel>
-        <Button Content="Parcourir…" Click="BrowseSource" DockPanel.Dock="Right" FontSize="12" Height="29"/>
+        <Button Content="Browse…" Click="BrowseSource" DockPanel.Dock="Right" FontSize="12" Height="29"/>
         <TextBox x:Name="LocalPath" VerticalContentAlignment="Center" Height="29" Margin="0,0,8,0" Padding="5,0" IsReadOnly="True"/>
        </DockPanel>
        <StackPanel Orientation="Horizontal" Margin="0,7,0,0">
-        <TextBlock Text="Champ / XPath" Style="{StaticResource Caption}"/>
-        <TextBox x:Name="Field" ToolTip="Exemples : match.score ou /match/score. Vide pour TXT." Margin="7,0,12,0" Width="170" Height="26" VerticalContentAlignment="Center"/>
-        <TextBlock Text="Intervalle (s)" Style="{StaticResource Caption}"/>
+        <TextBlock Text="Field / XPath" Style="{StaticResource Caption}"/>
+        <TextBox x:Name="Field" ToolTip="Try match.score or /match/score. Leave blank for TXT." Margin="7,0,12,0" Width="170" Height="26" VerticalContentAlignment="Center"/>
+        <TextBlock Text="Interval (s)" Style="{StaticResource Caption}"/>
         <TextBox x:Name="Interval" Text="5" Width="48" Height="26" Margin="8,0,0,0" VerticalContentAlignment="Center"/>
        </StackPanel>
-       <TextBlock Text="TXT, JSON ou XML   ·   Couleur, sens et vitesse dans l’onglet Texte" Style="{StaticResource Caption}" Margin="0,7,0,0"/>
+       <TextBlock Text="TXT, JSON or XML   ·   Set color, direction and speed in Text" Style="{StaticResource Caption}" Margin="0,7,0,0"/>
       </StackPanel>
       <StackPanel x:Name="CounterPane" Grid.Row="1" Visibility="Collapsed" VerticalAlignment="Center">
        <UniformGrid Columns="2">
-        <Button Content="OUVERT" Background="#137248" Margin="0,0,5,0" Click="CounterClick" Tag="open"/>
-        <Button Content="FERMÉ" Background="#A82D46" Margin="5,0,0,0" Click="CounterClick" Tag="closed"/>
+        <Button Content="OPEN" Background="#137248" Margin="0,0,5,0" Click="CounterClick" Tag="open"/>
+        <Button Content="CLOSED" Background="#A82D46" Margin="5,0,0,0" Click="CounterClick" Tag="closed"/>
        </UniformGrid>
-       <CheckBox x:Name="English" Content="Afficher OPEN / CLOSED" Foreground="#C3CCDD" Margin="0,12,0,0" Checked="TabChanged" Unchecked="TabChanged"/>
+       <CheckBox x:Name="English" Content="Show OPEN / CLOSED on the panel" Foreground="#C3CCDD" Margin="0,12,0,0" Checked="TabChanged" Unchecked="TabChanged"/>
       </StackPanel>
       <Grid Grid.Row="1" Margin="0,12,0,0" x:Name="FilePane">
        <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="39"/></Grid.RowDefinitions>
        <Button Click="FileClick" Background="#141922" BorderBrush="#394554" BorderThickness="1" Height="Auto" Padding="6">
         <StackPanel HorizontalAlignment="Center">
-         <TextBlock x:Name="FileLabel" Text="＋   Choisir ou déposer un fichier" FontWeight="SemiBold" HorizontalAlignment="Center" Foreground="{StaticResource Accent}" TextTrimming="CharacterEllipsis" MaxWidth="440"/>
-         <TextBlock x:Name="FileHint" Text="PNG, JPG, BMP ou GIF animé" Style="{StaticResource Caption}" HorizontalAlignment="Center" Margin="0,4,0,0"/>
+         <TextBlock x:Name="FileLabel" Text="＋   Choose or drop a file" FontWeight="SemiBold" HorizontalAlignment="Center" Foreground="{StaticResource Accent}" TextTrimming="CharacterEllipsis" MaxWidth="440"/>
+         <TextBlock x:Name="FileHint" Text="PNG, JPG, BMP or animated GIF" Style="{StaticResource Caption}" HorizontalAlignment="Center" Margin="0,4,0,0"/>
         </StackPanel>
        </Button>
        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,7,0,0">
         <TextBlock Style="{StaticResource Caption}" Margin="0,0,12,0" Text="Format"/>
-        <RadioButton x:Name="FitTab" Content="Ajuster" FontSize="12" Checked="FitChanged"/>
-        <RadioButton x:Name="CropTab" Content="Remplir" FontSize="12" Checked="FitChanged"/>
-        <RadioButton x:Name="StretchTab" Content="Étirer" FontSize="12" Checked="FitChanged"/>
+        <RadioButton x:Name="FitTab" Content="Fit" FontSize="12" Checked="FitChanged"/>
+        <RadioButton x:Name="CropTab" Content="Fill" FontSize="12" Checked="FitChanged"/>
+        <RadioButton x:Name="StretchTab" Content="Stretch" FontSize="12" Checked="FitChanged"/>
        </StackPanel>
       </Grid>
       <StackPanel x:Name="TextPane" Visibility="Collapsed" Grid.Row="1" VerticalAlignment="Center">
        <TextBox x:Name="Message" Background="#11151F" BorderBrush="#3A4456" Padding="10,8" Foreground="White" MaxLength="120" Text="BONUS" FontSize="17" CaretBrush="White" TextChanged="TextChanged"/>
        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-        <TextBlock Style="{StaticResource Caption}" Text="Couleur" Margin="0,0,12,0"/>
+        <TextBlock Style="{StaticResource Caption}" Text="Color" Margin="0,0,12,0"/>
         <StackPanel x:Name="Inks" Orientation="Horizontal"/>
-        <Button Content="Autre…" Click="ChooseInk" FontSize="12" Height="28" Padding="10,0" Margin="8,0,0,0"/>
+        <Button Content="Custom…" Click="ChooseInk" FontSize="12" Height="28" Padding="10,0" Margin="8,0,0,0"/>
        </StackPanel>
        <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
-        <RadioButton x:Name="Fixed" Content="Fixe" FontSize="12" Checked="TabChanged"/>
-        <RadioButton x:Name="Leftward" Content="← Gauche" FontSize="12" Checked="TabChanged"/>
-        <RadioButton x:Name="Rightward" Content="Droite →" FontSize="12" Checked="TabChanged"/>
-        <TextBlock Text="Vitesse" Margin="12,0,5,0" Style="{StaticResource Caption}"/>
+        <RadioButton x:Name="Fixed" Content="Static" FontSize="12" Checked="TabChanged"/>
+        <RadioButton x:Name="Leftward" Content="← Left" FontSize="12" Checked="TabChanged"/>
+        <RadioButton x:Name="Rightward" Content="Right →" FontSize="12" Checked="TabChanged"/>
+        <TextBlock Text="Speed" Margin="12,0,5,0" Style="{StaticResource Caption}"/>
         <Slider x:Name="Speed" Width="94" VerticalAlignment="Center" Minimum="3" Maximum="24" Value="12" IsSnapToTickEnabled="True"/>
        </StackPanel>
       </StackPanel>
       <StackPanel Grid.Row="1" x:Name="DemoPane" Visibility="Collapsed" VerticalAlignment="Center">
-       <TextBlock Text="Mire de contrôle" FontSize="16" FontWeight="SemiBold"/>
-       <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" FontSize="13" Margin="0,6,0,0" Text="Vérifie les couleurs, la netteté des lettres et l’orientation du panneau."/>
+       <TextBlock Text="Test pattern" FontSize="16" FontWeight="SemiBold"/>
+       <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" FontSize="13" Margin="0,6,0,0" Text="Check the colors, letter shapes and panel orientation."/>
       </StackPanel>
      </Grid>
     </Border>
-    <Button Grid.Row="4" x:Name="Send" Style="{StaticResource Primary}" Height="46" FontSize="16" Click="SendClick" Content="Envoyer à l’écran"/>
+    <Button Grid.Row="4" x:Name="Send" Style="{StaticResource Primary}" Height="46" FontSize="16" Click="SendClick" Content="Send to panel"/>
    </Grid>
    <Grid Grid.Column="2">
     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="16"/><RowDefinition Height="*"/></Grid.RowDefinitions>
     <Border Style="{StaticResource Card}">
      <StackPanel>
-      <TextBlock Text="Panneau" FontSize="17" FontWeight="SemiBold"/>
+      <TextBlock Text="Panel" FontSize="17" FontWeight="SemiBold"/>
       <UniformGrid Columns="2" Margin="0,16,0,0">
-       <Button Content="Allumer" Click="PanelClick" Tag="on" Margin="0,0,4,0"/>
-       <Button Content="Éteindre" Click="PanelClick" Tag="off" Margin="4,0,0,0"/>
+       <Button Content="Power on" Click="PanelClick" Tag="on" Margin="0,0,4,0"/>
+       <Button Content="Power off" Click="PanelClick" Tag="off" Margin="4,0,0,0"/>
       </UniformGrid>
       <DockPanel Margin="0,18,0,4">
-       <TextBlock Text="Luminosité" Foreground="#C5CCDA"/>
+       <TextBlock Text="Brightness" Foreground="#C5CCDA"/>
        <TextBlock x:Name="Percent" HorizontalAlignment="Right" Text="35 %" Foreground="{StaticResource Accent}"/>
       </DockPanel>
       <Slider x:Name="Level" Minimum="0" Maximum="100" Value="35" TickFrequency="1" IsSnapToTickEnabled="True" IsMoveToPointEnabled="True" Margin="0,6,0,10"/>
-      <Button Content="Appliquer la luminosité" Click="PanelClick" Tag="brightness" FontSize="13"/>
+      <Button Content="Set brightness" Click="PanelClick" Tag="brightness" FontSize="13"/>
       <Border Height="1" Background="{StaticResource Line}" Margin="0,17"/>
       <UniformGrid Columns="2">
-       <Button Content="Horloge" Click="PanelClick" Tag="clock" Padding="6,0" Margin="0,0,4,0"/>
-       <Button Content="Écran noir" Click="PanelClick" Tag="black" Padding="6,0" Margin="4,0,0,0"/>
+       <Button Content="Clock" Click="PanelClick" Tag="clock" Padding="6,0" Margin="0,0,4,0"/>
+       <Button Content="Black screen" Click="PanelClick" Tag="black" Padding="6,0" Margin="4,0,0,0"/>
       </UniformGrid>
      </StackPanel>
     </Border>
     <Border Grid.Row="2" Style="{StaticResource Card}">
      <Grid>
       <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-      <TextBlock Text="Moteur DMD" FontSize="17" FontWeight="SemiBold"/>
+      <TextBlock Text="DMD engine" FontSize="17" FontWeight="SemiBold"/>
       <StackPanel Grid.Row="1" VerticalAlignment="Center" Margin="0,6">
-       <TextBlock x:Name="EngineState" Foreground="{StaticResource Muted}" Text="Hors connexion" TextTrimming="CharacterEllipsis"/>
-       <TextBlock x:Name="Source" Text="Aucune trame" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis" Margin="0,5,0,0"/>
+       <TextBlock x:Name="EngineState" Foreground="{StaticResource Muted}" Text="Offline" TextTrimming="CharacterEllipsis"/>
+       <TextBlock x:Name="Source" Text="No frames" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis" Margin="0,5,0,0"/>
       </StackPanel>
       <StackPanel Grid.Row="2">
-       <TextBlock Style="{StaticResource Caption}" Text="Réduction des trames" Margin="0,0,0,8"/>
+       <TextBlock Style="{StaticResource Caption}" Text="Frame scaling" Margin="0,0,0,8"/>
        <UniformGrid Columns="2">
-        <RadioButton Content="Contrasté" FontSize="13" x:Name="Sharp" Checked="ModeChanged"/>
-        <RadioButton Content="Doux" FontSize="13" x:Name="Soft" Checked="ModeChanged"/>
+        <RadioButton Content="High contrast" FontSize="13" x:Name="Sharp" Checked="ModeChanged"/>
+        <RadioButton Content="Smooth" FontSize="13" x:Name="Soft" Checked="ModeChanged"/>
        </UniformGrid>
       </StackPanel>
      </Grid>
@@ -155,7 +156,7 @@
   </Grid>
   <DockPanel Grid.Row="2" Margin="0,8,0,0">
    <TextBlock DockPanel.Dock="Right" Style="{StaticResource Caption}" Text="iPixelDMD   /   0.1" Margin="10,0,0,0"/>
-   <TextBlock x:Name="Notice" Text="Prêt" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis"/>
+   <TextBlock x:Name="Notice" Text="Ready" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis"/>
   </DockPanel>
  </Grid>
 </Window>

@@ -82,12 +82,55 @@ for(const info of Arcade.entries){
       mask=x<tip?1:x>tip?2:0;
     }
     if(info.id==="pixramble")mask=16|Arcade.buttons.bomb;
+    if(info.id==="pixotron")mask=(t%13<6?4:8)|(t%17<8?32:64);
     g.step(mask);
     if(t%10===0)check(g.rows());
   }
   assert.ok(g.score>0,info.name);
   if(info.id!=="pixade")assert.ok(g.stage>1,info.name);
   console.log(info.id,g.ticks,g.score,g.stage,g.lives);
+}
+// The sight spans 14 rows. A shot keeps its original column as we pan.
+{
+  const g=Arcade.create("seapix"),deck=Arcade.cabinet(g);
+  assert.equal(g.info.colors["!"],"ff2727");
+  assert.equal(g.rows().filter(row=>row[32]==="!").length,14);
+  assert.equal(g.rows()[7].slice(29,36),"!!.!.!!");
+  assert.equal(g.rows()[15].slice(1,8),"d.d.d.d");
+  deck.capture(3);g.step(2);
+  const moved=deck.capture(3);
+  assert.ok(moved.rows[13][34]==="!");
+  assert.ok(!moved.tail.some((code,i)=>i%3===1&&code===33));
+  g.step(16);g.step(2);
+  assert.equal(g.rows()[10][34],"a");assert.equal(g.rows()[10][35],"!");
+  for(const [key,column] of [[1,3],[2,60]]){
+    for(let i=0;i<42;i++)g.step(key);
+    assert.equal(g.rows()[7].slice(column-3,column+4),"!!.!.!!");
+  }
+  const pass=Arcade.create("seapix"),bonus=Arcade.create("seapix");
+  let first=0,second=0;
+  for(let t=1;t<=220;t++){
+    pass.step(0);
+    if(t<=86)bonus.step(t===76?16:0);
+    const row=pass.rows()[1];
+    if(row.includes("k")&&!first){first=t;assert.equal(row[63],"k");}
+    if(t===first+4&&first)assert.equal(row.indexOf("k"),55);
+    if(t===105){assert.ok(!row.includes("k"));assert.equal(pass.lives,2);}
+    if(t>105&&row.includes("k")){second=t;assert.equal(row[0],"k");break;}
+  }
+  assert.equal(first,70);assert.ok(second-first>=95&&second-first<=135);
+  assert.equal(bonus.score,300);assert.ok(!bonus.rows()[1].includes("k"));
+}
+{
+  const g=Arcade.create("pixotron");
+  for(let i=0;i<25;i++){
+    g.step([0,2,1,16,32|64][i%5]);
+    assert.equal(g.cue,"");assert.equal(g.score,0);
+  }
+  g.step(1|64);assert.equal(g.cue,"fire");
+  assert.equal(g.rows()[8][33],"e");
+  for(let t=0;t<12;t++){g.step(0);assert.notEqual(g.cue,"fire");}
+  g.step(128|32);assert.equal(g.cue,"fire");
 }
 // The race starts in second gear. Check distance after 960 ms, before
 // any pass can score a bonus, and require a release between gear shifts.

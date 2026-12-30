@@ -33,6 +33,6 @@ internal sealed class WallDisplay:IDisplay
         return results[0];
     }
     public Task DrawAsync(Frame f,CancellationToken ct)=>Task.WhenAll(_links.Select((link,i)=>link.ShowAsync(_tiles[i].Cut(f,link.Size).Png(),ct)));
-    public Task ShowAsync(byte[] png,CancellationToken ct=default,bool gif=false)=>throw new NotSupportedException("Les murs reçoivent uniquement des images décomposées.");
+    public Task ShowAsync(byte[] png,CancellationToken ct=default,bool gif=false)=>throw new NotSupportedException(Lang.T("Walls require individual frames."));
     public void Dispose(){foreach(var link in _links)link.Dispose();_links.Clear();}
 }

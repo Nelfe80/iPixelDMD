@@ -21,7 +21,7 @@ internal sealed class MakerWindow:Window
     private readonly TextBox _name=Entry("",180),_ms=Entry("150",68);
     private readonly StackPanel _list=Col(),_tools=Col(),_timeline=Row();
     private readonly DispatcherTimer _timer=new();
-    private readonly CheckBox _panel=new(){Content="Sur le DMD",Foreground=Brushes.White,VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(10)};
+    private readonly CheckBox _panel=new(){Content=Lang.T("On panel"),Foreground=Brushes.White,VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(10)};
     private readonly Stack<(int,Cel)> _undo=new();
     private readonly Button _play;
     private Game? _game;
@@ -39,13 +39,19 @@ internal sealed class MakerWindow:Window
         Init(this,"iPixel Maker",1050,770);
         var root=new DockPanel{Background=Background,Margin=new Thickness(15,9,15,8)};
         Content=root;
+        _play=Btn("▶  Play",Play,0x63F0C0,106);
         var top=Row(Label("iPixel Maker",21,0xF5F7FF,true),_name,
-            Btn("Nouveau GIF",()=>New("gif")),Btn("Nouveau jeu",()=>New("game")),
-            Btn("Ouvrir",Open),Btn("Enregistrer",Save),Btn("Exporter GIF",Export));
+            Btn("New GIF",()=>New("gif")),Btn("New game",()=>New("game")),
+            Btn("Open",Open),Btn("Save",Save),Btn("Export GIF",Export),
+            Lang.Picker(()=>{
+                _panel.Content=Lang.T("On panel");
+                _mode.Text=IsGame?Lang.T("GAME"):"GIF";
+                _note.Text=Lang.Reword(_note.Text);_play.Content=Lang.T(Playing?"■  Stop":"▶  Play");
+                Choose(_ink);BuildTools();ShowPosition();
+            }));
         Ui.Dock(root,top);
         Ui.Dock(root,_note,System.Windows.Controls.Dock.Bottom);
-        _play=Btn("▶  Jouer",Play,0x63F0C0,106);
-        var bar=Row(_mode,_play,_panel,Btn("Envoyer",Send),Label("Pas (ms)",12),_ms,_counter,Btn("Annuler le trait",Undo));
+        var bar=Row(_mode,_play,_panel,Btn("Send",Send),Label("Step (ms)",12),_ms,_counter,Btn("Undo stroke",Undo));
         Ui.Dock(root,bar);
         var view=new Viewbox{Stretch=Stretch.Uniform,StretchDirection=StretchDirection.Both,Child=new Border{Width=960,Height=240,Background=Brushes.Black,Child=_leds}};
         Ui.Dock(root,Card(view,7));
@@ -59,7 +65,7 @@ internal sealed class MakerWindow:Window
             int k=i;
             var b=Btn("",()=>Choose(k),Project.Inks[i],28);b.Height=26;b.ToolTip=Tool(i);swatches.Children.Add(b);
         }
-        swatches.Children.Add(_brush);swatches.Children.Add(Btn("Vider",()=>{if(!Playing){Mark();_p.Frames[_index]=new(){Ms=Active.Ms};Draw();}}));
+        swatches.Children.Add(_brush);swatches.Children.Add(Btn("Clear",()=>{if(!Playing){Mark();_p.Frames[_index]=new(){Ms=Active.Ms};Draw();}}));
         Ui.Dock(root,swatches);
         Ui.Dock(root,_timeline);
         var lower=new DockPanel();
@@ -85,15 +91,15 @@ internal sealed class MakerWindow:Window
         SetProject(p);
     }
     private void Error(Exception e)=>_note.Text=e.Message;
-    private bool Discard()=>!_dirty || MessageBox.Show(this,"Abandonner les modifications non enregistrées ?","iPixel Maker",MessageBoxButton.YesNo)==MessageBoxResult.Yes;
+    private bool Discard()=>!_dirty || MessageBox.Show(this,Lang.T("Discard unsaved changes?"),"iPixel Maker",MessageBoxButton.YesNo)==MessageBoxResult.Yes;
     private void New(string kind){if(Discard())SetProject(Project.New(kind));}
     private void SetProject(Project p)
     {
-        Stop();_p=p;_index=0;_name.Text=p.Name;_undo.Clear();_dirty=false;_mode.Text=IsGame?"JEU":"GIF";
-        _note.Text=IsGame?"Peins le plateau. Glisse les blocs pour les réordonner. Flèches pour jouer, Échap pour arrêter.":"Clic gauche pour dessiner, clic droit pour effacer. Le pas règle la durée de l’image.";
+        Stop();_p=p;_index=0;_name.Text=p.Name;_undo.Clear();_dirty=false;_mode.Text=IsGame?Lang.T("GAME"):"GIF";
+        _note.Text=IsGame?Lang.T("Paint the board. Drag blocks to reorder them. Use the arrow keys to play and Esc to stop."):Lang.T("Left-click to draw, right-click to erase. Step sets the frame duration.");
         Choose(IsGame?2:1);BuildTools();Draw();
     }
-    private string Tool(int n)=>!IsGame?$"#{Project.Inks[n]:X6}":n switch{0=>"Gomme",1=>"Joueur",2=>"Mur",3=>"Étoile",4=>"Piège",_=>"Décor"};
+    private string Tool(int n)=>!IsGame?$"#{Project.Inks[n]:X6}":n switch{0=>Lang.T("Eraser"),1=>Lang.T("Player"),2=>Lang.T("Wall"),3=>Lang.T("Star"),4=>Lang.T("Trap"),_=>Lang.T("Scenery")};
     private void Choose(int n){_ink=n;_brush.Text=Tool(n);_brush.Foreground=Paint(n==0?0xF0F0F0:Project.Inks[n]);}
     private void Mark(){_dirty=true;_undo.Push((_index,Active.Clone()));}
     private void BeginStroke(MouseButtonEventArgs e)
@@ -138,8 +144,12 @@ internal sealed class MakerWindow:Window
     {
         _timer.Interval=TimeSpan.FromMilliseconds(IsGame?_p.TickMs:Active.Ms);
         _ms.Text=(IsGame?_p.TickMs:Active.Ms).ToString();
-        _counter.Text=IsGame?$"Score   {_game?.Score??0}":$"Image   {_index+1} / {_p.Frames.Count}";
+        ShowPosition();
         DrawImage(_game?.View()??Active);
+    }
+    private void ShowPosition()
+    {
+        _counter.Text=IsGame?$"Score   {_game?.Score??0}":$"{Lang.T("Frame")}   {_index+1} / {_p.Frames.Count}";
     }
     private void Step(string key)
     {
@@ -166,7 +176,7 @@ internal sealed class MakerWindow:Window
             Commit();_p.Validate();
             if(_panel.IsChecked==true){await Control.AskAsync(new("connect"));_bus=new();}
             if(IsGame){_game=new Game(_p);_note.Text="Arrow keys to move. Esc to stop.";}
-            _play.Content="■  Arrêter";_ms.IsEnabled=false;_tools.IsEnabled=_list.IsEnabled=_timeline.IsEnabled=false;
+            _play.Content=Lang.T("■  Stop");_ms.IsEnabled=false;_tools.IsEnabled=_list.IsEnabled=_timeline.IsEnabled=false;
             _timer.Start();Draw();
         }
         catch(Exception ex){Stop();Error(ex);}
@@ -174,14 +184,14 @@ internal sealed class MakerWindow:Window
     private void Stop()
     {
         _timer.Stop();_bus?.Dispose();_bus=null;_game=null;
-        _play.Content="▶  Jouer";_ms.IsEnabled=_tools.IsEnabled=_list.IsEnabled=_timeline.IsEnabled=true;
+        _play.Content=Lang.T("▶  Play");_ms.IsEnabled=_tools.IsEnabled=_list.IsEnabled=_timeline.IsEnabled=true;
     }
     private static Button Option(string value,Dictionary<string,string> choices,Action<string> select,int color,double width)
     {
         Button? b=null;
-        b=Btn(choices[value]+"   ▾",()=>{
+        b=Btn(Lang.T(choices[value])+"   ▾",()=>{
             var menu=new ContextMenu{PlacementTarget=b,Placement=System.Windows.Controls.Primitives.PlacementMode.Bottom};
-            foreach(var pair in choices){var item=new MenuItem{Header=pair.Value};item.Click+=(_,_)=>select(pair.Key);menu.Items.Add(item);}
+            foreach(var pair in choices){var item=new MenuItem{Header=Lang.T(pair.Value)};item.Click+=(_,_)=>select(pair.Key);menu.Items.Add(item);}
             menu.IsOpen=true;
         },color,width);
         return b;
@@ -192,10 +202,10 @@ internal sealed class MakerWindow:Window
         if(!IsGame)
         {
             _tools.Children.Add(Label("Animation",16,0xE9EEF6,true));
-            _tools.Children.Add(Btn("＋   Nouvelle image",()=>Insert(false)));
-            _tools.Children.Add(Btn("Dupliquer",()=>Insert(true)));
-            _tools.Children.Add(Btn("Supprimer cette image",()=>{if(_p.Frames.Count>1){_p.Frames.RemoveAt(_index);_index=Math.Max(0,_index-1);RefreshStrip();}}));
-            _tools.Children.Add(Row(Btn("← Précédente",()=>Go(_index-1)),Btn("Suivante →",()=>Go(_index+1))));
+            _tools.Children.Add(Btn("＋   New frame",()=>Insert(false)));
+            _tools.Children.Add(Btn("Duplicate",()=>Insert(true)));
+            _tools.Children.Add(Btn("Delete frame",()=>{if(_p.Frames.Count>1){_p.Frames.RemoveAt(_index);_index=Math.Max(0,_index-1);RefreshStrip();}}));
+            _tools.Children.Add(Row(Btn("← Previous",()=>Go(_index-1)),Btn("Next →",()=>Go(_index+1))));
             var strip=new WrapPanel();
             _list.Children.Add(strip);
             for(int i=0;i<_p.Frames.Count;i++)
@@ -207,20 +217,20 @@ internal sealed class MakerWindow:Window
             }
             return;
         }
-        _tools.Children.Add(Label("Blocs de jeu",16,0xEBEFF9,true));
+        _tools.Children.Add(Label("Game blocks",16,0xEBEFF9,true));
         foreach(var b in new[]{new Block("left","left"),new Block("tick","fall"),new Block("star","collect"),new Block("danger","lose"),new Block("empty","win")})
         {
-            var button=Btn("＋  "+Project.Events[b.When],()=>InsertBlock(b,_p.Blocks.Count),0x6C45B4);
+            var button=Btn("＋  "+Lang.T(Project.Events[b.When]),()=>InsertBlock(b,_p.Blocks.Count),0x6C45B4);
             button.PreviewMouseMove+=(_,e)=>{if(e.LeftButton==MouseButtonState.Pressed)DragDrop.DoDragDrop(button,new DataObject("add",b.When+"|"+b.Do),DragDropEffects.Copy);};
             _tools.Children.Add(button);
         }
-        _list.Children.Add(Label("Quand…                                         Faire…",13,0xB4C0D2,true));
+        _list.Children.Add(Label("When…                                           Do…",13,0xB4C0D2,true));
         for(int i=0;i<_p.Blocks.Count;i++)
         {
             int k=i;
             var b=_p.Blocks[k];
             var grab=Btn("⠿",()=>{},0x374051,38);
-            grab.Cursor=Cursors.SizeAll;grab.ToolTip="Faire glisser la règle";
+            grab.Cursor=Cursors.SizeAll;grab.ToolTip=Lang.T("Drag this rule");
             grab.PreviewMouseMove+=(_,e)=>{if(e.LeftButton==MouseButtonState.Pressed)DragDrop.DoDragDrop(grab,new DataObject("move",k),DragDropEffects.Move);};
             var row=Row(grab,Option(b.When,Project.Events,val=>Edit(k,b with{When=val}),0x88591F,177),
                 Option(b.Do,Project.Actions,val=>Edit(k,b with{Do=val}),0x295FAF,218),
@@ -251,7 +261,7 @@ internal sealed class MakerWindow:Window
     }
     private void Open()
     {
-        var dlg=new OpenFileDialog{Filter="Projet, image ou GIF|*.json;*.gif;*.png;*.jpg;*.jpeg;*.bmp"};
+        var dlg=new OpenFileDialog{Filter=(Lang.French?"Projet, image ou GIF":"Project, image or GIF")+"|*.json;*.gif;*.png;*.jpg;*.jpeg;*.bmp"};
         if(dlg.ShowDialog()!=true || !Discard())return;
         try{SetProject(dlg.FileName.EndsWith(".json",StringComparison.OrdinalIgnoreCase)?Project.Read(dlg.FileName):Project.Import(dlg.FileName));}
         catch(Exception ex){Error(ex);}
@@ -261,8 +271,8 @@ internal sealed class MakerWindow:Window
         try
         {
             Commit();_p.Validate();
-            var dlg=new SaveFileDialog{Filter="Projet iPixel|*.json",FileName=_p.Name};
-            if(dlg.ShowDialog()==true){_p.Save(dlg.FileName);_dirty=false;_note.Text="Projet enregistré.";}
+            var dlg=new SaveFileDialog{Filter=(Lang.French?"Projet iPixel":"iPixel project")+"|*.json",FileName=_p.Name};
+            if(dlg.ShowDialog()==true){_p.Save(dlg.FileName);_dirty=false;_note.Text=Lang.T("Project saved.");}
         }
         catch(Exception ex){Error(ex);}
     }
@@ -272,7 +282,7 @@ internal sealed class MakerWindow:Window
         {
             Commit();var bytes=Gif.Encode(_p);
             var dlg=new SaveFileDialog{Filter="GIF|*.gif",FileName=_p.Name};
-            if(dlg.ShowDialog()==true){File.WriteAllBytes(dlg.FileName,bytes);_note.Text="GIF exporté en 64 × 16.";}
+            if(dlg.ShowDialog()==true){File.WriteAllBytes(dlg.FileName,bytes);_note.Text=Lang.T("GIF exported at 64 × 16.");}
         }
         catch(Exception ex){Error(ex);}
     }

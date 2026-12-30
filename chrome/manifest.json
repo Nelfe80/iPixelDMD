@@ -1,10 +1,11 @@
 {
   "manifest_version": 3,
-  "name": "iPixel · ChatGPT vers LED",
-  "description": "Envoi local d’une sélection ou des nouveaux blocs JSON iPixel du chat actif vers un panneau LED Bluetooth.",
-  "version": "0.1.6",
+  "name": "__MSG_name__",
+  "description": "__MSG_description__",
+  "default_locale": "en",
+  "version": "0.1.7",
   "minimum_chrome_version": "106",
   "permissions": ["activeTab", "scripting", "contextMenus", "storage"],
   "background": {"service_worker": "worker.js"},
-  "action": {"default_title": "Ouvrir iPixel LED"}
+  "action": {"default_title": "__MSG_title__"}
 }

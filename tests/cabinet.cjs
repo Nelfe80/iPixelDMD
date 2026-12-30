@@ -95,3 +95,59 @@ get("pause").onclick();assert.equal(tasks.size,0);
 get("attract").onclick();assert.ok(env.state().demo);
 get("attract").onclick();assert.ok(!env.state().demo&&env.state().ready);assert.equal(tasks.size,0);
 console.log("OK · full Web tour, no demo records, fresh start and no orphan timer");
+
+// Start without entering Arcade. Exercise a hidden tab using the real clock
+// script, a controllable monotonic clock and a simulated connected output.
+let now=0,clock,painted=0;
+ctx.getImageData=()=>{painted++;return {data:new Uint8ClampedArray(4096)};};
+env.Worker=class {
+  constructor(url){
+    assert.equal(url.split("?")[0],"attract-clock.js");
+    clock=this;
+    this.ctx={performance:{now:()=>now},onmessage:null,
+      setTimeout:fn=>{this.pulse=fn;},postMessage:data=>this.onmessage({data})};
+    vm.runInNewContext(fs.readFileSync(require.resolve("../docs/attract-clock.js"),"utf8"),this.ctx);
+  }
+  postMessage(data){this.ctx.onmessage({data});}
+  terminate(){this.ended=true;}
+};
+get("stop").onclick();
+assert.equal(env.state(),null);
+get("attract").onclick();
+assert.equal(env.state().demo,true);
+assert.equal(env.state().output,false);
+const tour=env.state(),firstClock=clock;
+now=1800;clock.pulse();
+assert.ok(tour.run.ticks>0);
+const before=tour.run.ticks;
+get("language").value="fr";get("language").onchange();
+assert.equal(get("attract").textContent,"Quitter la démo");
+assert.equal(get("device").textContent,"Connecter");
+assert.equal(env.state(),tour);
+get("language").value="en";get("language").onchange();
+assert.equal(get("device").textContent,"Connect");
+env.document.hidden=true;
+const visiblePaints=painted;
+vm.runInContext('writer={};transmitting=true;$("brightness").hidden=false;attractButtons();buf.toDataURL=()=>"test";',env);
+assert.equal(get("castDemo").hidden,false);
+get("castDemo").onclick();
+assert.equal(tour.output,true);
+assert.equal(tour.run.ticks,before);
+assert.equal(get("castDemo").hidden,true);
+now+=1000;clock.pulse();
+assert.ok(tour.run.ticks>=before+7);
+assert.equal(painted,visiblePaints);
+assert.equal(vm.runInContext("queued.url",env),"test");
+get("stop").onclick();
+assert.ok(firstClock.ended);
+get("attract").onclick();
+assert.ok(env.state().demo&&env.state().output);
+const another=env.state();
+firstClock.onmessage({data:5});
+assert.equal(another.run.ticks,0);
+while(another===env.state()&&now<23000){now+=500;clock.pulse();}
+assert.notEqual(another,env.state());
+assert.ok(env.state().demo&&env.state().output);
+get("stop").onclick();
+assert.ok(clock.ended);
+console.log("OK · Attract from idle, live casting, hidden clock, stale callbacks and EN/FR");

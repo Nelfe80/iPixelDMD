@@ -1,65 +1,82 @@
 # iPixelDMD
 
-Pilotez un panneau **iPixel Color** depuis Windows, RetroBat Marquee Manager ou un navigateur compatible Web Bluetooth. Le modèle de référence est un 64 × 16 alimenté en USB. Les commandes et les images passent par Bluetooth LE.
+[![Attract mode on a 64 by 16 LED display, cycling through 18 playable PixelH games](docs/img/attract.gif)](https://nelfe80.github.io/iPixelDMD/?v=0.1.7#game=attract)
 
-[**Installer sous Windows x64**](https://github.com/Nelfe80/iPixelDMD/releases/latest/download/iPixelDMD-Setup.exe) · [Version portable](https://github.com/Nelfe80/iPixelDMD/releases/latest/download/iPixelDMD-win-x64.zip) · [**Ouvrir iPixel Web**](https://nelfe80.github.io/iPixelDMD/) · [Extension Chrome](https://github.com/Nelfe80/iPixelDMD/releases/latest/download/iPixel-Chrome.zip)
+**[▶ Play the arcade tour](https://nelfe80.github.io/iPixelDMD/?v=0.1.7#game=attract)** · [Open the web console](https://nelfe80.github.io/iPixelDMD/?v=0.1.7) · [Windows installer](https://github.com/Nelfe80/iPixelDMD/releases/latest/download/iPixelDMD-Setup.exe) · [Portable ZIP](https://github.com/Nelfe80/iPixelDMD/releases/latest/download/iPixelDMD-win-x64.zip) · [Chrome extension](https://github.com/Nelfe80/iPixelDMD/releases/latest/download/iPixel-Chrome.zip)
 
-![iPixel Studio et sa mire sur 64 × 16](docs/img/studio.png)
+Turn a **64 × 16 iPixel Color** panel into an arcade, a pinball display or a live scoreboard. USB supplies power. Bluetooth LE carries the pictures. You can try every game in your browser before connecting a panel.
 
-## Premier affichage
+## From this page to your LEDs
 
-1. Branchez le panneau en USB et activez le Bluetooth. Fermez l’application mobile. Un seul appareil peut détenir la connexion.
-2. Installez la suite ou décompressez l’archive complète. Le runtime .NET est inclus. Sous Windows 10 version 2004 ou plus récente et Windows 11 x64, ouvrez **iPixel Studio** dans le menu Démarrer ou lancez `bin\iPixelStudio.exe`.
-3. Choisissez le panneau `LED_BLE_…`, cliquez sur **Connecter**, puis sur **Envoyer à l’écran** pour afficher la mire. La connexion synchronise l’heure du panneau.
-4. Cliquez sur **Déconnecter** avant de passer à un téléphone ou au navigateur. Fermer le Studio laisse le moteur disponible pour Marquee Manager.
+1. **[Open iPixel Web](https://nelfe80.github.io/iPixelDMD/?v=0.1.7)** in Chrome on a Bluetooth-enabled computer or Android device. Close the mobile app or disconnect Studio if it already holds the panel.
+2. Select **Connect** and choose your `LED_BLE_…` device. Click **Attract → panel** to start all 18 demos. If you opened the tour from the GIF above, choose **Play on panel** to send the current demo.
+3. Press **Start** when you see a game you like. You begin with three lives and a fresh score. Use the keyboard, touch controls or a gamepad.
 
-| Outil | Fonction |
+The browser runs the game and streams the frames directly to the panel. Keep the tab open. You need neither a Windows relay nor an extension. **Muted** enables sound during demos. **Trails+** makes moving lights linger longer.
+
+## Pick a game
+
+| Racing and space | Aim and reaction | Mazes and quick moves |
+| --- | --- | --- |
+| [Speed Pix](https://nelfe80.github.io/iPixelDMD/?v=0.1.7#game=speed) | [Sea Pix](https://nelfe80.github.io/iPixelDMD/?v=0.1.7#game=seapix) | [Pix War](https://nelfe80.github.io/iPixelDMD/?v=0.1.7#game=pixwar) |
+| [Night Pixer](https://nelfe80.github.io/iPixelDMD/?v=0.1.7#game=night) | [Pix Fight](https://nelfe80.github.io/iPixelDMD/?v=0.1.7#game=pixfight) | [Pix-Man](https://nelfe80.github.io/iPixelDMD/?v=0.1.7#game=pixman) |
+| [Pixteroids](https://nelfe80.github.io/iPixelDMD/?v=0.1.7#game=pixteroids) | [Pixile Command](https://nelfe80.github.io/iPixelDMD/?v=0.1.7#game=pixile) | [Pixix](https://nelfe80.github.io/iPixelDMD/?v=0.1.7#game=pixix) |
+| [Lunar Pixer](https://nelfe80.github.io/iPixelDMD/?v=0.1.7#game=lunar) | [Pixong](https://nelfe80.github.io/iPixelDMD/?v=0.1.7#game=pixong) | [Pixade](https://nelfe80.github.io/iPixelDMD/?v=0.1.7#game=pixade) |
+| [Pixramble](https://nelfe80.github.io/iPixelDMD/?v=0.1.7#game=pixramble) | [Pixout](https://nelfe80.github.io/iPixelDMD/?v=0.1.7#game=pixout) | [Pixotron](https://nelfe80.github.io/iPixelDMD/?v=0.1.7#game=pixotron) |
+| [Pixlaga](https://nelfe80.github.io/iPixelDMD/?v=0.1.7#game=pixlaga) | [Pix Invaders](https://nelfe80.github.io/iPixelDMD/?v=0.1.7#game=invaders) | [Pixcus](https://nelfe80.github.io/iPixelDMD/?v=0.1.7#game=pixcus) |
+
+[Game controls and scoring](docs/arcade.md#games) · [Turn a phone into a controller](docs/arcade.md#use-a-phone-as-a-pc-controller) · [Sound and trails](docs/arcade.md#trails-and-sound)
+
+## Four more ways to use the panel
+
+| Live data | File-driven scores |
 | --- | --- |
-| [iPixelDMD](docs/windows.md) | CLI, moteur Bluetooth, texte défilant, suivi de fichiers, trames RVB et vidéos |
-| [iPixel Studio](docs/windows.md#studio) | Images, GIF, textes, guichet ouvert ou fermé, horloge et luminosité |
-| [iPixel Maker](docs/maker.md) | Éditeur de pixels, animations GIF, petits jeux à blocs, simulation et CLI JSON |
-| [iPixel Arcade](docs/arcade.md) | 18 jeux PixelH en anglais, redémarrage automatique et records locaux |
-| [iPixel Live](docs/live.md) | Sources météo, crypto, bourse, heure, fichiers et API personnalisées |
-| [Marquee Manager](docs/marquee.md) | DLL 32 et 64 bits, rendu logique 128 × 32, installation réversible |
-| [iPixel Web et Chrome](docs/browser.md) | Jouer et afficher les créations d’un assistant depuis le navigateur, sans moteur Windows |
-| [Compilation et tests](docs/build.md) | Générer les exécutables, les archives et l’installateur |
+| [![Weather, local time, Bitcoin and stock display with sample values](docs/img/live.gif)](docs/live.md) | [![Two player scores scrolling across a 64 by 16 LED display](docs/img/ticker.gif)](docs/windows.md#watch-a-file) |
+| **[iPixel Live](docs/live.md)** cycles through weather, clocks, market quotes and your own feeds. The values above are examples. | **[Linked file](docs/windows.md#watch-a-file)** reads TXT, JSON or XML regularly. Update the score file while the display runs. |
+| **Open or closed** | **Pixel animation** |
+| [![A green OPEN sign alternating with red CLOSED](docs/img/counter.gif)](docs/windows.md#studio) | [![A small comet crossing the LED display](docs/img/comet.gif)](https://nelfe80.github.io/iPixelDMD/?v=0.1.7#sample=comet) |
+| Switch a counter between green **OPEN** and red **CLOSED** in [Studio](docs/windows.md#studio). French signs are available too. | [Try the comet](https://nelfe80.github.io/iPixelDMD/?v=0.1.7#sample=comet), [download its editable frames](docs/samples/demo.json) or make your own GIF in [Maker](docs/maker.md). |
 
-## Essai en ligne de commande
+## Windows setup
 
-Dans PowerShell, depuis le dossier contenant `bin` et `examples`, exécutez les commandes suivantes.
+Install the [Windows x64 suite](https://github.com/Nelfe80/iPixelDMD/releases/latest/download/iPixelDMD-Setup.exe) or extract the [complete portable archive](https://github.com/Nelfe80/iPixelDMD/releases/latest/download/iPixelDMD-win-x64.zip). Open **iPixel Studio**, select the panel, choose **Connect**, then **Send to panel** to check the test pattern. The runtime is included. The installer is unsigned. [Release notes and checksums](https://github.com/Nelfe80/iPixelDMD/releases/latest).
+
+Use **EN / FR** in Studio, Maker, Live or Arcade to set the Windows language. The web console and extension each remember their own preference. The games stay in English.
+
+| I want to… | Start here |
+| --- | --- |
+| Send pictures, change brightness or combine multiple panels into a wall | [Studio and the Windows engine](docs/windows.md) |
+| Use a 128 × 32 virtual pinball display on a 64 × 16 panel | [RetroBat Marquee Manager](docs/marquee.md) |
+| Draw frames, export GIFs or build games with blocks | [Maker and its JSON format](docs/maker.md) |
+| Add a custom weather, stock or local data feed | [Live source setup](docs/live.md) |
+| Run the 18 games on Windows or control them from a phone | [Arcade](docs/arcade.md) |
+| Send a creation from ChatGPT or Codex | [Web and Chrome](docs/browser.md) |
+| Build the suite and run hardware-free tests | [Build and test](docs/build.md) |
+
+### Run a display from PowerShell
+
+From the folder containing `bin` and `examples`, try one display command at a time. Use `stop` to release Bluetooth.
 
 ```powershell
 .\bin\iPixelDMD.exe scan
 .\bin\iPixelDMD.exe test
-.\bin\iPixelDMD.exe text "Bonjour !" --scroll left --speed 12 --color 63F0C0
+.\bin\iPixelDMD.exe text "PLAYER ONE" --scroll left --speed 12 --color 63F0C0
 .\bin\iPixelDMD.exe play -f .\examples\comete.gif
 .\bin\iPixelDMD.exe stop
 ```
 
-## Une création depuis ChatGPT
+### Send a game from chat
 
-Dans [iPixel Web](https://nelfe80.github.io/iPixelDMD/), ouvrez **Créer avec ChatGPT ou Codex**, copiez une consigne puis ajoutez votre idée. Collez le JSON retourné dans la page et cliquez sur **Aperçu**. Pour jouer, utilisez les flèches ou les touches tactiles. L’extension Chrome peut transférer les nouveaux blocs marqués `"ipixel": 1` avec l’accord de l’utilisateur.
+Paste this into **Text or JSON** in [iPixel Web](https://nelfe80.github.io/iPixelDMD/?v=0.1.7), then choose **Preview** or **Send to panel**. For a custom game, copy the **Game prompt** under **Create with ChatGPT or Codex**. The optional [Chrome extension](docs/browser.md#chrome-extension) can forward marked JSON from one conversation for 30 minutes.
 
-Le navigateur ou le PC exécute le jeu. Le panneau reçoit les images. Pour essayer sans compte, ouvrez [Speed Pix](https://nelfe80.github.io/iPixelDMD/#game=speed), [Pixong](https://nelfe80.github.io/iPixelDMD/#game=pixong) ou [Pixout](https://nelfe80.github.io/iPixelDMD/#game=pixout).
+```json
+{"ipixel":1,"type":"arcade","name":"seapix"}
+```
 
-![Éditeur et blocs de jeu](docs/img/maker.png)
+## Compatibility and credits
 
-## PixelH Arcade
+The reference panel is the 64 × 16 iPixel Color reporting BLE type `0x83`. Other sizes recognized by the Windows engine still need hardware testing. Actual frame rate depends on the radio link and the images. Windows 10 version 2004 or later and Windows 11 x64 are supported.
 
-[**Lancer le mode Attract**](https://nelfe80.github.io/iPixelDMD/?v=0.1.6#game=attract) pour voir les 18 jeux défiler en boucle. Appuyez sur **Start** pour jouer au titre en cours. Les démonstrations démarrent en silence. **Muted** active le son et **Trails+** prolonge les traînées sur les LED. [Réglages et commandes](docs/arcade.md#mode-attract).
+This independent project draws on [pypixelcolor](https://github.com/lucagoc/pypixelcolor), [DonKracho’s protocol notes](https://github.com/DonKracho/ESPHome-component-iPixel-ble/blob/main/docs/IPIXEL_COMMANDS_DEMYSTIFIED.md) and [akandr’s measurements](https://github.com/akandr/ble-led-panel). See also [iPixel Bridge for Visual Pinball](https://github.com/Dcnigma/iPixel-Bridge-for-Visual-Pinball) and the [RetroBat Marquee Manager](https://github.com/Nelfe80/RetroBat-Marquee-Manager) integration used here.
 
-[Manette, téléphone et luminosité](docs/arcade.md#manette-et-téléphone) · [Jouer directement sur mobile](docs/arcade.md#jouer-directement-sur-mobile) · [Utiliser le téléphone comme manette du PC](docs/arcade.md#utiliser-le-téléphone-comme-manette-du-pc)
-
-![Les dix-huit jeux PixelH dans iPixel Arcade](docs/img/arcade.png)
-
-Les trois derniers jeux sont [Pix Fight](https://nelfe80.github.io/iPixelDMD/#game=pixfight), [Pixcus](https://nelfe80.github.io/iPixelDMD/#game=pixcus) et [Pixramble](https://nelfe80.github.io/iPixelDMD/#game=pixramble).
-
-Sous Windows, lancez **iPixel Arcade** depuis le menu Démarrer. Dans [iPixel Web](https://nelfe80.github.io/iPixelDMD/#game=pixman) ou dans l’extension, ouvrez **Arcade**. Choisissez un jeu, puis **Play on panel** pour l’afficher aussi sur le panneau connecté. La première touche ou **Start** lance la partie. **P** suspend ou reprend le jeu. Après les trois vies, la partie suivante démarre toute seule. [Catalogue, commandes et automatisation](docs/arcade.md).
-
-## Compatibilité et références
-
-Arcade utilise [NAudio](https://github.com/naudio/NAudio) sous Windows ([licence MIT](https://github.com/Nelfe80/iPixelDMD/blob/main/arcade/NAudio-LICENSE.txt)) et Web Audio dans le navigateur. Les bruitages et les courts thèmes musicaux ont été créés pour ces jeux avec Sound.
-
-La version 0.1 cible le type BLE `0x83`. Les autres tailles reconnues dans le moteur Windows restent à valider sur matériel. Le débit dépend des images et de la liaison radio. Le protocole ne garantit pas la cadence d’un DMD câblé.
-
-Ce projet indépendant s’appuie sur les observations du protocole publiées par [pypixelcolor](https://github.com/lucagoc/pypixelcolor), la [documentation de DonKracho](https://github.com/DonKracho/ESPHome-component-iPixel-ble/blob/main/docs/IPIXEL_COMMANDS_DEMYSTIFIED.md) et les [mesures d’akandr](https://github.com/akandr/ble-led-panel). Le projet [iPixel Bridge for Visual Pinball](https://github.com/Dcnigma/iPixel-Bridge-for-Visual-Pinball) documente une autre intégration DMD. Les interfaces natives ici correspondent à [RetroBat Marquee Manager](https://github.com/Nelfe80/RetroBat-Marquee-Manager).
+Arcade plays original sound effects and short themes made with Sound through [NAudio](https://github.com/naudio/NAudio) ([MIT license](https://github.com/Nelfe80/iPixelDMD/blob/main/arcade/NAudio-LICENSE.txt)) on Windows and Web Audio in the browser.

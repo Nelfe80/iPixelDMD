@@ -19,7 +19,7 @@ internal static class Video
         var video=new MediaComposition();
         video.Clips.Add(clip);
         long duration=video.Duration.Ticks;
-        if(duration<=0) throw new InvalidDataException("Vidéo vide ou codec non pris en charge.");
+        if(duration<=0) throw new InvalidDataException(Lang.T("Empty video or unsupported codec."));
         var clock=Stopwatch.StartNew();
         while(!ct.IsCancellationRequested)
         {

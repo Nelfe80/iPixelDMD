@@ -1,24 +1,24 @@
-# Utiliser iPixelDMD avec RetroBat Marquee Manager
+# RetroBat Marquee Manager
 
-[Retour](../README.md) · [Contrat du moteur DMD](https://github.com/Nelfe80/RetroBat-Marquee-Manager/blob/main/src/RetroBatMarqueeManager/Application/Services/DmdService.cs) · [Chargement des DLL](https://github.com/Nelfe80/RetroBat-Marquee-Manager/blob/main/src/RetroBatMarqueeManager/Infrastructure/Native/DmdDeviceWrapper.cs)
+[Home](../README.md) · [DMD service](https://github.com/Nelfe80/RetroBat-Marquee-Manager/blob/main/src/RetroBatMarqueeManager/Application/Services/DmdService.cs) · [Native wrapper](https://github.com/Nelfe80/RetroBat-Marquee-Manager/blob/main/src/RetroBatMarqueeManager/Infrastructure/Native/DmdDeviceWrapper.cs)
 
-## Configuration recommandée
+## Guided setup
 
-1. Vérifiez la mire dans Studio et mémorisez le bon panneau ou le bon mur. Le moteur pourra retrouver cette cible sans sélectionner un autre panneau de la pièce.
-2. Fermez Marquee Manager et son assistant de configuration.
-3. Dans le menu Démarrer, ouvrez **iPixelDMD → Configurer Marquee Manager**. Sélectionnez `RetroBat\plugins\MarqueeManager\config.ini`. L’installateur propose la même opération en option.
-4. Confirmez le chemin. L’utilitaire conserve une copie `config.ini.before-ipixel` lors de la première modification. Il modifie six clés de la section DMD et laisse les autres sections en place.
-5. Relancez Marquee Manager. Changez de jeu pour vérifier la roue, le logo ou le nom du jeu.
+1. Verify the test pattern in [Studio](windows.md#studio) and save the correct panel or wall. This keeps the engine pointed at that target in a room with multiple panels.
+2. Close Marquee Manager and its setup wizard.
+3. Choose **iPixelDMD → Set up Marquee Manager** from Start. Select `RetroBat\plugins\MarqueeManager\config.ini`. The installer also offers this step.
+4. Confirm the path. The utility saves `config.ini.before-ipixel` on the first change. It updates six DMD keys and preserves other sections.
+5. Restart Marquee Manager and change games to test the wheel, logo or title.
 
-La commande PowerShell équivalente, à lancer depuis la racine d’iPixelDMD, est donnée ci-dessous. Remplacez le chemin par celui de votre installation.
+From the iPixelDMD root you can also run the command below. Substitute your actual path.
 
 ```powershell
 .\bin\iPixelDMD.exe marquee --config "D:\RetroBat\plugins\MarqueeManager\config.ini"
 ```
 
-## Configuration manuelle
+## Manual setup
 
-Le dossier indiqué par `ExePath` doit contenir les deux DLL fournies et les dépendances de la suite. Utilisez un chemin absolu. Le fichier suivant illustre une installation ZIP dans `D:\iPixelDMD`.
+Use an absolute `ExePath`. Its folder must contain both supplied DLLs and the suite dependencies. A ZIP installation in `D:\iPixelDMD` would use these settings.
 
 ```ini
 [DMD]
@@ -30,20 +30,20 @@ OptimizeZeDmd=false
 ExePath=D:\iPixelDMD\bin\iPixelDMD.exe
 ```
 
-Conservez uniquement une section `[DMD]`. Avec un panneau 64 × 16, les médias 128 × 32 sont réduits par blocs 2 × 2. Pour un mur d’un rapport différent, ajustez Width et Height à sa géométrie après installation. Utilisez `iPixelDMD mode smooth` pour lisser les couleurs et `iPixelDMD mode sharp` pour renforcer les traits fins.
+Keep only one `[DMD]` section. On a 64 × 16 panel the adapter scales 128 × 32 sources using 2 × 2 blocks. Adjust Width and Height for walls with a different aspect ratio. Use `iPixelDMD mode smooth` to blend colors and `iPixelDMD mode sharp` for fine lines.
 
-Marquee Manager reconstruit son propre `DmdDevice.ini` dans le dossier de l’exécutable choisi. L’adaptateur iPixel reçoit directement les appels `Open`, `Render_RGB24` et `Close`. Il transmet les pixels par mémoire partagée locale à iPixelDMD. Les vidéos passent par `play -f "film.mp4" -d ipixel`. Le moteur peut rester actif quand Marquee Manager libère son entrée pour un jeu de flipper. Pour donner le Bluetooth à une autre application, arrêtez aussi le moteur.
+Marquee Manager rebuilds its `DmdDevice.ini` beside the selected executable. The adapter receives `Open`, `Render_RGB24` and `Close` calls, then passes pixels to the engine through local shared memory. Videos go through `play -f "movie.mp4" -d ipixel`. The engine can stay active after Marquee Manager releases its output for pinball. Stop the engine to give another app the Bluetooth connection.
 
-**Conservez les DLL de cette suite dans leur propre dossier.** Elles implémentent les trois fonctions utilisées ici. N’écrasez pas les DLL de VPinMAME, de Freezy ou du dossier d’origine `tools\dmd`. Le modèle `ipixel` n’est pas dans la liste de l’assistant de Marquee Manager à la révision testée. Si vous réenregistrez ses réglages DMD, vérifiez la valeur de Model.
+**Keep the adapter DLLs in their own folder.** They implement the three calls used here. Do not overwrite VPinMAME, Freezy or the original `tools\dmd` libraries. The Marquee Manager wizard in the tested revision does not list `ipixel`. Check Model again after saving DMD settings there.
 
-## Revenir en arrière
+## Restore previous settings
 
-Fermez Marquee Manager. Utilisez **Restaurer la configuration DMD** avant de déplacer ou désinstaller iPixelDMD, ou lancez la commande suivante.
+Close Marquee Manager and select **Restore DMD settings** before moving or uninstalling iPixelDMD, or run the command below.
 
 ```powershell
 .\bin\iPixelDMD.exe marquee --restore --config "D:\RetroBat\plugins\MarqueeManager\config.ini"
 ```
 
-La restauration remet la section DMD d’origine depuis `.before-ipixel`. Les modifications ultérieures dans les autres sections sont conservées. Les sauvegardes suivantes peuvent être horodatées. Conservez une copie des modifications DMD si vous souhaitez les reprendre.
+Restoration recovers the original DMD section from `.before-ipixel` and preserves later changes elsewhere. Later backups may have timestamps. Save any DMD edits you want to reuse.
 
-Les essais d’intégration ont utilisé les classes DmdService, DmdDeviceWrapper et DmdFrameRenderer de la révision [42bf4c1](https://github.com/Nelfe80/RetroBat-Marquee-Manager/tree/42bf4c19797df946800f04f47953e695b4cc9c5c) avec une configuration d’essai et un écran simulé. Une installation RetroBat complète et les codecs vidéo de chaque machine restent à valider.
+Integration tests used DmdService, DmdDeviceWrapper and DmdFrameRenderer from [revision 42bf4c1](https://github.com/Nelfe80/RetroBat-Marquee-Manager/tree/42bf4c19797df946800f04f47953e695b4cc9c5c) with a test configuration and simulated panel. A full RetroBat installation and video codecs still need local validation.

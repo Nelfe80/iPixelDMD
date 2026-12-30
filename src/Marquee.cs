@@ -16,7 +16,7 @@ internal static class Marquee
         bool prompt=file==null;
         if(prompt)
         {
-            using var dialog=new OpenFileDialog{Title="Sélectionne le config.ini de Marquee Manager (application fermée)",Filter="Marquee Manager|config.ini"};
+            using var dialog=new OpenFileDialog{Title=Lang.T("Close Marquee Manager, then select its config.ini"),Filter="Marquee Manager|config.ini"};
             if(dialog.ShowDialog()!=DialogResult.OK)return;
             file=dialog.FileName;
         }
@@ -24,12 +24,12 @@ internal static class Marquee
         {
             string path=Path.GetFullPath(file!);
             if(!Path.GetFileName(path).Equals("config.ini",StringComparison.OrdinalIgnoreCase) || !File.Exists(path))
-                throw new IOException("Sélectionne le fichier config.ini de Marquee Manager.");
+                throw new IOException(Lang.T("Select the Marquee Manager config.ini file."));
             string engine=Path.Combine(AppContext.BaseDirectory,"iPixelDMD.exe");
-            if(prompt && MessageBox.Show((restore?"Restaurer la section DMD sauvegardée ?":"Rediriger la section DMD vers iPixelDMD ? Une sauvegarde sera créée.")+
-                "\n\n"+path+"\n\nFerme Marquee Manager avant de continuer.","iPixelDMD",MessageBoxButtons.OKCancel)!=DialogResult.OK)return;
+            if(prompt && MessageBox.Show((restore?Lang.T("Restore the saved DMD section?"):Lang.T("Route the DMD section to iPixelDMD? A backup will be created."))+
+                "\n\n"+path+Lang.T("\n\nClose Marquee Manager before continuing."),"iPixelDMD",MessageBoxButtons.OKCancel)!=DialogResult.OK)return;
             Change(path,engine,restore);
-            string result=restore?"Section DMD restaurée.":"iPixelDMD configuré. Relance Marquee Manager.";
+            string result=restore?Lang.T("DMD section restored."):Lang.T("iPixelDMD configured. Restart Marquee Manager.");
             if(prompt)MessageBox.Show(result,"iPixelDMD");
             Console.WriteLine(result);
         }
@@ -44,23 +44,23 @@ internal static class Marquee
         bool bom=source.AsSpan().StartsWith(Encoding.UTF8.Preamble);
         string text=new UTF8Encoding(false,true).GetString(source,bom?3:0,source.Length-(bom?3:0));
         var match=Section.Match(text);
-        if(!match.Success || Section.Matches(text).Count!=1)throw new InvalidDataException("Section [DMD] unique requise. Configuration inchangée.");
+        if(!match.Success || Section.Matches(text).Count!=1)throw new InvalidDataException(Lang.T("Expected exactly one [DMD] section. No changes were made."));
         string nl=text.Contains("\r\n")?"\r\n":"\n";
         string replacement;
         if(restore)
         {
             var original=Section.Match(File.ReadAllText(backup));
-            if(!original.Success)throw new InvalidDataException("Sauvegarde incompatible.");
+            if(!original.Success)throw new InvalidDataException(Lang.T("Incompatible backup."));
             replacement=original.Value;
         }
         else
         {
             bool local=Path.GetDirectoryName(path)!.Equals(Path.GetDirectoryName(engine),StringComparison.OrdinalIgnoreCase);
-            if(local)throw new IOException("Le moteur doit être dans un dossier distinct du dossier du plugin.");
-            if(!File.Exists(Path.Combine(Path.GetDirectoryName(engine)!,"DmdDevice64.dll")))throw new FileNotFoundException("DmdDevice64.dll absente près du moteur.");
+            if(local)throw new IOException(Lang.T("Keep the engine in a separate folder from the plugin."));
+            if(!File.Exists(Path.Combine(Path.GetDirectoryName(engine)!,"DmdDevice64.dll")))throw new FileNotFoundException(Lang.T("Missing DmdDevice64.dll next to the engine."));
             var kv=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase)
             {
-                ["Enabled"]="true",["Model"]="ipixel",["Width"]="128",["Height"]="32",["OptimizeZeDmd"]="false",["ExePath"]=engine
+                [Lang.T("Enabled")]="true",["Model"]="ipixel",["Width"]="128",["Height"]="32",["OptimizeZeDmd"]="false",["ExePath"]=engine
             };
             var lines=match.Value.TrimEnd('\r','\n').Split('\n').Select(l=>l.TrimEnd('\r')).ToList();
             var updated=new HashSet<string>(StringComparer.OrdinalIgnoreCase);

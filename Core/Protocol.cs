@@ -19,7 +19,7 @@ internal readonly record struct Matrix(int Width, int Height)
         0x8e => new(160,32), >= 0x8f and <= 0x93 => new(192 + 64*(type-0x8f),32),
         0x94 => new(16,16), 0x96 => new(96,64), 0x97 => new(128,64), 0x98 => new(160,64),
         >= 0x99 and <= 0xa0 => new(192+64*(type-0x99),64),
-        _ => throw new InvalidDataException($"Type iPixel 0x{type:X2} inconnu. Envoi interrompu.")
+        _ => throw new InvalidDataException(Lang.French?$"Type iPixel 0x{type:X2} inconnu. Envoi interrompu.":$"Unknown iPixel type 0x{type:X2}. Transfer stopped.")
     };
 }
 

@@ -23,7 +23,7 @@ internal sealed partial class ArcadeWindow
 
     private void Controller(int mask,int pressed,bool connected,bool phone=false)
     {
-        if(!phone)_padLabel.Text=connected?"Gamepad":"";
+        if(!phone)_padLabel.Text=connected?Lang.T("Gamepad"):"";
         if(phone)_mobile=mask;else _gamepad=mask;
         if(!connected)return;
         if((pressed&Gamepad.Attract)!=0){Choose(_game.Id,!_demo);return;}
@@ -40,12 +40,12 @@ internal sealed partial class ArcadeWindow
     }
     private async void Brightness()
     {
-        if(_target==null){_state.Text="Select Play on panel first.";return;}
+        if(_target==null){_state.Text=Lang.T("Select Play on panel first.");return;}
         int level=(int)_light.Value;
         try{
             await Control.AskAsync(new("brightness",Value:level,Expected:_target.Device!.Address));
-            _state.Text=$"Panel brightness set to {level}%.";
-        }catch(Exception){_state.Text="Could not set brightness. Check the selected panel.";}
+            _state.Text=Lang.French?$"Luminosité réglée à {level} %.":$"Panel brightness set to {level}%.";
+        }catch(Exception){_state.Text=Lang.T("Could not set brightness. Check the selected panel.");}
     }
     private void FeedPhone()
     {
@@ -62,17 +62,17 @@ internal sealed partial class ArcadeWindow
     {
         var phone=_phone;_phone=null;_mobile=0;
         var dialog=_pair;_pair=null;dialog?.Close();
-        _phoneButton.Content="Phone";
+        _phoneButton.Content=Lang.T("Phone");
         if(phone!=null)await phone.DisposeAsync();
     }
     private async void OpenPhone()
     {
         if(_phone!=null||_pair!=null){await PhoneOff();return;}
         var addresses=PhonePad.Addresses();
-        if(addresses.Length==0){_state.Text="Join a private Wi-Fi or Ethernet network to use Phone.";return;}
+        if(addresses.Length==0){_state.Text=Lang.T("Join a private Wi-Fi or Ethernet network to use Phone.");return;}
         if(_timer.IsEnabled)Toggle();
         var dialog=new Window{Owner=this};_pair=dialog;
-        Init(dialog,"Phone controller",470,490);dialog.WindowStartupLocation=WindowStartupLocation.CenterOwner;
+        Init(dialog,Lang.T("Phone controller"),470,490);dialog.WindowStartupLocation=WindowStartupLocation.CenterOwner;
         var list=new ComboBox{ItemsSource=addresses,SelectedIndex=0,Width=180,Height=32,VerticalContentAlignment=VerticalAlignment.Center};
         var qr=new Image{Width=215,Height=215,Margin=new Thickness(10)};
         var pin=Label("",20,0x63F0C0,true);var url=Entry("");url.IsReadOnly=true;
@@ -91,12 +91,12 @@ internal sealed partial class ArcadeWindow
                 void Handle(Action fn)=>Dispatcher.BeginInvoke(new Action(()=>{if(!_closed&&_phone==pad)fn();}));
                 pad.Input+=m=>Handle(()=>Controller(m,m&~_mobile,true,true));
                 pad.Connected+=()=>Handle(()=>{
-                    _pair=null;dialog.Close();_phoneButton.Content="Stop phone";FeedPhone();
-                    _state.Text="Phone connected. Press Start on your phone.";
+                    _pair=null;dialog.Close();_phoneButton.Content=Lang.T("Stop phone");FeedPhone();
+                    _state.Text=Lang.T("Phone connected. Press Start on your phone.");
                 });
                 pad.Ended+=()=>Handle(async ()=>{
                     if(_timer.IsEnabled)Toggle();
-                    await PhoneOff();_state.Text="Phone disconnected. Select Phone to pair again.";
+                    await PhoneOff();_state.Text=Lang.T("Phone disconnected. Select Phone to pair again.");
                 });
                 await pad.StartAsync();
                 if(_phone!=pad)return;
@@ -107,7 +107,7 @@ internal sealed partial class ArcadeWindow
                 }
                 image.Freeze();qr.Source=image;url.Text=pad.Url;pin.Text="PIN   "+pad.Code;
             }catch(Exception){
-                if(_pair==dialog){await PhoneOff();_state.Text="Cannot start the phone controller on this network.";}
+                if(_pair==dialog){await PhoneOff();_state.Text=Lang.T("Cannot start the phone controller on this network.");}
             }finally{apply.IsEnabled=true;}
         }
         apply.Click+=async(_,_)=>await Listen();

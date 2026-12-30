@@ -43,20 +43,20 @@ internal sealed class PanelLink : IDisplay
         limit.CancelAfter(TimeSpan.FromSeconds(20));
         var ct = limit.Token;
         var device = await BluetoothLEDevice.FromBluetoothAddressAsync(panel.Address, panel.Type).AsTask(ct);
-        if (device == null) throw new IOException("Écran inaccessible. Relance la recherche Bluetooth.");
+        if (device == null) throw new IOException(Lang.T("Panel unavailable. Scan again."));
         var link = new PanelLink(device) {Trace = trace};
         try
         {
             var services = await device.GetGattServicesForUuidAsync(Discovery.Service, BluetoothCacheMode.Uncached).AsTask(ct);
             Check(services.Status);
-            link._service = services.Services.FirstOrDefault() ?? throw new IOException("Service iPixel 00FA introuvable.");
+            link._service = services.Services.FirstOrDefault() ?? throw new IOException(Lang.T("iPixel service 00FA not found."));
             foreach (var other in services.Services.Skip(1)) other.Dispose();
             var chars = await link._service.GetCharacteristicsAsync(BluetoothCacheMode.Uncached).AsTask(ct);
             Check(chars.Status);
             link._write = chars.Characteristics.FirstOrDefault(c=>c.Uuid == WriteId)
-                ?? throw new IOException("Caractéristique FA02 introuvable.");
+                ?? throw new IOException(Lang.T("Characteristic FA02 not found."));
             var notify = link._notify = chars.Characteristics.FirstOrDefault(c=>c.Uuid == NotifyId)
-                ?? throw new IOException("Caractéristique FA03 introuvable.");
+                ?? throw new IOException(Lang.T("Characteristic FA03 not found."));
             link.Trace?.Invoke($"FA02 {link._write.CharacteristicProperties}, FA03 {notify.CharacteristicProperties}");
             notify.ValueChanged += link.OnValue;
             Check(await notify.WriteClientCharacteristicConfigurationDescriptorAsync(
@@ -74,7 +74,7 @@ internal sealed class PanelLink : IDisplay
     {
         if (!_disposed && sender.ConnectionStatus == BluetoothConnectionStatus.Disconnected)
         {
-            _pending?.Completion.TrySetException(new IOException("Liaison Bluetooth interrompue."));
+            _pending?.Completion.TrySetException(new IOException(Lang.T("Bluetooth connection interrupted.")));
             Lost?.Invoke();
         }
     }
@@ -91,7 +91,7 @@ internal sealed class PanelLink : IDisplay
     private static void Check(GattCommunicationStatus status)
     {
         if (status != GattCommunicationStatus.Success)
-            throw new IOException($"Bluetooth {status}. Ferme l'appli mobile, vérifie l'alimentation et réessaie.");
+            throw new IOException(Lang.French?$"Bluetooth {status}. Ferme l'appli mobile, vérifie l'alimentation et réessaie.":$"Bluetooth {status}. Close the mobile app, check power and retry.");
     }
 
     private async Task<byte[]> ExchangeAsync(byte[] packet, CancellationToken ct)
@@ -115,10 +115,10 @@ internal sealed class PanelLink : IDisplay
             }
             var ack = await pending.Completion.Task.WaitAsync(TimeSpan.FromSeconds(3),ct);
             if (ack[4] == 0 && packet[2] != 1)
-                throw new IOException($"Commande refusée par le panneau ({Convert.ToHexString(ack)}).");
+                throw new IOException(Lang.French?$"Commande refusée par le panneau ({Convert.ToHexString(ack)}).":$"Panel refused command ({Convert.ToHexString(ack)}).");
             return ack;
         }
-        catch (TimeoutException) { throw new IOException($"Aucune réponse du panneau à la commande {packet[3]:X2}{packet[2]:X2}."); }
+        catch (TimeoutException) { throw new IOException(Lang.French?$"Aucune réponse du panneau à la commande {packet[3]:X2}{packet[2]:X2}.":$"No response to command {packet[3]:X2}{packet[2]:X2}."); }
         finally { _pending = null; }
     }
 

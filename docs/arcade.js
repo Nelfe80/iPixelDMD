@@ -13,10 +13,10 @@ const Arcade=(()=>{
     ["invaders",1978,"Pix Invaders","Move with ↑ ↓ and fire with Space. Each green bunker blocks three shots from either side.","uda","Fire",100,invaders],
     ["lunar",1979,"Lunar Pixer","Tilt with ← →, thrust with ↑ and level out with ↓. Land upright and gently on the green pad when the light turns green.","lrud","",105,lunar],
     ["pixman",1980,"Pix-Man","Collect white dots. Use the side tunnel to escape. Grab a flashing cross to chase blue bots for 4 s.","lrud","",100,maze],
-    ["seapix",1976,"Sea Pix","Lead the convoy with ← →. Fire with Space. Avoid the mines. Four tubes, then reload. Each escaped ship costs one life.","lra","Fire",100,sea],
+    ["seapix",1976,"Sea Pix","Move the red sight with ← →. Lead ships and fire with Space. Dodge mines. Four shots, then reload. Speedboats are worth 300.","lra","Fire",100,sea],
     ["pixade",1976,"Pixade","Steer the bright green trail with the arrows. Trap your rival without crossing a wall or either trail.","lrud","",135,trails],
     ["pixlaga",1981,"Pixlaga","Dodge diving squadrons with ↑ ↓. Hit the green carrier twice and catch the blue wing for twin fire.","uda","Fire",100,squad],
-    ["pixotron",1982,"Pixotron","Save the pink crew. Move with the arrows. Aim with ZQSD or WASD, or let auto-fire target the nearest robot.","lrud","",105,arena],
+    ["pixotron",1982,"Pixotron","Save the pink crew. Move with the arrows. Fire with WASD, ZQSD or the right stick. Release to stop shooting.","lrud","",105,arena],
     ["pixix",1981,"Pixix","Use the arrows to draw from safe ground and back. Claim 75%. Dodge the spinner and the red rim spark.","lrud","",90,territory],
     ["pixile",1980,"Pixile Command","Aim with the arrows. Fire with Space ahead of the white tips. Chain bursts to save the six blue cities.","lruda","Fire",95,command],
     ["pixfight",1975,"Pix Fight","Dodge with ↑ ↓, aim with ← → and fire with Space. Shoot through the cactus or bank a shot off the edge.","lruda","Fire",95,showdown],
@@ -35,7 +35,7 @@ const Arcade=(()=>{
     pixwar:{"@":green,"#":green,c:"32a962",h:"176538",f:green,j:green,i:"55da80","*":green},
     invaders:{b:white,f:white,c:white,"@":"3dff5a",i:"3dff5a",e:"3dff5a","*":white},
     pixman:{"#":"53d8ff","*":"ffff00",a:"ffff00",d:white,h:"2038ff",j:"0c1866",c:"ffc0a8",f:"ff83bc",k:white,"!":"ff4040"},
-    seapix:{d:blue,i:"3975c9"},pixade:{e:"4dff5a",i:"1c9a35",h:"19642c"},
+    seapix:{d:blue,i:"3975c9","!":"ff2727",k:"a6e6ff"},pixade:{e:"4dff5a",i:"1c9a35",h:"19642c"},
     pixlaga:{f:"ff9ad0","#":"4080ff","!":"ff4040"},pixotron:{f:"ff40ff","!":"ff3030",e:"40ff40",d:"40ffff","*":"ffff40"},
     pixix:{k:"c8d6e0",i:"108080",j:"a02818","!":"ff4040","*":"ffff40",e:"40ff40","#":"40ffff",f:"ff60ff",b:"ff8020"},
     pixile:{d:"e0c020",h:"2040ff","#":"2060ff",i:"40a0ff","@":"40ffff","!":"ff2020","*":"ffff40",b:"ff8218",j:"8a7010",g:"902044",e:"40ff40",f:"ff40ff"},
@@ -651,14 +651,23 @@ const Arcade=(()=>{
     let x=32,ammo=4,reload=0,cool=0,hits=0,shots=[],splash=null;
     const ships=[{x:12,v:.43},{x:44,v:.54}],mines=[12,51];
     const spawn=b=>{b.x=-6;b.v=.36+g.rand(4)*.085+Math.min(.6,g.stage*.05);};
-    function stats(){g.detail=reload?"Reloading":"Tubes "+ammo+" / 4";}
+    // Speedboats have a separate lane on the horizon. Missing one costs no life.
+    let fast=null,nextPass=70,dir=-1;
+    function stats(){g.detail=(fast?"Speedboat +300 · ":"")+(reload?"Reloading":"Tubes "+ammo+" / 4");}
     stats();
     return {tick(k){
-      x=clamp(x+k.x*1.5,4,59);
+      x=clamp(x+k.x*1.5,3,60);
       if(splash&&--splash.ttl===0)splash=null;
       if(reload&&--reload===0)ammo=4;
       if(g.t%25===1)g.cue="sonar";
-      if(--cool<=0&&ammo&&k.a){g.cue="torpedo";shots.push({x,y:12});cool=4;if(--ammo===0)reload=22;}
+      if(--cool<=0&&ammo&&k.a){g.cue="torpedo";shots.push({x:round(x),y:12});cool=4;if(--ammo===0)reload=22;}
+      if(g.t===nextPass){
+        fast={x:dir<0?65:-2,v:dir*2};dir=-dir;
+        nextPass+=95+g.rand(41);
+      }else if(fast){
+        fast.x+=fast.v;
+        if(fast.x< -2||fast.x>65)fast=null;
+      }
       mines[0]=mod(mines[0]+.37,64);mines[1]=mod(mines[1]-.29,64);
       for(const b of ships){
         b.x+=b.v;
@@ -667,23 +676,27 @@ const Arcade=(()=>{
       for(const b of shots){
         b.y--;
         if(b.y===9&&mines.some(m=>abs(m-b.x)<=1.4)){b.y=0;continue;}
+        if(b.y===1&&fast&&abs(fast.x-b.x)<=2){
+          g.score+=300;splash={x:fast.x,ttl:5};fast=null;b.y=0;continue;
+        }
         if(b.y!==4)continue;
         const ship=ships.find(v=>abs(b.x-v.x)<5);
         if(ship){
           g.score+=100;hits++;g.stage=1+Math.floor(hits/5);
-          splash={x:ship.x,ttl:5};spawn(ship);
+          splash={x:ship.x,ttl:5};spawn(ship);b.y=0;
         }
-        b.y=0;
       }
       shots=shots.filter(b=>b.y>0);stats();
     },draw(){
       for(let i=0;i<64;i++)d.dot(i,5+Math.floor((i+g.t/2)/3)%2,"i");
-      for(const b of ships)d.sprite(b.x-4,1,"...d.d...",".dddddd..","ddddddddd",".ddddddd.");
+      for(const b of ships)d.sprite(b.x-4,2,"...d.d...","ddddddddd",".ddddddd.");
+      if(fast)d.sprite(fast.x-2,0,fast.v<0?"...k.":".k...","kkkkk");
       for(const m of mines)d.sprite(m-1,8,"d.d",".d.","d.d");
-      for(const b of shots)d.bar(b.x,b.y,1,2,"d");
-      d.sprite(x-4,12,"...dd....","..d.dd...",".ddddddd.","ddddddddd");
       if(splash)for(let i=0;i<7;i++)d.dot(splash.x+(6-splash.ttl)*Math.cos(i*.5),5-(6-splash.ttl)*Math.sin(i*.5),"d");
-      for(let i=0;i<ammo;i++)d.bar(1+i*2,13,1,2,"d");
+      // The centre column is the actual launch bearing. Torpedoes pass in front.
+      d.bar(x,1,1,14,"!");d.bar(x-3,7,2,1,"!");d.bar(x+2,7,2,1,"!");
+      for(const b of shots)d.bar(b.x,b.y,1,2,"a");
+      for(let i=0;i<ammo;i++)d.dot(1+i*2,15,"d");
     }};
   }
 
@@ -818,10 +831,9 @@ const Arcade=(()=>{
         const a=Math.atan2(y-b.y,x-b.x)+(g.rand(9)-4)*.085;
         b.x+=Math.cos(a);b.y+=Math.sin(a);
       }
-      if(--cool<=0){
-        let sx=Number(!!(k.mask&64))-Number(!!(k.mask&32)),sy=Number(!!(k.mask&256))-Number(!!(k.mask&128));
-        if(!sx&&!sy){const target=bots.reduce((a,b)=>dist(a)<dist(b)?a:b);sx=target.x-x;sy=target.y-y;cool=7;}
-        else cool=3;
+      const sx=Number(!!(k.mask&64))-Number(!!(k.mask&32)),sy=Number(!!(k.mask&256))-Number(!!(k.mask&128));
+      if(--cool<=0&&(sx||sy)){
+        cool=3;
         const a=Math.atan2(sy,sx);
         g.cue="fire";shots.push({x,y,dx:Math.cos(a),dy:Math.sin(a)});
       }
@@ -1527,6 +1539,7 @@ const Arcade=(()=>{
       for(let pos=0;pos<1024;pos++){
         if(now[pos]!=="."){glow.delete(pos);continue;}
         const ch=prev[pos];
+        if(id==="seapix"&&ch==="!")continue;
         if(id==="pixwar"&&(pos%64<17||!"*!f".includes(ch)&&ch!=="."))continue;
         if(id==="pixman"){
           const x=pos%64,left=now[pos+(x?-1:63)],right=now[pos+(x===63?-63:1)];
@@ -1628,7 +1641,23 @@ const Arcade=(()=>{
       case "pixramble":return 16|buttons.bomb|(t%39<2?4:t%39<4?8:0);
       case "pixteroids":return 16|(t%5?2:4);
       case "pixade":return [2,8,1,4,2,4,1,8][Math.floor(t/5)%8];
-      case "pixotron":return [2,4,1,8][Math.floor(t/9)%4];
+      case "pixotron":{
+        // Only the demo aims for the player, with the same two sticks.
+        const y=r.findIndex(row=>row.includes("@a@"));
+        if(y<0)return 0;
+        const x=r[y].indexOf("@a@")+1;
+        let closest=Infinity,dx=0,dy=0;
+        for(let j=1;j<14;j++)for(let i=1;i<61;i++){
+          if(!r[j].startsWith("!e!",i))continue;
+          const a=i+1-x,b=j+1-y,dist=abs(a)+abs(b);
+          if(dist<closest){closest=dist;dx=a;dy=b;}
+        }
+        if(!isFinite(closest))return 0;
+        const vertical=abs(dx)<=1,diagonal=abs(abs(dx)-abs(dy))<=1;
+        const aim=(vertical?0:chase(dx,32,64))|((vertical||diagonal)?chase(dy,128,256):0);
+        const move=vertical?chase(dx,1,2):diagonal?0:chase(dy,4,8);
+        return aim|move;
+      }
       case "pixile":return 16|(wave(24)?2:1)|(t%17<2?(wave(17)?4:8):0);
       case "speed":return (t%19<4?(wave(19)?2:1):0)|(t===5?4:0);
       case "night":return (t%8<3?(wave(8)?1:2):0)|(wave(14)?4:0);

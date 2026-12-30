@@ -117,13 +117,13 @@ internal static class Visuals
     public static Frame[] Read(string path, Matrix size, Fit fit)
     {
         using var stream=File.OpenRead(path);
-        if (stream.Length>64L*1024*1024) throw new InvalidDataException("Le fichier dépasse 64 Mo.");
+        if (stream.Length>64L*1024*1024) throw new InvalidDataException(Lang.T("File exceeds 64 MB."));
         using var image=Image.FromStream(stream,true,true);
-        if ((long)image.Width*image.Height>40000000) throw new InvalidDataException("Image trop grande.");
+        if ((long)image.Width*image.Height>40000000) throw new InvalidDataException(Lang.T("Image too large."));
         bool gif=image.RawFormat.Guid==ImageFormat.Gif.Guid;
         int count=gif ? image.GetFrameCount(FrameDimension.Time):1;
         if (count>1500 || (long)size.Pixels*count>6000000)
-            throw new InvalidDataException("Animation trop longue. Choisis un GIF plus court.");
+            throw new InvalidDataException(Lang.T("Animation too long. Choose a shorter GIF."));
         var frames=new Frame[count];
         var delays=gif && image.PropertyIdList.Contains(0x5100)?image.GetPropertyItem(0x5100)?.Value:null;
         for(int n=0;n<count;n++)
@@ -137,7 +137,7 @@ internal static class Visuals
 
     public static Frame Text(string message, Matrix size, int color)
     {
-        if(message.Length>120) throw new InvalidDataException("120 caractères maximum.");
+        if(message.Length>120) throw new InvalidDataException(Lang.T("Use up to 120 characters."));
         using var canvas=new Bitmap(size.Width,size.Height,PixelFormat.Format24bppRgb);
         using (var g=Graphics.FromImage(canvas))
         {
@@ -155,7 +155,7 @@ internal static class Visuals
                 path.AddString(message,family,(int)FontStyle.Bold,64,Point.Empty,format);
                 var rect=path.GetBounds();
                 float scale=Math.Min((size.Width-2)/rect.Width,(size.Height-2)/rect.Height);
-                if (!float.IsFinite(scale) || scale<=0) throw new InvalidDataException("Texte invalide.");
+                if (!float.IsFinite(scale) || scale<=0) throw new InvalidDataException(Lang.T("Invalid text."));
                 using var transform=new System.Drawing.Drawing2D.Matrix(scale,0,0,scale,
                     (size.Width-rect.Width*scale)/2-rect.X*scale, (size.Height-rect.Height*scale)/2-rect.Y*scale);
                 path.Transform(transform);

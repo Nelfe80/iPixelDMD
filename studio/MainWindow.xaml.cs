@@ -30,6 +30,18 @@ public partial class MainWindow:Window
     public MainWindow()
     {
         InitializeComponent();
+        LanguageMenu.Content=Lang.Picker(()=>{
+            if(_selected==null)DeviceName.Text=Lang.T("Choose a panel");
+            Connect.Content=Lang.T(_connected||FrameBus.Running?"Disconnect":"Connect");
+            if(!_watch.IsEnabled&&!TextTab.IsChecked.GetValueOrDefault())
+                Description.Text=Lang.Reword(Description.Text);
+            Send.Content=Lang.T(_watch.IsEnabled?"Stop watching":WatchTab.IsChecked==true?"Watch file":"Send to panel");
+            Pause.Content=_paused?Lang.T("Play"):"Pause";
+            Notice.Text=Lang.Reword(Notice.Text);
+            Notice.ToolTip=Notice.Text;
+        });
+        Lang.Template(this);
+        English.IsChecked=!Lang.French;
         Level.ValueChanged+=(_,_)=>Percent.Text=$"{Level.Value:0} %";
         Fixed.IsChecked=FitTab.IsChecked=Sharp.IsChecked=DemoTab.IsChecked=true;
         Speed.ValueChanged+=(_,_)=>RefreshContent();
@@ -52,7 +64,7 @@ public partial class MainWindow:Window
         Closed+=(_,_)=>{_anim.Stop();_poll.Stop();_watch.Stop();};
         _ready=true;
         RefreshContent();
-        Note("Connecte ton écran Bluetooth pour afficher la mire.");
+        Note(Lang.T("Connect a Bluetooth panel to show the test pattern."));
     }
 
     internal void Snapshot(string path)
@@ -69,8 +81,8 @@ public partial class MainWindow:Window
     static SolidColorBrush Brush(int rgb)=>new(Color.FromRgb((byte)(rgb>>16),(byte)(rgb>>8),(byte)rgb));
     private void Note(string message,bool error=false)
     {
-        Notice.Text=message;
-        Notice.ToolTip=message;
+        Notice.Text=Lang.Reword(message);
+        Notice.ToolTip=Notice.Text;
         Notice.Foreground=Brush(error?0xFF9B88:0xBBC6D7);
     }
 
@@ -85,13 +97,13 @@ public partial class MainWindow:Window
 
     private async Task Scan()
     {
-        Note("Recherche Bluetooth en cours…");
+        Note(Lang.T("Scanning for Bluetooth panels…"));
         _found=await Discovery.ScanAsync(5);
         _panels=Profiles.All().Concat(_found).DistinctBy(p=>p.Address).ToArray();
         var last=Control.LastPanel();
         _selected=_panels.FirstOrDefault(x=>x.Address==last?.Address)??(last==null && _panels.Length==1?_panels[0]:null);
-        DeviceName.Text=_selected?.Name??"Choisir un écran";
-        Note(_panels.Length switch{0=>"Aucun panneau détecté. Ferme l’appli mobile et relance la recherche.",1=>"Écran trouvé. Clique sur Connecter.",_=>"Choisis ton écran dans la liste."});
+        DeviceName.Text=_selected?.Name??Lang.T("Choose a panel");
+        Note(_panels.Length switch{0=>Lang.T("No panels found. Close the mobile app and scan again."),1=>Lang.T("Panel found. Click Connect."),_=>Lang.T("Choose your panel from the list.")});
     }
 
     private async void Manage(object sender,RoutedEventArgs e)=>await Run(async ()=>{
@@ -107,13 +119,13 @@ public partial class MainWindow:Window
                 SetState(new(true,""));
             }
             _selected=selected;DeviceName.Text=selected.Name;
-            Note("Cible choisie · "+selected.Name);
+            Note(Lang.T("Selected panel · ")+selected.Name);
         }
     });
 
     private async void PickDevice(object sender,RoutedEventArgs e)
     {
-        if(_connected) { Note("Déconnecte le panneau avant d’en sélectionner un autre.");return; }
+        if(_connected) { Note(Lang.T("Disconnect before selecting another panel."));return; }
         if(_panels.Length==0) await Run(Scan);
         if(_panels.Length==0)return;
         var list=new ContextMenu{PlacementTarget=Devices,Placement=System.Windows.Controls.Primitives.PlacementMode.Bottom};
@@ -131,11 +143,11 @@ public partial class MainWindow:Window
         _connected=r.Connected;
         Signal.Fill=Brush(_connected?0x60F0B7:0x738098);
         if(_connected) _selected=r.Device;
-        DeviceName.Text=_selected?.Name??"Choisir un écran";
-        Connect.Content=_connected||FrameBus.Running?"Déconnecter":"Connecter";
+        DeviceName.Text=_selected?.Name??Lang.T("Choose a panel");
+        Connect.Content=_connected||FrameBus.Running?Lang.T("Disconnect"):Lang.T("Connect");
         ScanButton.IsEnabled=!_busy&&!_connected;
-        EngineState.Text=_connected?"Bluetooth connecté":FrameBus.Running?"En attente du panneau":"Hors connexion";
-        Source.Text=r.Count>0?$"{r.Source}  ·  {r.Count} envoi(s)":"Aucune trame";
+        EngineState.Text=_connected?Lang.T("Bluetooth connected"):FrameBus.Running?Lang.T("Waiting for the panel"):Lang.T("Offline");
+        Source.Text=r.Count>0?$"{r.Source}  ·  {r.Count} {Lang.T("frames sent")}":Lang.T("No frames");
         if(_connected && _size!=r.Size)
         {
             _size=r.Size; Resolution.Text=_size.ToString(); RefreshContent();
@@ -154,12 +166,12 @@ public partial class MainWindow:Window
     private async Task<bool> Ensure()
     {
         if(_connected)return true;
-        if(_selected==null) { Note("Choisis un panneau dans la liste Bluetooth.",true);return false; }
-        Note("Connexion à "+_selected.Name+"…");
+        if(_selected==null) { Note(Lang.T("Choose a panel from the Bluetooth list."),true);return false; }
+        Note(Lang.T("Connecting to ")+_selected.Name+"…");
         Matrix before=_size;
         var reply=await Control.AskAsync(new("connect",_selected));SetState(reply);Note(reply.Message);
         if(Soft.IsChecked==true) await Control.AskAsync(new("mode",Value:0));
-        if(before!=_size){Note("Aperçu adapté au panneau. Vérifie le cadrage puis envoie le visuel.");return false;}
+        if(before!=_size){Note(Lang.T("Preview resized for this panel. Check the framing before sending."));return false;}
         return true;
     }
 
@@ -181,31 +193,31 @@ public partial class MainWindow:Window
     private async void PanelClick(object sender,RoutedEventArgs e)=>await Run(async ()=>{
         if(!await Ensure())return;
         var op=(string)((Button)sender).Tag;
-        var req=op=="black"?new Request("display",Frames:[new(_size,new byte[_size.Pixels*3])],Label:"Noir"):new Request(op,Value:(int)Level.Value);
+        var req=op=="black"?new Request("display",Frames:[new(_size,new byte[_size.Pixels*3])],Label:Lang.T("Black")):new Request(op,Value:(int)Level.Value);
         var r=await Control.AskAsync(req); SetState(r);Note(r.Message);
     });
     private async void SendClick(object sender,RoutedEventArgs e)=>await Run(async ()=>{
         if(WatchTab.IsChecked==true)
         {
-            if(_watch.IsEnabled){StopWatch();Note("Suivi arrêté.");return;}
-            if(string.IsNullOrEmpty(LocalPath.Text)) { Note("Choisis un fichier.",true);return; }
-            if(!int.TryParse(Interval.Text,out int secs) || secs is <1 or >86400) throw new InvalidDataException("Intervalle de 1 à 86400 s.");
+            if(_watch.IsEnabled){StopWatch();Note(Lang.T("File monitoring stopped."));return;}
+            if(string.IsNullOrEmpty(LocalPath.Text)) { Note(Lang.T("Choose a file."),true);return; }
+            if(!int.TryParse(Interval.Text,out int secs) || secs is <1 or >86400) throw new InvalidDataException(Lang.T("Enter an interval of 1 to 86400 seconds."));
             if(!await Ensure())return;
             _watch.Interval=TimeSpan.FromSeconds(secs);_current=null;
-            _watch.Start();Send.Content="Arrêter le suivi";WatchPane.IsEnabled=false;
+            _watch.Start();Send.Content=Lang.T("Stop watching");WatchPane.IsEnabled=false;
             await ReadSource();return;
         }
         if(!await Ensure() || _frames.Length==0)return;
-        Note("Envoi du visuel…");
+        Note(Lang.T("Sending to panel…"));
         var r=await Control.AskAsync(new("display",Frames:_frames,Gif:_gif,Label:"Studio"));SetState(r);Note(r.Message);
     });
     private void StopWatch()
     {
-        _watch.Stop();WatchPane.IsEnabled=true;Send.Content="Envoyer à l’écran";_current=null;
+        _watch.Stop();WatchPane.IsEnabled=true;Send.Content=Lang.T("Send to panel");_current=null;
     }
     private void BrowseSource(object sender,RoutedEventArgs e)
     {
-        var dlg=new OpenFileDialog{Filter="Données|*.txt;*.json;*.xml"};
+        var dlg=new OpenFileDialog{Filter=Lang.French?"Données|*.txt;*.json;*.xml":"Data|*.txt;*.json;*.xml"};
         if(dlg.ShowDialog()!=true)return;
         LocalPath.Text=dlg.FileName;RefreshContent();
     }
@@ -215,7 +227,7 @@ public partial class MainWindow:Window
         if(!_watch.IsEnabled || value==_current)return;
         _frames=Visuals.Scroll(value,_size,_ink,(int)Speed.Value,Rightward.IsChecked==true);
         _index=0;Draw();_anim.Start();Description.Text=value;
-        var result=await Control.AskAsync(new("display",Frames:_frames,Label:"Fichier lié"));
+        var result=await Control.AskAsync(new("display",Frames:_frames,Label:Lang.T("Linked file")));
         _current=value;Note(result.Message+"  ·  "+DateTime.Now.ToString("HH:mm:ss"));
     }
     private void CounterClick(object sender,RoutedEventArgs e)
@@ -226,7 +238,7 @@ public partial class MainWindow:Window
 
     private void FileClick(object sender,RoutedEventArgs e)
     {
-        var dialog=new OpenFileDialog{Filter="Images et animations|*.gif;*.png;*.jpg;*.jpeg;*.bmp"};
+        var dialog=new OpenFileDialog{Filter=(Lang.French?"Images et animations":"Images and animations")+"|*.gif;*.png;*.jpg;*.jpeg;*.bmp"};
         if(dialog.ShowDialog()==true)LoadFile(dialog.FileName);
     }
     private void DropFile(object sender,DragEventArgs e)
@@ -241,7 +253,7 @@ public partial class MainWindow:Window
     }
     private void PauseClick(object sender,RoutedEventArgs e)
     {
-        _paused=!_paused; _anim.IsEnabled=!_paused; Pause.Content=_paused?"Lire":"Pause";
+        _paused=!_paused; _anim.IsEnabled=!_paused; Pause.Content=_paused?Lang.T("Play"):"Pause";
     }
     private void TabChanged(object sender,RoutedEventArgs e)=>RefreshContent();
     private void FitChanged(object sender,RoutedEventArgs e)=>RefreshContent();
@@ -268,19 +280,19 @@ public partial class MainWindow:Window
         {
             if(WatchTab.IsChecked==true)
             {
-                _frames=[new(_size,new byte[_size.Pixels*3])];Send.Content="Démarrer le suivi";
-                Description.Text="Le suivi s’arrête en quittant cet onglet.";
+                _frames=[new(_size,new byte[_size.Pixels*3])];Send.Content=Lang.T("Watch file");
+                Description.Text=Lang.T("Switching tabs stops file monitoring.");
             }
             else if(CounterTab.IsChecked==true)
             {
                 _frames=[TextSource.Counter(_size,_open,English.IsChecked==true)];
-                Description.Text="Guichet   ·   Les boutons envoient directement le statut choisi.";
+                Description.Text=Lang.T("Counter   ·   Click a status to send it immediately.");
             }
-            else if(DemoTab.IsChecked==true){ _frames=[Visuals.Test(_size)]; Description.Text="Mire couleur   ·   RVB"; }
+            else if(DemoTab.IsChecked==true){ _frames=[Visuals.Test(_size)]; Description.Text=Lang.T("Color test   ·   RGB"); }
             else if(TextTab.IsChecked==true)
             {
                 _frames=Fixed.IsChecked==true?[Visuals.Text(Message.Text,_size,_ink)]:Visuals.Scroll(Message.Text,_size,_ink,(int)Speed.Value,Rightward.IsChecked==true);
-                Description.Text=$"Texte   ·   #{_ink:X6}"+(_frames.Length>1?$"   ·   {Speed.Value:0} px/s":"");
+                Description.Text=$"{Lang.T("Text")}   ·   #{_ink:X6}"+(_frames.Length>1?$"   ·   {Speed.Value:0} px/s":"");
             }
             else if(_file is string path)
             {
@@ -290,14 +302,14 @@ public partial class MainWindow:Window
                 var loaded=await Task.Run(()=>Visuals.Read(path,size,fit));
                 if(revision!=_revision)return;
                 _frames=loaded; _gif=NativeGif.Load(path,size);
-                FileHint.Text="Cliquer pour changer de fichier";
-                Description.Text=loaded.Length==1?"Image fixe":$"{loaded.Length} images   ·   {loaded.Sum(x=>x.Delay)/1000d:0.0} s   ·   "+(_gif==null?"Animation depuis le PC":"Envoi GIF direct");
+                FileHint.Text=Lang.T("Click to choose another file");
+                Description.Text=loaded.Length==1?Lang.T("Still image"):$"{loaded.Length} {(Lang.French?"images":"frames")}   ·   {loaded.Sum(x=>x.Delay)/1000d:0.0} s   ·   "+(_gif==null?Lang.T("Streaming from PC"):Lang.T("Direct GIF transfer"));
             }
-            else {Description.Text="En attente d’un visuel"; Preview.Source=Leds.Draw(new(_size,new byte[_size.Pixels*3]));return;}
+            else {Description.Text=Lang.T("Choose an image to preview"); Preview.Source=Leds.Draw(new(_size,new byte[_size.Pixels*3]));return;}
             Draw(); Send.IsEnabled=!_busy;
             if(_frames.Length>1){Pause.Visibility=Visibility.Visible; _anim.Start();}
         }
-        catch(Exception ex) { if(revision==_revision){Note("Ouverture impossible. "+ex.Message,true); Preview.Source=null; _frames=[];} }
+        catch(Exception ex) { if(revision==_revision){Note(Lang.T("Could not open file. ")+ex.Message,true); Preview.Source=null; _frames=[];} }
     }
 
     private void Draw()

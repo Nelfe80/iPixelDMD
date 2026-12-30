@@ -60,7 +60,7 @@ async function send(refuse){
     await web.start(writer,frames);
     await done;
     assert.deepEqual(received[0],Buffer.from(packet));
-    if(!refuse)assert.match(document.getElementById("state").textContent,/GIF confirmé/);
+    if(!refuse)assert.match(document.getElementById("state").textContent,/GIF confirmed/);
     else{
       assert.equal(document.getElementById("gifMode").value,"frames");
       for(const [j,message] of received.slice(1).entries()){

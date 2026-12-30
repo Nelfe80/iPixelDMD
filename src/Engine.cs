@@ -21,7 +21,7 @@ internal sealed class Engine : IDisposable
     private Panel? _target;
     private bool _armed;
     private long _retry;
-    private string _message="En attente d'une connexion.";
+    private string _message=Lang.T("Waiting for a connection.");
     private string _source="";
     private long _count;
     private Frame[]? _clip;
@@ -63,7 +63,7 @@ internal sealed class Engine : IDisposable
             if (_target==null)
             {
                 _armed=false;
-                throw new IOException("Choisis un écran dans le Studio ou avec connect --device après un scan.");
+                throw new IOException(Lang.T("Choose a panel in Studio or use connect --device after a scan."));
             }
             _display=_target.Tiles==null?await PanelLink.ConnectAsync(_target,token,_trace ? Console.WriteLine:null)
                 :await WallDisplay.OpenAsync(_target.Tiles,token,_trace?Console.WriteLine:null);
@@ -120,26 +120,26 @@ internal sealed class Engine : IDisposable
     private async Task HandleAsync(Request req,CancellationToken token)
     {
         if(req.Action=="status") return;
-        if(req.Action=="stop") { _stopping=true; _message="Moteur arrêté. Bluetooth libéré."; return; }
+        if(req.Action=="stop") { _stopping=true; _message=Lang.T("Engine stopped. Bluetooth released."); return; }
         if(req.Action=="mode")
         {
             _sharp=req.Value!=0;
             if(_clip!=null) _next=0;
-            _message=_sharp?"Contraste renforcé.":"Rendu doux.";
+            _message=_sharp?Lang.T("High contrast enabled."):Lang.T("Smooth scaling enabled.");
             return;
         }
-        if(req.Expected!=0 && req.Expected!=_target?.Address)throw new InvalidDataException("La cible a changé. Sélectionne à nouveau le panneau.");
+        if(req.Expected!=0 && req.Expected!=_target?.Address)throw new InvalidDataException(Lang.T("Target changed. Select the panel again."));
         await EnsureAsync(req.Device,token);
         if(req.Action=="connect") { _message=$"{_target!.Name}  ·  {Size}"; return; }
         if(req.Action=="display")
         {
             if(req.Frames is not {Length:>0 and <=1500} frames || frames.Any(f=>f.Size!=Size || f.Rgb.Length!=Size.Pixels*3))
-                throw new InvalidDataException("La taille du visuel ne correspond plus au panneau.");
-            if(req.Gif!=null && !NativeGif.Valid(req.Gif,Size)) throw new InvalidDataException("GIF natif incompatible.");
+                throw new InvalidDataException(Lang.T("The image no longer matches the panel size."));
+            if(req.Gif!=null && !NativeGif.Valid(req.Gif,Size)) throw new InvalidDataException(Lang.T("Unsupported native GIF."));
             Select(frames,req.Label??"Studio",_target?.Tiles==null?req.Gif:null);
             _lastRgb=null;
             await DrawAsync(token);
-            _message=_gif!=null ? "GIF reçu par le panneau." : frames.Length>1 ? "Animation en cours sur le panneau." : "Image reçue par le panneau.";
+            _message=_gif!=null ? Lang.T("Panel received the GIF.") : frames.Length>1 ? Lang.T("Animation playing on the panel.") : Lang.T("Panel received the image.");
             return;
         }
         byte[] cmd=req.Action switch
@@ -148,15 +148,15 @@ internal sealed class Engine : IDisposable
             "off" => Protocol.Power(false),
             "brightness" when req.Value is >=0 and <=100 => Protocol.Brightness(req.Value),
             "clock" => Protocol.Clock(DateTime.Now),
-            _=>throw new InvalidDataException("Commande inconnue ou valeur hors plage.")
+            _=>throw new InvalidDataException(Lang.T("Unknown command or value outside the allowed range."))
         };
         if (req.Action=="clock") await _display!.CommandAsync(Protocol.Identify(DateTime.Now),token);
         await _display!.CommandAsync(cmd,token);
-        if (req.Action is "clock" or "off") { Select(null,req.Action=="clock"?"Horloge":"Éteint"); _lastRgb=null; }
+        if (req.Action is "clock" or "off") { Select(null,req.Action=="clock"?Lang.T("Clock"):Lang.T("Off")); _lastRgb=null; }
         _message=req.Action switch
         {
-            "on"=>"Panneau allumé.", "off"=>"Panneau éteint.", "clock"=>"Horloge affichée.",
-            _=>$"Luminosité réglée à {req.Value} %."
+            "on"=>Lang.T("Panel on."), "off"=>Lang.T("Panel off."), "clock"=>Lang.T("Clock displayed."),
+            _=>Lang.French?$"Luminosité réglée à {req.Value} %.":$"Brightness set to {req.Value}%."
         };
     }
 
@@ -185,7 +185,7 @@ internal sealed class Engine : IDisposable
 
     private void Fault(Exception e)
     {
-        _message=e is OperationCanceledException?"Délai de connexion dépassé.":e.Message;
+        _message=e is OperationCanceledException?Lang.T("Connection timed out."):e.Message;
         Console.Error.WriteLine(_message);
         _retry=Environment.TickCount64+5000;
         if (e is not InvalidDataException) { _display?.Dispose(); _display=null; }
@@ -194,7 +194,7 @@ internal sealed class Engine : IDisposable
     public async Task RunAsync(bool autoConnect,CancellationToken token)
     {
         using var alive=new EventWaitHandle(false,EventResetMode.ManualReset,FrameBus.Alive,out bool first);
-        if(!first) { Console.WriteLine("Le moteur est déjà actif."); return; }
+        if(!first) { Console.WriteLine(Lang.T("The engine is already running.")); return; }
         using var lifetime=CancellationTokenSource.CreateLinkedTokenSource(token);
         var listen=ListenAsync(lifetime.Token);
         _armed=autoConnect;
@@ -214,7 +214,7 @@ internal sealed class Engine : IDisposable
                     var frame=_bus.Latest(out int source);
                     if(frame!=null)
                     {
-                        Select([frame],source switch {1=>"Marquee Manager",2=>"Vidéo",3=>"RGB24",5=>"Maker",_=>"DMD"});
+                        Select([frame],source switch {1=>"Marquee Manager",2=>Lang.T("Video"),3=>"RGB24",5=>"Maker",_=>"DMD"});
                         _armed=true;
                     }
                     if(_armed && !Ready && Environment.TickCount64>=_retry)
@@ -248,7 +248,7 @@ internal sealed class VirtualDisplay : IDisplay
     {
         using var buffer = new MemoryStream(png);
         using var bitmap=System.Drawing.Image.FromStream(buffer,true,true);
-        if(bitmap.Width!=Size.Width || bitmap.Height!=Size.Height) throw new InvalidDataException("Mauvaise résolution simulée.");
+        if(bitmap.Width!=Size.Width || bitmap.Height!=Size.Height) throw new InvalidDataException(Lang.T("Incorrect simulated resolution."));
         return Task.CompletedTask;
     }
 }

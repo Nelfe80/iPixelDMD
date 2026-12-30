@@ -26,10 +26,10 @@ internal static class Control
         byte[] prefix = new byte[4];
         await stream.ReadExactlyAsync(prefix,ct);
         int length = BitConverter.ToInt32(prefix);
-        if (length is <=0 or > 32*1024*1024) throw new InvalidDataException("Taille de message invalide.");
+        if (length is <=0 or > 32*1024*1024) throw new InvalidDataException(Lang.T("Invalid message size."));
         byte[] data = new byte[length];
         await stream.ReadExactlyAsync(data,ct);
-        return JsonSerializer.Deserialize<T>(data) ?? throw new InvalidDataException("Message vide.");
+        return JsonSerializer.Deserialize<T>(data) ?? throw new InvalidDataException(Lang.T("Empty message."));
     }
 
     public static async Task WriteAsync<T>(Stream stream, T value, CancellationToken ct)
@@ -44,7 +44,7 @@ internal static class Control
     {
         if (FrameBus.Running) return;
         string exe=Path.Combine(AppContext.BaseDirectory,"iPixelDMD.exe");
-        if (!File.Exists(exe)) throw new FileNotFoundException("Garde iPixelDMD.exe dans le même dossier que le Studio.");
+        if (!File.Exists(exe)) throw new FileNotFoundException(Lang.T("Keep iPixelDMD.exe in the same folder as Studio."));
         using var child=Process.Start(new ProcessStartInfo(exe,"serve --background --wait")
             { UseShellExecute=false, CreateNoWindow=true, WorkingDirectory=AppContext.BaseDirectory });
     }
@@ -52,7 +52,7 @@ internal static class Control
     public static async Task<Reply> AskAsync(Request request)
     {
         if (!FrameBus.Running && request.Action is "status" or "stop")
-            return new(true,"Moteur arrêté.");
+            return new(true,Lang.T("Engine stopped."));
         Start();
         using var ct = new CancellationTokenSource(TimeSpan.FromSeconds(45));
         await using var pipe = new NamedPipeClientStream(".",Pipe,PipeDirection.InOut,PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);

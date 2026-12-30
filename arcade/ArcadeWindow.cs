@@ -23,7 +23,7 @@ internal sealed partial class ArcadeWindow:Window
     private readonly ComboBox _targets=new(){MinWidth=185,MaxWidth=260,Height=31,VerticalContentAlignment=VerticalAlignment.Center,Margin=new Thickness(5)};
     private readonly Button _pause,_connect,_attract,_sound;
     private readonly ArcadeAudio _audio;
-    private readonly Slider _volume=new(){Minimum=0,Maximum=100,Width=82,VerticalAlignment=VerticalAlignment.Center,ToolTip="Game volume"};
+    private readonly Slider _volume=new(){Minimum=0,Maximum=100,Width=82,VerticalAlignment=VerticalAlignment.Center,ToolTip=Lang.T("Game volume")};
     private int _look=2,_previousVolume=32;
     private bool _demo,_demoSound;
     private static string OptionsFile=>Path.Combine(Path.GetDirectoryName(Control.SettingsFile)!,"arcade-display.txt");
@@ -55,14 +55,25 @@ internal sealed partial class ArcadeWindow:Window
         var root=new DockPanel{Margin=new Thickness(18,10,18,10),Background=Background};
         Content=root;
         var banner=new DockPanel();
-        _targets.Items.Add("Current Studio display");
+        _targets.Items.Add(Lang.T("Current Studio display"));
         foreach(var p in Profiles.All())_targets.Items.Add(p.Name);
         _targets.SelectedIndex=0;
-        _connect=Btn("Play on panel",Output,0x63F0C0,154);
-        _phoneButton=Btn("Phone",OpenPhone,0x425076,105);
-        _attract=Btn("Attract",()=>Choose(_game.Id,!_demo),0x215C58,94);
-        Ui.Dock(banner,Row(_attract,_phoneButton,_targets,_connect),System.Windows.Controls.Dock.Right);
-        banner.Children.Add(Row(Label("iPixel Arcade",23,0xF4F7FF,true),Label("PixelH",18,0x63F0C0,true),_padLabel));
+        _connect=Btn("Play on panel",Output,0x63F0C0,155);
+        _phoneButton=Btn("Phone",OpenPhone,0x425076,98);
+        _attract=Btn("Attract",()=>Choose(_game.Id,!_demo),0x215C58,87);
+        var language=Lang.Picker(()=>{
+            int index=_targets.SelectedIndex;
+            _targets.Items[0]=Lang.T("Current Studio display");
+            _targets.SelectedIndex=index;
+            _connect.Content=Lang.T(_target==null?"Play on panel":"Local preview");
+            _phoneButton.Content=Lang.T(_phone==null?"Phone":"Stop phone");
+            _attract.Content=Lang.T(_demo?"Exit demo":"Attract");
+            if(_padLabel.Text.Length>0)_padLabel.Text=Lang.T("Gamepad");
+            if(_demo)_goal.Text=Lang.T("Automatic tour · Start or press a control to play this game.");
+            UpdateAudioLabel();Refresh();
+        });
+        Ui.Dock(banner,Row(language,_attract,_phoneButton,_targets,_connect),System.Windows.Controls.Dock.Right);
+        banner.Children.Add(Row(Label("iPixel Arcade",23,0xF4F7FF,true),Label("PixelH",16,0x63F0C0,true),_padLabel));
         Ui.Dock(root,banner);
         var shelf=new System.Windows.Controls.Primitives.UniformGrid{Rows=2,Margin=new Thickness(0,7,0,6)};
         foreach(var title in _engine.Titles)
@@ -92,9 +103,9 @@ internal sealed partial class ArcadeWindow:Window
         var level=Label("20%",13);level.Width=35;
         _light.ValueChanged+=(_,_)=>level.Text=((int)_light.Value)+"%";
         var lookChoice=new ComboBox{ItemsSource=engine.Looks,SelectedIndex=_look,Width=95,Height=30,
-            Margin=new Thickness(4),VerticalContentAlignment=VerticalAlignment.Center,ToolTip="Display effect"};
+            Margin=new Thickness(4),VerticalContentAlignment=VerticalAlignment.Center,ToolTip=Lang.T("Display effect")};
         lookChoice.SelectionChanged+=(_,_)=>{_look=lookChoice.SelectedIndex;SaveOptions();Refresh();};
-        _sound=Btn("Sound",ToggleAudio,0x334966,78);
+        _sound=Btn("Sound",ToggleAudio,0x334966,82);
         _volume.ValueChanged+=(_,_)=>{
             if(_audio.Volume>0)_previousVolume=_audio.Volume;
             _audio.Volume=(int)_volume.Value;
@@ -123,7 +134,7 @@ internal sealed partial class ArcadeWindow:Window
         Closed+=async(_,_)=>{_closed=true;_timer.Stop();_audio.Dispose();_waiting=null;_epoch++;Save();SaveOptions();await PhoneOff();};
         Choose(id=="attract"?"speed":id,id=="attract");
     }
-    private void UpdateAudioLabel()=>_sound.Content=_audio.Volume>0&&(!_demo||_demoSound)?"Sound":"Muted";
+    private void UpdateAudioLabel()=>_sound.Content=_audio.Volume>0&&(!_demo||_demoSound)?Lang.T("Sound"):Lang.T("Muted");
     private void ToggleAudio()
     {
         if(_demo){
@@ -151,14 +162,14 @@ internal sealed partial class ArcadeWindow:Window
             if(!long.TryParse(File.Exists(RecordFile)?File.ReadAllText(RecordFile):"",out long existing)||existing<_best)
                 File.WriteAllText(RecordFile,_best.ToString());
             _saved=_best;
-        }catch(Exception e)when(e is IOException or UnauthorizedAccessException){_state.Text="High score saved in memory only.";}
+        }catch(Exception e)when(e is IOException or UnauthorizedAccessException){_state.Text=Lang.T("High score saved in memory only.");}
     }
     private void Choose(string id,bool demo=false)
     {
         _timer.Stop();_audio.Stop();_ready=!demo;_held=_taps=_valid=0;_waiting=null;
         if(_game!=null)Save();
         if(!demo)_demoSound=false;
-        _demo=demo;UpdateAudioLabel();_attract.Content=demo?"Exit demo":"Attract";
+        _demo=demo;UpdateAudioLabel();_attract.Content=demo?Lang.T("Exit demo"):"Attract";
         _game=_engine.Select(id);_best=0;
         try{if(File.Exists(RecordFile))long.TryParse(File.ReadAllText(RecordFile),out _best);}
         catch(Exception e)when(e is IOException or UnauthorizedAccessException){}
@@ -176,7 +187,7 @@ internal sealed partial class ArcadeWindow:Window
             _pad.Children.Add(b);
         }
         _timer.Interval=TimeSpan.FromMilliseconds(_game.Ms);
-        _goal.Text=demo?"Automatic tour · Start or press a control to play this game.":_game.Goal;
+        _goal.Text=demo?Lang.T("Automatic tour · Start or press a control to play this game."):_game.Goal;
         _title.Text=_game.Name;
         if(demo){_engine.DemoStep();_timer.Start();}
         Refresh();
@@ -219,16 +230,16 @@ internal sealed partial class ArcadeWindow:Window
         _score.Text=$"Score  {_view.Score}     Best  {_best}      Lives  {_view.Lives}     Level  {_view.Stage}";
         _info.Text=_view.Detail;
         _pause.Content=_ready||_demo?"Start":_timer.IsEnabled?"Pause   P":"Resume";
-        string output=_target==null?"Local preview":_target.Device!.Name+"   "+_target.Size;
+        string output=_target==null?Lang.T("Local preview"):_target.Device!.Name+"   "+_target.Size;
         _state.Text=output+"     ·     "+(_ready?"Press a control to start.":!_timer.IsEnabled?"Paused. Press P to resume.":over?"Game over. Restarting automatically.":"P to pause. R to restart.");
         if(_demo){_state.Text=output+" · Attract";_score.Text="Attract · Press Start";}
-        if(_audio.Unavailable)_sound.Content="No audio";
+        if(_audio.Unavailable)_sound.Content=Lang.T("No audio");
         FeedPhone();
         if(_target!=null){_waiting=frame;if(!_busy)Flush();}
     }
     private void Local()
     {
-        _epoch++;_waiting=null;_target=null;_connect.Content="Play on panel";_targets.IsEnabled=true;
+        _epoch++;_waiting=null;_target=null;_connect.Content=Lang.T("Play on panel");_targets.IsEnabled=true;
     }
     private async void Output()
     {
@@ -237,14 +248,14 @@ internal sealed partial class ArcadeWindow:Window
         _connect.IsEnabled=_targets.IsEnabled=false;
         try
         {
-            _state.Text="Connecting…";
-            var chosen=_targets.SelectedIndex==0?null:Profiles.Get((string)_targets.SelectedItem)??throw new IOException("Display not found.");
+            _state.Text=Lang.T("Connecting…");
+            var chosen=_targets.SelectedIndex==0?null:Profiles.Get((string)_targets.SelectedItem)??throw new IOException(Lang.T("Display not found."));
             var response=await Control.AskAsync(new("connect",chosen));
             if(_closed)return;
             _target=response;_epoch++;
-            _connect.Content="Local preview";Refresh();
+            _connect.Content=Lang.T("Local preview");Refresh();
         }
-        catch(Exception){Local();_state.Text="Could not connect. Check the display in iPixel Studio.";}
+        catch(Exception){Local();_state.Text=Lang.T("Could not connect. Check the display in iPixel Studio.");}
         finally{_connect.IsEnabled=true;}
     }
     // Never queue a backlog during a slow BLE transmission. Pin the device
@@ -260,7 +271,7 @@ internal sealed partial class ArcadeWindow:Window
                     await Control.AskAsync(new("display",Frames:[next.Resize(target.Size)],Label:"Arcade",Expected:target.Device!.Address));
                 }catch(Exception){
                     if(epoch!=_epoch)continue;
-                    Local();if(_timer.IsEnabled&&!_demo)Toggle();_state.Text="Panel disconnected or changed. Check the target in iPixel Studio.";
+                    Local();if(_timer.IsEnabled&&!_demo)Toggle();_state.Text=Lang.T("Panel disconnected or changed. Check the target in iPixel Studio.");
                 }
             }
         }finally{_busy=false;}
@@ -273,7 +284,7 @@ internal sealed partial class ArcadeWindow:Window
         }
         if(ticks>0){
             _leds.Source=Leds.Draw(_view.Draw(_game),12,_look>0);
-            _state.Text="Local preview     ·     Paused.";_pause.Content="Resume";_info.Text=_view.Detail;
+            _state.Text=Lang.T("Local preview     ·     Paused.");_pause.Content="Resume";_info.Text=_view.Detail;
             _score.Text=$"Score  {_view.Score}     Best  {_best}      Lives  {_view.Lives}     Level  {_view.Stage}";
         }
         Leds.Snapshot((FrameworkElement)Content,path,952,662);

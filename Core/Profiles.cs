@@ -27,19 +27,19 @@ internal sealed record Tile(Panel Panel,int X,int Y,int Rotation=0)
     internal static Matrix Layout(Tile[] tiles,Matrix[] sizes)
     {
         if(tiles.Length==0 || tiles.Length>16 || sizes.Length!=tiles.Length || tiles.Select(t=>t.Panel.Address).Distinct().Count()!=tiles.Length)
-            throw new InvalidDataException("Place de 1 à 16 panneaux distincts.");
+            throw new InvalidDataException(Lang.T("Place between 1 and 16 distinct panels."));
         int w=0,h=0;
         var areas=new List<System.Drawing.Rectangle>();
         for(int i=0;i<tiles.Length;i++)
         {
             var t=tiles[i];
             if(t.Panel.Tiles!=null || t.X is <0 or >1023 || t.Y is <0 or >255 || t.Rotation is not (0 or 90 or 180 or 270))
-                throw new InvalidDataException("Position ou rotation incorrecte.");
+                throw new InvalidDataException(Lang.T("Invalid position or rotation."));
             var d=t.Footprint(sizes[i]);var rect=new System.Drawing.Rectangle(t.X,t.Y,d.Width,d.Height);
-            if(areas.Any(a=>a.IntersectsWith(rect)))throw new InvalidDataException("Deux panneaux se chevauchent.");
+            if(areas.Any(a=>a.IntersectsWith(rect)))throw new InvalidDataException(Lang.T("Two panels overlap."));
             areas.Add(rect);w=Math.Max(w,rect.Right);h=Math.Max(h,rect.Bottom);
         }
-        if(w>1024 || h>256)throw new InvalidDataException("Le mur dépasse 1024 × 256.");
+        if(w>1024 || h>256)throw new InvalidDataException(Lang.T("The wall exceeds 1024 × 256."));
         return new(w,h);
     }
 }
@@ -59,10 +59,10 @@ internal static class Profiles
     public static Panel Save(string name,Panel panel)
     {
         name=name.Trim();
-        if(name.Length is 0 or >32 || name.IndexOfAny([';',',','@','\n','\r'])>=0)throw new InvalidDataException("Nom de 1 à 32 caractères, sans @, virgule ni point-virgule.");
+        if(name.Length is 0 or >32 || name.IndexOfAny([';',',','@','\n','\r'])>=0)throw new InvalidDataException(Lang.T("Use 1 to 32 characters without @, commas or semicolons."));
         var list=All();
         if(list.Any(p=>p.Name.Equals(name,StringComparison.OrdinalIgnoreCase)&&p.Address!=panel.Address))
-            throw new InvalidDataException("Ce nom est déjà utilisé. Choisis un autre nom.");
+            throw new InvalidDataException(Lang.T("That name is taken. Choose another."));
         list.RemoveAll(p=>p.Address==panel.Address);
         var saved=panel with{Name=name};list.Add(saved);Write(list);return saved;
     }
@@ -74,9 +74,9 @@ internal static class Profiles
     public static void Forget(string name)
     {
         var list=All();
-        var p=list.SingleOrDefault(p=>p.Name.Equals(name,StringComparison.OrdinalIgnoreCase))??throw new IOException("Association inconnue.");
-        if(FrameBus.Running)throw new IOException("Déconnecte le moteur avant d’oublier une association.");
-        if(list.Any(w=>w.Tiles?.Any(t=>t.Panel.Address==p.Address)==true))throw new IOException("Ce panneau appartient à un mur. Retire d’abord le mur.");
+        var p=list.SingleOrDefault(p=>p.Name.Equals(name,StringComparison.OrdinalIgnoreCase))??throw new IOException(Lang.T("Unknown panel or wall."));
+        if(FrameBus.Running)throw new IOException(Lang.T("Disconnect the engine before forgetting a panel or wall."));
+        if(list.Any(w=>w.Tiles?.Any(t=>t.Panel.Address==p.Address)==true))throw new IOException(Lang.T("Remove the wall before forgetting this panel."));
         list.Remove(p);Write(list);
         if(Control.LastPanel()?.Address==p.Address)File.WriteAllText(Control.SettingsFile,"null");
     }

@@ -8,15 +8,18 @@ namespace IPixelDmd;
 internal static class Ui
 {
     internal static SolidColorBrush Paint(int rgb)=>new(Color.FromRgb((byte)(rgb>>16),(byte)(rgb>>8),(byte)rgb));
-    internal static TextBlock Label(string s,double font=14,int color=0xE9EEF6,bool bold=false)=>new()
+    internal static TextBlock Label(string s,double font=14,int color=0xE9EEF6,bool bold=false)
     {
-        Text=s,FontSize=font,Foreground=Paint(color),VerticalAlignment=VerticalAlignment.Center,
-        FontWeight=bold?FontWeights.SemiBold:FontWeights.Normal,Margin=new Thickness(4,3,6,3),TextTrimming=TextTrimming.CharacterEllipsis
-    };
+        var label=new TextBlock{FontSize=font,Foreground=Paint(color),VerticalAlignment=VerticalAlignment.Center,
+        FontWeight=bold?FontWeights.SemiBold:FontWeights.Normal,Margin=new Thickness(4,3,6,3),TextTrimming=TextTrimming.CharacterEllipsis};
+        Lang.Bind(label,TextBlock.TextProperty,s);
+        return label;
+    }
     internal static Button Btn(string s,Action click,int bg=0x303644,double width=double.NaN)
     {
-        var b=new Button{Content=s,Foreground=Paint(bg==0x63F0C0?0x0B2821:0xF5F7FF),Background=Paint(bg),Width=width,
+        var b=new Button{Foreground=Paint(bg==0x63F0C0?0x0B2821:0xF5F7FF),Background=Paint(bg),Width=width,
             Margin=new Thickness(3),Padding=new Thickness(10,0,10,0),FontSize=13,Height=33};
+        Lang.Bind(b,ContentControl.ContentProperty,s);
         b.Click+=(_,_)=>click();
         return b;
     }

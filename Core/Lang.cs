@@ -1,0 +1,412 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Windows;
+using System.Windows.Controls;
+
+namespace IPixelDmd;
+
+// Localize UI strings only. Names, file contents, project identifiers and
+// the game framebuffer never pass through the translation table.
+internal static class Lang
+{
+    private static string FileName=>Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"iPixelDMD","language.txt");
+    private static string Initial()
+    {
+        var forced=Environment.GetEnvironmentVariable("IPIXEL_LANG");
+        if(forced is "fr" or "en")return forced;
+        try{
+            var saved=File.Exists(FileName)?File.ReadAllText(FileName).Trim():null;
+            if(saved is "fr" or "en")return saved;
+        }catch(Exception e)when(e is IOException or UnauthorizedAccessException){}
+        return CultureInfo.CurrentUICulture.TwoLetterISOLanguageName=="fr"?"fr":"en";
+    }
+    public static bool French {get;private set;}=Initial()=="fr";
+    internal static string T(string english)=>French&&FrenchText.TryGetValue(english,out var value)?value:english;
+    private static readonly Dictionary<string,string> FrenchText=new(StringComparer.Ordinal)
+    {
+        ["Connect"]="Connecter",
+        ["Scan for Bluetooth panels"]="Rechercher les panneaux Bluetooth",
+        ["Panels & walls"]="Associations",
+        ["Choose a panel"]="Choisir un écran",
+        ["LED preview"]="Aperçu LED",
+        ["Color test"]="Mire couleur",
+        ["Image or GIF"]="Image ou GIF",
+        ["Text"]="Texte",
+        ["Test"]="Mire",
+        ["Linked file"]="Fichier lié",
+        ["Counter"]="Guichet",
+        ["Browse…"]="Parcourir…",
+        ["Field / XPath"]="Champ / XPath",
+        ["Try match.score or /match/score. Leave blank for TXT."]="Exemples : match.score ou /match/score. Vide pour TXT.",
+        ["Interval (s)"]="Intervalle (s)",
+        ["TXT, JSON or XML   ·   Set color, direction and speed in Text"]="TXT, JSON ou XML   ·   Couleur, sens et vitesse dans l’onglet Texte",
+        ["OPEN"]="OUVERT",
+        ["CLOSED"]="FERMÉ",
+        ["Show OPEN / CLOSED on the panel"]="Afficher OPEN / CLOSED",
+        ["＋   Choose or drop a file"]="＋   Choisir ou déposer un fichier",
+        ["PNG, JPG, BMP or animated GIF"]="PNG, JPG, BMP ou GIF animé",
+        ["Fit"]="Ajuster",
+        ["Fill"]="Remplir",
+        ["Stretch"]="Étirer",
+        ["Color"]="Couleur",
+        ["Custom…"]="Autre…",
+        ["Static"]="Fixe",
+        ["← Left"]="← Gauche",
+        ["Right →"]="Droite →",
+        ["Speed"]="Vitesse",
+        ["Test pattern"]="Mire de contrôle",
+        ["Check the colors, letter shapes and panel orientation."]="Vérifie les couleurs, la netteté des lettres et l’orientation du panneau.",
+        ["Send to panel"]="Envoyer à l’écran",
+        ["Panel"]="Panneau",
+        ["Power on"]="Allumer",
+        ["Power off"]="Éteindre",
+        ["Brightness"]="Luminosité",
+        ["Set brightness"]="Appliquer la luminosité",
+        ["Clock"]="Horloge",
+        ["Black screen"]="Écran noir",
+        ["DMD engine"]="Moteur DMD",
+        ["Offline"]="Hors connexion",
+        ["No frames"]="Aucune trame",
+        ["Frame scaling"]="Réduction des trames",
+        ["High contrast"]="Contrasté",
+        ["Smooth"]="Doux",
+        ["Ready"]="Prêt",
+        ["Connect a Bluetooth panel to show the test pattern."]="Connecte ton écran Bluetooth pour afficher la mire.",
+        ["Scanning for Bluetooth panels…"]="Recherche Bluetooth en cours…",
+        ["No panels found. Close the mobile app and scan again."]="Aucun panneau détecté. Ferme l’appli mobile et relance la recherche.",
+        ["Panel found. Click Connect."]="Écran trouvé. Clique sur Connecter.",
+        ["Choose your panel from the list."]="Choisis ton écran dans la liste.",
+        ["Selected panel · "]="Cible choisie · ",
+        ["Disconnect before selecting another panel."]="Déconnecte le panneau avant d’en sélectionner un autre.",
+        ["Disconnect"]="Déconnecter",
+        ["Bluetooth connected"]="Bluetooth connecté",
+        ["Waiting for the panel"]="En attente du panneau",
+        ["Choose a panel from the Bluetooth list."]="Choisis un panneau dans la liste Bluetooth.",
+        ["Connecting to "]="Connexion à ",
+        ["Preview resized for this panel. Check the framing before sending."]="Aperçu adapté au panneau. Vérifie le cadrage puis envoie le visuel.",
+        ["Black"]="Noir",
+        ["File monitoring stopped."]="Suivi arrêté.",
+        ["Choose a file."]="Choisis un fichier.",
+        ["Enter an interval of 1 to 86400 seconds."]="Intervalle de 1 à 86400 s.",
+        ["Stop watching"]="Arrêter le suivi",
+        ["Sending to panel…"]="Envoi du visuel…",
+        ["Play"]="Lire",
+        ["Watch file"]="Démarrer le suivi",
+        ["Switching tabs stops file monitoring."]="Le suivi s’arrête en quittant cet onglet.",
+        ["Counter   ·   Click a status to send it immediately."]="Guichet   ·   Les boutons envoient directement le statut choisi.",
+        ["Color test   ·   RGB"]="Mire couleur   ·   RVB",
+        ["Click to choose another file"]="Cliquer pour changer de fichier",
+        ["Still image"]="Image fixe",
+        ["Streaming from PC"]="Animation depuis le PC",
+        ["Direct GIF transfer"]="Envoi GIF direct",
+        ["Choose an image to preview"]="En attente d’un visuel",
+        ["Could not open file. "]="Ouverture impossible. ",
+        ["My wall"]="Mon mur",
+        ["Panels and walls"]="Panneaux et murs",
+        ["Name"]="Nommer",
+        ["Forget"]="Oublier",
+        ["Select a panel by address and give it a local name."]="Choisis un panneau par son adresse puis donne-lui un nom local.",
+        ["Build a wall"]="Composer un mur",
+        ["＋ Place panel"]="＋ Placer le panneau",
+        ["Remove"]="Retirer",
+        ["Create wall"]="Créer le mur",
+        ["Use selection"]="Sélectionner la cible",
+        ["Select a panel."]="Sélectionne un panneau.",
+        ["Name saved."]="Nom enregistré.",
+        ["Panel or wall forgotten."]="Association oubliée.",
+        ["Select a different individual panel."]="Sélectionne un autre panneau individuel.",
+        ["Wall saved. Select the wall, then click Connect."]="Mur enregistré. Sélectionne la cible, puis clique sur Connecter.",
+        ["Coordinates start at the top left. Stack two 64 × 16 panels at (0,0) and (0,16)."]="Origine en haut à gauche. Pour superposer deux 64 × 16, place-les en (0,0) et (0,16).",
+        ["Estimate for 64 × 16 panels   ·   "]="Estimation sur panneaux 64 × 16   ·   ",
+        ["   ·   Verified on connection"]="   ·   Vérification à la connexion",
+        ["Local preview"]="Aperçu local",
+        ["Enabled"]="Source active",
+        ["Empty live.json file."]="Fichier live.json vide.",
+        [" · Check live.json"]=" · Vérifie live.json",
+        ["▶   Start on panel"]="▶   Démarrer sur le DMD",
+        ["   /   Source rotation"]="   /   Rotation des sources",
+        ["＋ Add"]="＋ Ajouter",
+        ["Remove source"]="Retirer la source",
+        ["Weather · Open-Meteo.com\nCrypto · Coinbase\nStocks · Yahoo Finance\n~ Quotes may be delayed"]="Météo · Open-Meteo.com\nCrypto · Coinbase\nBourse · Yahoo Finance\n~ Cours potentiellement différé",
+        ["File…"]="Fichier…",
+        ["Source type                                            Label"]="Type de source                                        Libellé",
+        ["JSON field or XML XPath    ·    e.g. data.amount or /match/score"]="Champ JSON ou XPath XML    ·    ex. data.amount ou /match/score",
+        ["Suffix"]="Suffixe",
+        ["RGB color"]="Couleur RVB",
+        ["Refresh (s)"]="Actualiser (s)",
+        ["Display (s)"]="Afficher (s)",
+        ["Test source"]="Tester la source",
+        ["Save"]="Enregistrer",
+        ["Sample preview   ·   Test a source to see its value"]="Aperçu de démonstration   ·   Tester une source pour lire sa valeur",
+        ["Time format   ·   HH:mm or HH:mm:ss"]="Format horaire   ·   HH:mm ou HH:mm:ss",
+        ["City   ·   e.g. Lyon"]="Ville   ·   ex. Lyon",
+        ["Ticker   ·   e.g. MSFT, AIR.PA, ^FCHI"]="Symbole   ·   ex. MSFT, AIR.PA, ^FCHI",
+        ["Pair    ·    e.g. BTC-EUR"]="Paire    ·    ex. BTC-EUR",
+        ["Local file path"]="Chemin local du fichier",
+        ["Text to display"]="Texte à afficher",
+        ["HTTP or HTTPS URL"]="URL HTTP ou HTTPS",
+        ["My source"]="Ma source",
+        ["Complete the fields and click Save."]="Renseigne les champs puis clique sur Enregistrer.",
+        ["Fix or rename the invalid configuration file first."]="Corrige ou renomme d’abord le fichier de configuration invalide.",
+        ["Sources saved."]="Sources enregistrées.",
+        ["Remove this source?"]="Retirer cette source ?",
+        ["Reading source…"]="Lecture en cours…",
+        ["Source read successfully. Local preview only."]="Lecture réussie. Le test reste local.",
+        ["■   Stop rotation"]="■   Arrêter la rotation",
+        ["Enable at least one source."]="Active au moins une source.",
+        [" N/A"]=" N/D",
+        ["Rotation stopped."]="Rotation arrêtée.",
+        ["Time"]="Heure",
+        ["Weather · Open-Meteo"]="Météo · Open-Meteo",
+        ["Stocks · Yahoo Finance"]="Bourse · Yahoo Finance",
+        ["JSON URL"]="URL JSON",
+        ["XML URL"]="URL XML",
+        ["Text URL"]="URL texte",
+        ["TXT / JSON / XML file"]="Fichier TXT / JSON / XML",
+        ["Choose a type and a label of 1 to 30 characters."]="Choisis un type et un titre de 1 à 30 caractères.",
+        ["Set refresh to 1–86400 seconds and display to 2–600 seconds."]="Actualisation de 1 à 86400 s et affichage de 2 à 600 s.",
+        ["Use a six-digit RGB color such as 00FF80."]="Couleur RVB à six chiffres, par exemple 00FF80.",
+        ["Enter a source."]="Renseigne la source.",
+        ["Enter an HTTP or HTTPS address."]="Adresse HTTP ou HTTPS attendue.",
+        ["Enter a pair such as BTC-EUR."]="Paire attendue, par exemple BTC-EUR.",
+        ["On panel"]="Sur le DMD",
+        ["New GIF"]="Nouveau GIF",
+        ["New game"]="Nouveau jeu",
+        ["Open"]="Ouvrir",
+        ["Export GIF"]="Exporter GIF",
+        ["▶  Play"]="▶  Jouer",
+        ["Send"]="Envoyer",
+        ["Step (ms)"]="Pas (ms)",
+        ["Undo stroke"]="Annuler le trait",
+        ["Clear"]="Vider",
+        ["Discard unsaved changes?"]="Abandonner les modifications non enregistrées ?",
+        ["GAME"]="JEU",
+        ["Paint the board. Drag blocks to reorder them. Use the arrow keys to play and Esc to stop."]="Peins le plateau. Glisse les blocs pour les réordonner. Flèches pour jouer, Échap pour arrêter.",
+        ["Left-click to draw, right-click to erase. Step sets the frame duration."]="Clic gauche pour dessiner, clic droit pour effacer. Le pas règle la durée de l’image.",
+        ["Eraser"]="Gomme",
+        ["Player"]="Joueur",
+        ["Wall"]="Mur",
+        ["Star"]="Étoile",
+        ["Trap"]="Piège",
+        ["Scenery"]="Décor",
+        ["■  Stop"]="■  Arrêter",
+        ["＋   New frame"]="＋   Nouvelle image",
+        ["Duplicate"]="Dupliquer",
+        ["Delete frame"]="Supprimer cette image",
+        ["← Previous"]="← Précédente",
+        ["Next →"]="Suivante →",
+        ["Game blocks"]="Blocs de jeu",
+        ["When…                                           Do…"]="Quand…                                         Faire…",
+        ["Drag this rule"]="Faire glisser la règle",
+        ["Project saved."]="Projet enregistré.",
+        ["GIF exported at 64 × 16."]="GIF exporté en 64 × 16.",
+        ["Left arrow"]="Flèche gauche",
+        ["Right arrow"]="Flèche droite",
+        ["Up arrow"]="Flèche haut",
+        ["Down arrow"]="Flèche bas",
+        ["Each tick"]="À chaque pas",
+        ["On a star"]="Sur une étoile",
+        ["On a trap"]="Sur un piège",
+        ["No stars left"]="Plus d’étoiles",
+        ["Move left"]="Aller à gauche",
+        ["Move right"]="Aller à droite",
+        ["Move up"]="Monter",
+        ["Move down"]="Descendre",
+        ["Drop objects"]="Faire tomber les objets",
+        ["Collect and score +1"]="Prendre et marquer +1",
+        ["Lose"]="Perdre",
+        ["Win"]="Gagner",
+        ["Add 1 point"]="Ajouter 1 point",
+        ["Return to start"]="Retour au départ",
+        ["My project"]="Mon projet",
+        ["mode must be animation or game"]="mode = animation ou game",
+        ["Invalid project version or controls."]="Version de projet ou contrôles invalides.",
+        ["Use a name of 1 to 100 characters."]="Nom de 1 à 100 caractères.",
+        ["tickMs must be between 50 and 5000."]="tickMs doit être compris entre 50 et 5000.",
+        ["Use 1 to 600 frames."]="1 à 600 images.",
+        ["Each frame must have 16 rows and last 20 to 60000 ms."]="Chaque image doit avoir 16 lignes et une durée de 20 à 60000 ms.",
+        ["Each row requires 64 characters from the palette "]="Chaque ligne exige 64 caractères de la palette ",
+        ["Unknown block. See iPixelMaker schema."]="Bloc inconnu. Consulte iPixelMaker schema.",
+        ["A game must contain exactly one board."]="Un jeu contient un plateau.",
+        ["Place exactly one green player @."]="Place exactement un joueur vert @.",
+        ["Project too large."]="Projet trop grand.",
+        ["Empty project."]="Projet vide.",
+        ["The editor supports up to 600 frames."]="600 images maximum pour l’éditeur.",
+        ["Comet"]="Comète",
+        ["Choose game, gif or demo."]="Choisis game, gif ou demo.",
+        ["My game"]="Mon jeu",
+        ["Select a game."]="Sélectionne un jeu.",
+        ["Invalid game input."]="Entrée de jeu invalide.",
+        ["Game volume"]="Volume du jeu",
+        ["Current Studio display"]="Cible de Studio",
+        ["Play on panel"]="Jouer sur le panneau",
+        ["Phone"]="Téléphone",
+        ["Display effect"]="Effet d’affichage",
+        ["Sound"]="Son",
+        ["Muted"]="Muet",
+        ["High score saved in memory only."]="Record conservé en mémoire seulement.",
+        ["Exit demo"]="Quitter",
+        ["Automatic tour · Start or press a control to play this game."]="Défilement automatique · Appuie sur Start ou une commande pour jouer.",
+        ["No audio"]="Sans son",
+        ["Connecting…"]="Connexion…",
+        ["Display not found."]="Écran introuvable.",
+        ["Could not connect. Check the display in iPixel Studio."]="Connexion impossible. Vérifie la cible dans iPixel Studio.",
+        ["Panel disconnected or changed. Check the target in iPixel Studio."]="Écran déconnecté ou remplacé. Vérifie la cible dans iPixel Studio.",
+        ["Local preview     ·     Paused."]="Aperçu local     ·     Pause",
+        ["Gamepad"]="Manette",
+        ["Select Play on panel first."]="Clique d’abord sur Jouer sur le panneau.",
+        ["Could not set brightness. Check the selected panel."]="Luminosité impossible à régler. Vérifie la cible.",
+        ["Join a private Wi-Fi or Ethernet network to use Phone."]="Connecte le PC à un réseau privé Wi-Fi ou Ethernet.",
+        ["Phone controller"]="Manette sur téléphone",
+        ["Use trusted Wi-Fi only. Local HTTP is not encrypted."]="Wi-Fi de confiance uniquement. HTTP local non chiffré.",
+        ["Use network"]="Utiliser ce réseau",
+        ["Scan on the same Wi-Fi"]="Scanne sur le même Wi-Fi",
+        ["One phone · 2 min to pair · Close to cancel"]="Un téléphone · 2 min pour l’associer · Fermer pour annuler",
+        ["Stop phone"]="Arrêter",
+        ["Phone connected. Press Start on your phone."]="Téléphone connecté. Appuie sur Start sur le téléphone.",
+        ["Phone disconnected. Select Phone to pair again."]="Téléphone déconnecté. Clique sur Téléphone pour le reconnecter.",
+        ["Cannot start the phone controller on this network."]="Manette mobile indisponible sur ce réseau.",
+        ["Choose a private LAN address."]="Choisis une adresse privée du réseau local.",
+        ["Invalid message size."]="Taille de message invalide.",
+        ["Empty message."]="Message vide.",
+        ["Keep iPixelDMD.exe in the same folder as Studio."]="Garde iPixelDMD.exe dans le même dossier que le Studio.",
+        ["Engine stopped."]="Moteur arrêté.",
+        ["Place between 1 and 16 distinct panels."]="Place de 1 à 16 panneaux distincts.",
+        ["Invalid position or rotation."]="Position ou rotation incorrecte.",
+        ["Two panels overlap."]="Deux panneaux se chevauchent.",
+        ["The wall exceeds 1024 × 256."]="Le mur dépasse 1024 × 256.",
+        ["Use 1 to 32 characters without @, commas or semicolons."]="Nom de 1 à 32 caractères, sans @, virgule ni point-virgule.",
+        ["That name is taken. Choose another."]="Ce nom est déjà utilisé. Choisis un autre nom.",
+        ["Unknown panel or wall."]="Association inconnue.",
+        ["Disconnect the engine before forgetting a panel or wall."]="Déconnecte le moteur avant d’oublier une association.",
+        ["Remove the wall before forgetting this panel."]="Ce panneau appartient à un mur. Retire d’abord le mur.",
+        ["File exceeds 2 MB."]="Fichier limité à 2 Mo.",
+        ["Missing JSON field · "]="Champ JSON absent : ",
+        ["Choose a JSON string, number or boolean."]="Choisis un champ JSON texte, nombre ou booléen.",
+        ["Unknown XPath · "]="Chemin XPath introuvable : ",
+        ["Empty text."]="Texte vide.",
+        ["File exceeds 64 MB."]="Le fichier dépasse 64 Mo.",
+        ["Image too large."]="Image trop grande.",
+        ["Animation too long. Choose a shorter GIF."]="Animation trop longue. Choisis un GIF plus court.",
+        ["Use up to 120 characters."]="120 caractères maximum.",
+        ["Invalid text."]="Texte invalide.",
+        ["No Bluetooth LE adapter available on this PC."]="Aucun adaptateur Bluetooth LE disponible sur ce PC.",
+        ["Enable Bluetooth in Windows Settings."]="Active le Bluetooth dans les paramètres Windows.",
+        ["Waiting for a connection."]="En attente d'une connexion.",
+        ["Choose a panel in Studio or use connect --device after a scan."]="Choisis un écran dans le Studio ou avec connect --device après un scan.",
+        ["Engine stopped. Bluetooth released."]="Moteur arrêté. Bluetooth libéré.",
+        ["High contrast enabled."]="Contraste renforcé.",
+        ["Smooth scaling enabled."]="Rendu doux.",
+        ["Target changed. Select the panel again."]="La cible a changé. Sélectionne à nouveau le panneau.",
+        ["The image no longer matches the panel size."]="La taille du visuel ne correspond plus au panneau.",
+        ["Unsupported native GIF."]="GIF natif incompatible.",
+        ["Panel received the GIF."]="GIF reçu par le panneau.",
+        ["Animation playing on the panel."]="Animation en cours sur le panneau.",
+        ["Panel received the image."]="Image reçue par le panneau.",
+        ["Unknown command or value outside the allowed range."]="Commande inconnue ou valeur hors plage.",
+        ["Off"]="Éteint",
+        ["Panel on."]="Panneau allumé.",
+        ["Panel off."]="Panneau éteint.",
+        ["Clock displayed."]="Horloge affichée.",
+        ["Connection timed out."]="Délai de connexion dépassé.",
+        ["The engine is already running."]="Le moteur est déjà actif.",
+        ["Video"]="Vidéo",
+        ["Incorrect simulated resolution."]="Mauvaise résolution simulée.",
+        ["Close Marquee Manager, then select its config.ini"]="Sélectionne le config.ini de Marquee Manager (application fermée)",
+        ["Select the Marquee Manager config.ini file."]="Sélectionne le fichier config.ini de Marquee Manager.",
+        ["Restore the saved DMD section?"]="Restaurer la section DMD sauvegardée ?",
+        ["Route the DMD section to iPixelDMD? A backup will be created."]="Rediriger la section DMD vers iPixelDMD ? Une sauvegarde sera créée.",
+        ["\n\nClose Marquee Manager before continuing."]="\n\nFerme Marquee Manager avant de continuer.",
+        ["DMD section restored."]="Section DMD restaurée.",
+        ["iPixelDMD configured. Restart Marquee Manager."]="iPixelDMD configuré. Relance Marquee Manager.",
+        ["Expected exactly one [DMD] section. No changes were made."]="Section [DMD] unique requise. Configuration inchangée.",
+        ["Incompatible backup."]="Sauvegarde incompatible.",
+        ["Keep the engine in a separate folder from the plugin."]="Le moteur doit être dans un dossier distinct du dossier du plugin.",
+        ["Missing DmdDevice64.dll next to the engine."]="DmdDevice64.dll absente près du moteur.",
+        ["Panel unavailable. Scan again."]="Écran inaccessible. Relance la recherche Bluetooth.",
+        ["iPixel service 00FA not found."]="Service iPixel 00FA introuvable.",
+        ["Characteristic FA02 not found."]="Caractéristique FA02 introuvable.",
+        ["Characteristic FA03 not found."]="Caractéristique FA03 introuvable.",
+        ["Bluetooth connection interrupted."]="Liaison Bluetooth interrompue.",
+        ["Walls require individual frames."]="Les murs reçoivent uniquement des images décomposées.",
+        ["Empty video or unsupported codec."]="Vidéo vide ou codec non pris en charge.",
+        ["Missing argument. See iPixelMaker help."]="Argument manquant. Consulte iPixelMaker help.",
+        ["Unknown command. See iPixelMaker help."]="Commande inconnue. Utilise iPixelMaker help.",
+        ["Missing argument. See iPixelDMD help."]="Argument manquant. Consulte iPixelDMD help.",
+        ["Use --layout with Name@x,y,rotation."]="Indique --layout avec Nom@x,y,rotation.",
+        ["Unknown alias · "]="Association inconnue : ",
+        ["Expected Name@x,y,rotation"]="Syntaxe attendue : Nom@x,y,rotation",
+        ["No panel detected. Check Bluetooth and close the mobile app."]="Aucun panneau détecté. Vérifie le Bluetooth et ferme l’appli mobile.",
+        ["Choose sharp or smooth."]="Choisis sharp ou smooth.",
+        ["Unknown command. See iPixelDMD help."]="Commande inconnue. Utilise iPixelDMD help.",
+        ["Expected destination ipixel."]="Destination attendue : ipixel.",
+        ["Missing file · "]="Fichier absent : ",
+        ["Panel not found · "]="Panneau non trouvé : ",
+        ["Multiple panels have the same name. Use the address."]="Plusieurs panneaux de même nom. Utilise leur adresse.",
+        ["Use pair Name --device address."]="Utilise pair Nom --device adresse.",
+        ["Invalid resolution."]="Résolution invalide.",
+        ["Choose contain, cover or stretch."]="Choisis contain, cover ou stretch.",
+        ["Use -f file.txt"]="Indique -f fichier.txt",
+        ["File"]="Fichier",
+        ["Choose open or closed."]="Choisis open ou closed.",
+        ["Choose left or right."]="Choisis left ou right.",
+        ["frames sent"]="envoi(s)",
+        ["Frame"]="Image",
+        ["panels"]="panneaux",
+        ["Ready for preview"]="Prêt pour la démonstration",
+    };
+    // Switch an existing status without replaying an action or resetting any inputs.
+    internal static string Reword(string value)
+    {
+        if(French)return T(value);
+        foreach(var pair in FrenchText)if(pair.Value==value)return pair.Key;
+        return value;
+    }
+    private static void Resources()
+    {
+        var resources=Application.Current.Resources;
+        foreach(var key in FrenchText.Keys)resources["ipixel/"+key]=T(key);
+    }
+    public static void Bind(FrameworkElement element,DependencyProperty property,string key)
+    {
+        if(FrenchText.ContainsKey(key))element.SetResourceReference(property,"ipixel/"+key);
+        else element.SetValue(property,key);
+    }
+    // Called on the Studio template before any user data is loaded.
+    public static void Template(FrameworkElement node)
+    {
+        if(node is TextBlock text&&FrenchText.ContainsKey(text.Text))Bind(text,TextBlock.TextProperty,text.Text);
+        if(node is ContentControl {Content:string caption})Bind(node,ContentControl.ContentProperty,caption);
+        if(node.ToolTip is string tip)Bind(node,FrameworkElement.ToolTipProperty,tip);
+        foreach(var item in LogicalTreeHelper.GetChildren(node))
+            if(item is FrameworkElement child)Template(child);
+    }
+    public static Button Picker(Action changed)
+    {
+        Resources();
+        var button=new Button{Content=French?"FR ▾":"EN ▾",ToolTip="English / Français",Width=61,Height=32,
+            FontSize=13,Margin=new Thickness(3),Padding=new Thickness(5,0,5,0),Focusable=false};
+        button.Click+=(_,_)=>{
+            var menu=new ContextMenu{PlacementTarget=button,Placement=System.Windows.Controls.Primitives.PlacementMode.Bottom};
+            foreach(var code in new[]{"en","fr"}){
+                var item=new MenuItem{Header=code=="fr"?"Français":"English",IsChecked=French==(code=="fr")};
+                item.Click+=(_,_)=>{
+                    if(French==(code=="fr"))return;
+                    French=code=="fr";Resources();button.Content=French?"FR ▾":"EN ▾";
+                    changed();
+                    try{
+                        Directory.CreateDirectory(Path.GetDirectoryName(FileName)!);
+                        File.WriteAllText(FileName,code);
+                    }catch(Exception ex)when(ex is IOException or UnauthorizedAccessException){
+                        MessageBox.Show(ex.Message,"iPixelDMD",MessageBoxButton.OK,MessageBoxImage.Warning);
+                    }
+                };
+                menu.Items.Add(item);
+            }
+            menu.IsOpen=true;
+        };
+        return button;
+    }
+}
