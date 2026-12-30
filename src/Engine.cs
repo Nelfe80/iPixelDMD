@@ -48,7 +48,11 @@ internal sealed class Engine : IDisposable
         if (Ready && (panel==null || panel.Address==_target?.Address)) return;
         _display?.Dispose();
         _display=null;
-        if(panel!=null) _target=panel;
+        if(panel!=null)
+        {
+            if(panel.Address!=_target?.Address)Select(null,"");
+            _target=panel;
+        }
         if(_simulate)
         {
             _target=new(0,0,"SIMULATION",0);
@@ -58,15 +62,11 @@ internal sealed class Engine : IDisposable
         {
             if (_target==null)
             {
-                var panels=await Discovery.ScanAsync(5,token);
-                if (panels.Length!=1)
-                {
-                    _armed=false;
-                    throw new IOException(panels.Length==0?"Aucun iPixel trouvé. Ferme l’appli mobile puis relance la recherche.":"Plusieurs écrans détectés. Choisis-en un dans le Studio ou avec --device.");
-                }
-                _target=panels[0];
+                _armed=false;
+                throw new IOException("Choisis un écran dans le Studio ou avec connect --device après un scan.");
             }
-            _display=await PanelLink.ConnectAsync(_target,token,_trace ? Console.WriteLine:null);
+            _display=_target.Tiles==null?await PanelLink.ConnectAsync(_target,token,_trace ? Console.WriteLine:null)
+                :await WallDisplay.OpenAsync(_target.Tiles,token,_trace?Console.WriteLine:null);
             try
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(Control.SettingsFile)!);
@@ -104,7 +104,7 @@ internal sealed class Engine : IDisposable
         long start=Environment.TickCount64;
         if (_lastRgb==null || !current.Rgb.AsSpan().SequenceEqual(_lastRgb))
         {
-            await _display!.ShowAsync(current.Png(),token);
+            await _display!.DrawAsync(current,token);
             _lastRgb=current.Rgb;
             _count++;
         }
@@ -128,6 +128,7 @@ internal sealed class Engine : IDisposable
             _message=_sharp?"Contraste renforcé.":"Rendu doux.";
             return;
         }
+        if(req.Expected!=0 && req.Expected!=_target?.Address)throw new InvalidDataException("La cible a changé. Sélectionne à nouveau le panneau.");
         await EnsureAsync(req.Device,token);
         if(req.Action=="connect") { _message=$"{_target!.Name}  ·  {Size}"; return; }
         if(req.Action=="display")
@@ -135,10 +136,10 @@ internal sealed class Engine : IDisposable
             if(req.Frames is not {Length:>0 and <=1500} frames || frames.Any(f=>f.Size!=Size || f.Rgb.Length!=Size.Pixels*3))
                 throw new InvalidDataException("La taille du visuel ne correspond plus au panneau.");
             if(req.Gif!=null && !NativeGif.Valid(req.Gif,Size)) throw new InvalidDataException("GIF natif incompatible.");
-            Select(frames,req.Label??"Studio",req.Gif);
+            Select(frames,req.Label??"Studio",_target?.Tiles==null?req.Gif:null);
             _lastRgb=null;
             await DrawAsync(token);
-            _message=req.Gif!=null ? "GIF reçu par le panneau." : frames.Length>1 ? "Animation en cours sur le panneau." : "Image reçue par le panneau.";
+            _message=_gif!=null ? "GIF reçu par le panneau." : frames.Length>1 ? "Animation en cours sur le panneau." : "Image reçue par le panneau.";
             return;
         }
         byte[] cmd=req.Action switch

@@ -181,7 +181,7 @@ internal sealed class Live : Window
                     catch(Exception ex) when(!token.IsCancellationRequested){text=f.Title+" N/D";_note.Text=ex.Message;}
                     token.ThrowIfCancellationRequested();
                     var frames=PreviewText(text,Convert.ToInt32(f.Ink,16),state.Size);
-                    await Control.AskAsync(new("display",Frames:frames,Label:"Live"));
+                    await Control.AskAsync(new("display",Frames:frames,Label:"Live",Expected:state.Device!.Address));
                     await Task.Delay(TimeSpan.FromSeconds(f.Duration),token);
                 }
             }

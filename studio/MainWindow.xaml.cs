@@ -20,6 +20,7 @@ public partial class MainWindow:Window
     private int _index,_ink=0xFFB338,_revision;
     private readonly DispatcherTimer _anim=new(),_poll=new(){Interval=TimeSpan.FromSeconds(2)};
     private Panel[] _panels=[];
+    private Panel[] _found=[];
     private Panel? _selected;
     private byte[]? _gif;
     private readonly DispatcherTimer _watch=new();
@@ -85,12 +86,30 @@ public partial class MainWindow:Window
     private async Task Scan()
     {
         Note("Recherche Bluetooth en cours…");
-        _panels=await Discovery.ScanAsync(5);
+        _found=await Discovery.ScanAsync(5);
+        _panels=Profiles.All().Concat(_found).DistinctBy(p=>p.Address).ToArray();
         var last=Control.LastPanel();
-        _selected=_panels.FirstOrDefault(x=>x.Address==last?.Address)??(_panels.Length==1?_panels[0]:null);
+        _selected=_panels.FirstOrDefault(x=>x.Address==last?.Address)??(last==null && _panels.Length==1?_panels[0]:null);
         DeviceName.Text=_selected?.Name??"Choisir un écran";
         Note(_panels.Length switch{0=>"Aucun panneau détecté. Ferme l’appli mobile et relance la recherche.",1=>"Écran trouvé. Clique sur Connecter.",_=>"Choisis ton écran dans la liste."});
     }
+
+    private async void Manage(object sender,RoutedEventArgs e)=>await Run(async ()=>{
+        var known=_selected!=null && _selected.Tiles==null?_found.Append(_selected).DistinctBy(p=>p.Address).ToArray():_found;
+        var dialog=new Associations(known,_selected){Owner=this};
+        bool apply=dialog.ShowDialog()==true;
+        _panels=Profiles.All().Concat(_found).DistinctBy(p=>p.Address).ToArray();
+        if(apply && dialog.Selection is Panel selected)
+        {
+            if(FrameBus.Running && _selected?.Address!=selected.Address)
+            {
+                StopWatch();await Control.AskAsync(new("stop"));await Task.Delay(250);
+                SetState(new(true,""));
+            }
+            _selected=selected;DeviceName.Text=selected.Name;
+            Note("Cible choisie · "+selected.Name);
+        }
+    });
 
     private async void PickDevice(object sender,RoutedEventArgs e)
     {

@@ -49,6 +49,16 @@ internal static class Checks
             Check(sign.Rgb.Where((v,i)=>i%3==(openState?1:0)).Max()>180,"Guichet "+(openState?"ouvert":"fermé"));
         }
         var scaled=test.Resize(new(128,32));
+        Tile a=new(new Panel(1,0,"A",0),0,0),b=new(new Panel(2,0,"B",0),64,0);
+        Check(Tile.Layout([a,b],[size,size])==new Matrix(128,16) && Tile.Layout([a,b with{X=0,Y=16}],[size,size])==new Matrix(64,32),"Murs horizontal et vertical");
+        var pixels=new Frame(new(128,16),Enumerable.Range(0,128*16*3).Select(i=>(byte)(i%251)).ToArray());
+        var l=a.Cut(pixels,size);var r=b.Cut(pixels,size);
+        Check(Enumerable.Range(0,16).All(y=>l.Rgb.Skip(y*192).Take(192).Concat(r.Rgb.Skip(y*192).Take(192)).SequenceEqual(pixels.Rgb.Skip(y*384).Take(384))),"Découpe exacte des deux panneaux");
+        var turn=a with{Rotation=90};var back=a with{Rotation=270};
+        Check(back.Cut(turn.Cut(test,new(16,64)),size).Rgb.SequenceEqual(test.Rgb),"Rotation 90° et 270°");
+        bool rejected=false;
+        try{Tile.Layout([a,b with{X=48}],[size,size]);}catch(InvalidDataException){rejected=true;}
+        Check(rejected,"Rejet des chevauchements");
         Check(scaled.Resize(size).Rgb.SequenceEqual(test.Rgb),"Réduction 128 × 32 → 64 × 16");
         using var gifStream=new MemoryStream();
         bitmap.Save(gifStream,System.Drawing.Imaging.ImageFormat.Gif);

@@ -269,7 +269,7 @@ internal sealed class MakerWindow:Window
         var state=await Control.AskAsync(new("connect"));
         var frames=p.Frames.Select(c=>c.Draw().Resize(state.Size)).ToArray();
         byte[]? gif=p.Frames.Count>1 && p.Frames.Count<=16 && state.Size==Project.Size?Gif.Encode(p):null;
-        return await Control.AskAsync(new("display",Frames:frames,Gif:gif,Label:"Maker"));
+        return await Control.AskAsync(new("display",Frames:frames,Gif:gif,Label:"Maker",Expected:state.Device!.Address));
     }
     private async void Send(){try{Commit();_note.Text=(await SendAsync(_p)).Message;}catch(Exception ex){Error(ex);}}
     internal void Snapshot(string path)=>Leds.Snapshot((FrameworkElement)Content,path,1020,714);

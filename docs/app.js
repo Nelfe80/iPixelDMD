@@ -4,6 +4,28 @@ const led=$("matrix").getContext("2d"),buf=document.createElement("canvas");
 buf.width=64;buf.height=16;
 const ctx=buf.getContext("2d",{alpha:false,willReadFrequently:true});
 const extension=!!globalThis.chrome?.runtime?.id;
+let known=[];
+try{const a=JSON.parse(localStorage.getItem("panels")||"[]");if(Array.isArray(a))known=a;}catch{}
+function profiles(selected){
+  $("targets").length=1;
+  for(const p of known)$("targets").add(new Option(p.alias+" · "+p.name,p.id));
+  $("targets").value=selected||"";
+}
+try{profiles(localStorage.getItem("target"));}catch{}
+$("targets").onchange=safe(()=>localStorage.setItem("target",$("targets").value));
+$("remember").onclick=safe(()=>{
+  const alias=$("alias").value.trim();
+  if(!writer || !device?.gatt.connected || !alias)throw Error("Connecte un panneau puis donne-lui un nom.");
+  if(known.some(p=>p.alias===alias&&p.id!==device.id))throw Error("Ce nom est déjà pris.");
+  known=known.filter(p=>p.id!==device.id).concat({id:device.id,name:device.name,alias});
+  localStorage.setItem("panels",JSON.stringify(known));localStorage.setItem("target",device.id);
+  profiles(device.id);note("Association mémorisée : "+alias);
+});
+$("forget").onclick=safe(()=>{
+  if(writer)throw Error("Déconnecte le panneau avant d’oublier l’association.");
+  known=known.filter(p=>p.id!==$("targets").value);
+  localStorage.setItem("panels",JSON.stringify(known));localStorage.removeItem("target");profiles("");
+});
 let device,writer,notify,waiter,transmitting=false,queued=null,connection=0;
 let activeTab="clip",generation=0,game=null,timer=0,current=null,controls=[];
 const note=(s,err=false)=>{$("state").textContent=s;$("state").classList.toggle("error",err)};
@@ -74,6 +96,7 @@ function exchange(data){
 }
 function disconnected(){
   connection++;writer=null;queued=null;waiter?.abort("Panneau déconnecté.");
+  $("targets").disabled=false;
   $("device").textContent="Connecter";$("connect").classList.remove("on");
   if(!$("state").classList.contains("error"))note("Bluetooth déconnecté · Aperçu local");
 }
@@ -82,7 +105,9 @@ $("connect").onclick=safe(async()=>{
   if(!navigator.bluetooth)throw Error("Utilise Chrome sur Windows, macOS ou Android, dans une page HTTPS.");
   $("connect").disabled=true;
   try{
-    device=await navigator.bluetooth.requestDevice({filters:[{namePrefix:"LED_BLE"},{namePrefix:"iPixel"}],optionalServices:[0x00fa]});
+    const wanted=known.find(p=>p.id===$("targets").value);
+    device=await navigator.bluetooth.requestDevice({filters:wanted?[{name:wanted.name}]:[{namePrefix:"LED_BLE"},{namePrefix:"iPixel"}],optionalServices:[0x00fa]});
+    if(wanted && wanted.id!==device.id)throw Error("Mauvais panneau. Vérifie la cible dans Mes panneaux.");
     device.addEventListener("gattserverdisconnected",disconnected,{once:true});
     const service=await(await device.gatt.connect()).getPrimaryService(0x00fa);
     const tx=await service.getCharacteristic(0xfa02);
@@ -92,7 +117,8 @@ $("connect").onclick=safe(async()=>{
     const now=new Date(),reply=await exchange(new Uint8Array([8,0,1,128,now.getHours(),now.getMinutes(),now.getSeconds(),0]));
     if(reply[4]!==0x83)throw Error("Cette page nécessite le modèle iPixel 64 × 16 (83).");
     $("device").textContent="Déconnecter";$("connect").classList.add("on");
-    note(device.name+" connecté · Sélectionne Envoyer ou Jouer.");
+    $("targets").disabled=true;
+    note((wanted?.alias||device.name)+" connecté · Sélectionne Envoyer ou Jouer.");
   }catch(e){device?.gatt.disconnect();disconnected();throw e;}
   finally{$("connect").disabled=false;}
 });

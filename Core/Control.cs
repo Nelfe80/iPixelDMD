@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace IPixelDmd;
 
-internal sealed record Request(string Action, Panel? Device = null, int Value = 0, Frame[]? Frames = null, byte[]? Gif = null, string? Label = null);
+internal sealed record Request(string Action, Panel? Device = null, int Value = 0, Frame[]? Frames = null, byte[]? Gif = null, string? Label = null, ulong Expected=0);
 internal sealed record Reply(bool Ok, string Message, Panel? Device = null, Matrix Size = default, bool Connected = false, string Source = "", long Count = 0);
 
 internal static class Control

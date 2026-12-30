@@ -13,11 +13,12 @@
    <TextBlock Margin="12,0,0,0" FontSize="23" FontWeight="SemiBold">iPixel <Run Foreground="#AAB5C6" FontWeight="Normal">Studio</Run></TextBlock>
    <Button x:Name="Connect" DockPanel.Dock="Right" Click="ToggleConnection" Margin="8,0,0,0" Content="Connecter" MinWidth="112"/>
    <Button DockPanel.Dock="Right" x:Name="ScanButton" Content="&#xE72C;" FontFamily="Segoe MDL2 Assets" FontSize="15" Width="38" Padding="0" Margin="6,0,0,0" ToolTip="Rechercher les panneaux Bluetooth" Click="ScanClick"/>
+   <Button DockPanel.Dock="Right" Content="Associations" Click="Manage" Padding="10,0" FontSize="13" Margin="6,0,0,0"/>
    <Border DockPanel.Dock="Right" Background="#1B202B" BorderBrush="{StaticResource Line}" BorderThickness="1" Height="36" CornerRadius="8">
     <Button x:Name="Devices" Click="PickDevice" Background="Transparent" Padding="12,0" Height="34">
      <StackPanel Orientation="Horizontal">
       <Ellipse x:Name="Signal" Fill="#738098" Width="8" Height="8"/>
-      <TextBlock x:Name="DeviceName" Text="Choisir un écran" Margin="10,0" FontSize="13"/>
+      <TextBlock x:Name="DeviceName" Text="Choisir un écran" Margin="10,0" FontSize="13" MaxWidth="166" TextTrimming="CharacterEllipsis"/>
       <TextBlock Text="&#xE70D;" FontFamily="Segoe MDL2 Assets" FontSize="11" Foreground="#99A7B9"/>
      </StackPanel>
     </Button>

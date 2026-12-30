@@ -29,6 +29,9 @@
 <div class="row send"><button id="preview">Aperçu</button><button class="primary" id="send">Envoyer au panneau →</button></div>
 </section>
 <section class="help">
+<details><summary>Mes panneaux · Associations</summary>
+<p>Connecte d’abord un écran, donne-lui un nom puis mémorise-le. Avant de changer de cible, déconnecte le panneau actuel. La sélection est propre à ce navigateur.</p>
+<div class="row links"><select aria-label="Panneau mémorisé" id="targets"><option value="">Choisir à la connexion</option></select><input id="alias" maxlength="32" placeholder="Nom du panneau" aria-label="Nom du panneau"><button id="remember">Mémoriser</button><button id="forget">Oublier</button></div></details>
 <details id="autoHelp" hidden><summary>Mode Auto · ChatGPT</summary><p id="autoInfo">Dans ChatGPT, active le mode Auto avec le menu du clic droit. Les futurs blocs JSON marqués ipixel seront lus dans cet onglet seulement.</p><button id="autoStop">Désactiver Auto</button></details>
 <details><summary>Créer avec ChatGPT ou Codex</summary><p>Copie la consigne, donne-la à ton assistant et décris ton idée. Copie ensuite sa réponse JSON ici. Les jeux se jouent dans cet onglet, qui doit rester ouvert.</p>
 <div class="row"><button id="copyAnim">Consigne animation</button><button id="copyGame">Consigne jeu</button></div></details>

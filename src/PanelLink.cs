@@ -15,6 +15,7 @@ internal interface IDisplay : IDisposable
     bool Connected { get; }
     Task<byte[]> CommandAsync(byte[] cmd, CancellationToken ct = default);
     Task ShowAsync(byte[] png, CancellationToken ct = default, bool gif = false);
+    Task DrawAsync(Frame frame,CancellationToken ct)=>ShowAsync(frame.Png(),ct);
 }
 
 internal sealed class PanelLink : IDisplay

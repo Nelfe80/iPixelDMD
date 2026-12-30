@@ -1,4 +1,5 @@
 *{box-sizing:border-box}
+.row.links,.keys,#pad .row{flex-wrap:wrap}.links input,.links select{max-width:100%;border:1px solid #465269;border-radius:8px;padding:10px;background:#131824;font:inherit}.keys button{touch-action:manipulation}
 :root{color-scheme:dark;font:16px/1.45 "Segoe UI",system-ui,sans-serif;background:#10131a;color:#edf2fa;--mint:#63f0c0;--muted:#a8b4c8;--line:#303747}
 body{margin:0}main{max-width:860px;margin:0 auto;padding:24px 20px 36px}
 header,.row,footer,.brand,button,label{display:flex;align-items:center;gap:10px}

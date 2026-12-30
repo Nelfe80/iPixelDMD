@@ -9,10 +9,10 @@ using Windows.Devices.Radios;
 
 namespace IPixelDmd;
 
-internal sealed record Panel(ulong Address, BluetoothAddressType Type, string Name, int Signal)
+internal sealed record Panel(ulong Address, BluetoothAddressType Type, string Name, int Signal, Tile[]? Tiles=null)
 {
     public string Mac => string.Join(":", Enumerable.Range(0,6).Select(i => ((Address >> (8*(5-i))) & 255).ToString("X2")));
-    public override string ToString() => $"{Name}    ·    {Mac}    ·    {Signal} dBm";
+    public override string ToString() => Tiles!=null?$"{Name}   ·   {Tiles.Length} panneaux":$"{Name}    ·    {Mac}    ·    {Signal} dBm";
 }
 
 internal static class Discovery

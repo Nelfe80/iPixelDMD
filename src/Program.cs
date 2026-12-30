@@ -13,6 +13,9 @@ internal static class Program
     static readonly string Help="""
         iPixelDMD 0.1  |  Windows x64  |  iPixel Color
         iPixelDMD scan
+        iPixelDMD pair "Salon" --device AA:BB:CC:DD:EE:FF
+        iPixelDMD panels | forget "Salon"
+        iPixelDMD wall "Duo" --layout "Gauche@0,0,0;Droite@64,0,0"
         iPixelDMD connect [--device LED_BLE_…]
         iPixelDMD info | status | stop
         iPixelDMD test | on | off | clock | black
@@ -60,6 +63,21 @@ internal static class Program
         string Arg(int i)=>i<args.Length ? args[i] : throw new ArgumentException("Argument manquant. Consulte iPixelDMD help.");
         if(action is "help" or "h" or "?") { Console.WriteLine(Help); return; }
         if(action=="selftest") { await Checks.RunAsync(); return; }
+        if(action=="panels") {foreach(var p in Profiles.All())Console.WriteLine(p);return;}
+        if(action=="forget"){Profiles.Forget(Arg(1));Console.WriteLine("Association oubliée.");return;}
+        if(action=="wall")
+        {
+            var layout=Opt("--layout")??throw new ArgumentException("Indique --layout avec Nom@x,y,rotation.");
+            var tiles=layout.Split(';',StringSplitOptions.RemoveEmptyEntries).Select(part=>{
+                var tokens=part.Split('@',2);
+                var panel=Profiles.Get(tokens[0].Trim())??throw new IOException("Association inconnue : "+tokens[0]);
+                if(tokens.Length!=2)throw new FormatException("Syntaxe attendue : Nom@x,y,rotation");
+                var key=tokens[1].Split(',').Select(int.Parse).ToArray();
+                if(key.Length is <2 or >3)throw new FormatException("Syntaxe attendue : Nom@x,y,rotation");
+                return new Tile(panel,key[0],key[1],key.ElementAtOrDefault(2));
+            }).ToArray();
+            Console.WriteLine(Profiles.Wall(Arg(1),tiles));return;
+        }
         if(action=="marquee"){Marquee.Setup(Opt("--config"),args.Contains("--restore"));return;}
         if(action=="serve")
         {
@@ -90,7 +108,7 @@ internal static class Program
             Console.WriteLine((await Control.AskAsync(new("mode",Value:level))).Message);
             return;
         }
-        if(action is not ("info" or "connect" or "on" or "off" or "clock" or "test" or "black" or "play" or "text" or "brightness" or "rgb24" or "counter" or "watch"))
+        if(action is not ("info" or "connect" or "on" or "off" or "clock" or "test" or "black" or "play" or "text" or "brightness" or "rgb24" or "counter" or "watch" or "pair"))
             throw new ArgumentException("Commande inconnue. Utilise iPixelDMD help.");
         if ((Opt("-d")??Opt("--destination")) is { } dest && !dest.Equals("ipixel",StringComparison.OrdinalIgnoreCase) && dest!="auto")
             throw new ArgumentException("Destination attendue : ipixel.");
@@ -101,8 +119,19 @@ internal static class Program
         {
             bool Match(Panel p)=>p.Name.Equals(wanted,StringComparison.OrdinalIgnoreCase) || p.Mac.Equals(wanted,StringComparison.OrdinalIgnoreCase);
             var active=(await Control.AskAsync(new("status"))).Device;
-            target=active!=null && Match(active)?active:(await Discovery.ScanAsync(5,ct)).FirstOrDefault(Match)
-                ?? throw new IOException("Panneau non trouvé : "+wanted);
+            target=Profiles.Get(wanted);
+            if(target==null)
+            {
+                var matches=(await Discovery.ScanAsync(5,ct)).Where(Match).ToList();
+                if(active!=null && active.Tiles==null && Match(active) && matches.All(p=>p.Address!=active.Address))matches.Add(active);
+                if(matches.Count!=1)throw new IOException(matches.Count==0?"Panneau non trouvé : "+wanted:"Plusieurs panneaux de même nom. Utilise leur adresse.");
+                target=matches[0];
+            }
+        }
+        if(action=="pair")
+        {
+            if(target==null || target.Tiles!=null)throw new ArgumentException("Utilise pair Nom --device adresse.");
+            Console.WriteLine(Profiles.Save(Arg(1),target));return;
         }
         var state=await Control.AskAsync(new("connect",target));
         var size=state.Size;
@@ -110,7 +139,7 @@ internal static class Program
         if(action is "on" or "off" or "clock" or "brightness")
         {
             int val=action=="brightness"?int.Parse(Arg(1)):0;
-            Console.WriteLine((await Control.AskAsync(new(action,Value:val))).Message);
+            Console.WriteLine((await Control.AskAsync(new(action,Value:val,Expected:state.Device!.Address))).Message);
             return;
         }
         if(action=="rgb24")
@@ -149,9 +178,9 @@ internal static class Program
                     var value=await TextSource.ReadAsync(path,Opt("--field")??"",ct);
                     if(value!=last || !FrameBus.Running)
                     {
-                        var current=await Control.AskAsync(new("connect"));
+                        var current=await Control.AskAsync(new("connect",Expected:state.Device!.Address));
                         var clip=Visuals.Scroll(value,current.Size,ink,speed,Opt("--scroll")=="right");
-                        Console.WriteLine((await Control.AskAsync(new("display",Frames:clip,Label:"Fichier"))).Message);
+                        Console.WriteLine((await Control.AskAsync(new("display",Frames:clip,Label:"Fichier",Expected:state.Device!.Address))).Message);
                         last=value;
                     }
                 }
@@ -171,7 +200,7 @@ internal static class Program
         };
         byte[]? gif=args.Contains("--stream")?null:NativeGif.Load(file,size);
         string label=action switch {"text"=>"Texte","test"=>"Mire","black"=>"Noir",_=>Path.GetFileName(file)!};
-        var sent=await Control.AskAsync(new("display",Frames:frames,Gif:gif,Label:label));
+        var sent=await Control.AskAsync(new("display",Frames:frames,Gif:gif,Label:label,Expected:state.Device!.Address));
         Console.WriteLine($"{sent.Message}  {size}  ·  {frames.Length} image(s)");
     }
 }
