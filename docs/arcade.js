@@ -40,7 +40,8 @@ const Arcade=(()=>{
     pixix:{k:"c8d6e0",i:"108080",j:"a02818","!":"ff4040","*":"ffff40",e:"40ff40","#":"40ffff",f:"ff60ff",b:"ff8020"},
     pixile:{d:"e0c020",h:"2040ff","#":"2060ff",i:"40a0ff","@":"40ffff","!":"ff2020","*":"ffff40",b:"ff8218",j:"8a7010",g:"902044",e:"40ff40",f:"ff40ff"},
     pixfight:{"*":"ffe81a",a:"fff8a0",e:"f1c531","!":"ffe81a"},
-    pixcus:{"@":white,a:white,e:white,k:"c1c6d0",i:ice,j:ice,h:dim,"!":white},
+    pixcus:{k:"ff454f",g:"ba203f","*":"ffdf28",b:"ff841a",d:"26ebff","#":"2485ff",
+      a:white,i:"dceaff",e:"92ff30",f:"ff4ac8",c:"ad76ff",h:"ff9426","@":white,"!":"ff3030"},
     pixramble:{"#":"0000e0",e:"00a020",c:"8000d0",g:"b03000",a:white,d:"40ffff",b:"ff8820","*":"ffdc18","!":"ff2c24",j:"bc3828"}
   };
   const entries=titles.map(([id,year,name,goal,keys,action,ms])=>({
@@ -909,6 +910,7 @@ const Arcade=(()=>{
   // Moving the pivot changes the lever arm and hence the height of flight.
   function seesaw(g,d){
     const goal=16;
+    const balloons=[[".k.","kkk",".g."],[".*.","***",".b."],[".d.","ddd",".#."]];
     let pivot,raised,x,y,vx,vy,balls,hits,limit,partner,wait=0,clear=false,pace;
     function stats(){g.detail=wait?(clear?"Ring clear":"Miss!"):"Balloons "+hits+" / "+goal;}
     function drop(){
@@ -922,7 +924,7 @@ const Arcade=(()=>{
     function clown(cx,cy,air,id){
       const color=air?"a":"i";
       d.dot(cx,cy-1,color);
-      d.bar(cx-1,cy,3,1,air?"e":"j");
+      d.bar(cx-1,cy,3,1,id?"f":"e");
       if(id)d.dot(cx,cy+1,color);
       else{d.dot(cx-1,cy+1,color);d.dot(cx+1,cy+1,color);}
     }
@@ -959,8 +961,8 @@ const Arcade=(()=>{
       }
       stats();
     },draw(){
-      for(const b of balls)d.sprite(round(b.x)-1,b.y-1,".k.","kkk",".h.");
-      d.line(pivot-raised*6,15,pivot+raised*6,13,"e");
+      for(const b of balls)d.sprite(round(b.x)-1,b.y-1,...balloons[(b.y-1)/3]);
+      d.line(pivot-raised*6,15,pivot+raised*6,13,"c");
       d.bar(pivot-1,15,3,1,"h");d.dot(pivot,14,"h");
       d.dot(pivot+raised*6,13,"@");
       clown(pivot-raised*5,13,false,1-partner);

@@ -110,6 +110,14 @@ for(const info of Arcade.entries){
 }
 {
   const g=Arcade.create("pixcus");
+  const rows=g.rows(),ink=g.info.colors;
+  const fills=[rows[1][2],rows[4][4],rows[7][2]];
+  assert.equal(new Set(fills.map(c=>ink[c])).size,3);
+  for(const [i,c] of fills.entries()){
+    assert.ok(ink[c]);
+    assert.equal(rows[1+3*i].split(c.repeat(3)).length-1,12);
+  }
+  assert.notEqual(ink[rows[10][28]],ink[rows[13][37]]);
   const raised=()=>g.rows()[13].indexOf("@");
   assert.equal(raised(),26);
   g.step(16);g.step(16);assert.equal(raised(),38);

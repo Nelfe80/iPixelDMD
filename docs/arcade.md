@@ -62,7 +62,7 @@ Pour régler les LED dans Arcade, activez **Play on panel**, déplacez le curseu
 
 ![Pix Fight avec les deux tireurs, les munitions et le cactus](img/pixfight.png)
 
-Dans **Pixcus**, visez l’extrémité haute de la planche avec le personnage qui retombe. Près du pivot, le saut suivant sera court. Plus vous le rattrapez près du bout, plus son partenaire montera haut. Appuyez brièvement sur **Espace** pour changer de côté. Chaque série de 16 ballons ouvre une nouvelle piste.
+Dans **Pixcus**, les acrobates vert et rose se relaient pour faire éclater les ballons rouges, jaunes et turquoise. Placez le bout blanc de la bascule violette sous l’acrobate qui retombe. Plus vous le rattrapez près du bout, plus son partenaire montera haut. Appuyez brièvement sur **Espace** pour changer de côté. Chaque série de 16 ballons ouvre une nouvelle piste.
 
 ![Pixcus avec ses trois rangées de ballons et sa bascule](img/pixcus.png)
 
