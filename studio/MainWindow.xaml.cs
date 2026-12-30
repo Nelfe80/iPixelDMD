@@ -1,0 +1,290 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Threading;
+using Microsoft.Win32;
+
+namespace IPixelDmd;
+
+public partial class MainWindow:Window
+{
+    private Matrix _size=new(64,16);
+    private Frame[] _frames=[];
+    private string? _file;
+    private bool _ready,_busy,_connected,_paused,_polling;
+    private int _index,_ink=0xFFB338,_revision;
+    private readonly DispatcherTimer _anim=new(),_poll=new(){Interval=TimeSpan.FromSeconds(2)};
+    private Panel[] _panels=[];
+    private Panel? _selected;
+    private byte[]? _gif;
+    private readonly DispatcherTimer _watch=new();
+    private string? _current;
+    private bool _open=true;
+
+    public MainWindow()
+    {
+        InitializeComponent();
+        Level.ValueChanged+=(_,_)=>Percent.Text=$"{Level.Value:0} %";
+        Fixed.IsChecked=FitTab.IsChecked=Sharp.IsChecked=DemoTab.IsChecked=true;
+        Speed.ValueChanged+=(_,_)=>RefreshContent();
+        for(int i=0;i<16;i++) Brand.Children.Add(new Border{Margin=new Thickness(1),CornerRadius=new CornerRadius(1),
+            Background=Brush(i is 0 or 3 or 10 or 12?0x31665A:0x63F0C0)});
+        foreach(int color in new[]{0xFFB338,0xF04D65,0xEB83FF,0x759BFF,0x39DEFF,0x47F1AA,0xFFFFFF})
+        {
+            var b=new Button{Background=Brush(color),Width=26,Height=26,Padding=new Thickness(0),Margin=new Thickness(0,0,6,0),ToolTip=$"#{color:X6}"};
+            b.Click+=(_,_)=>{_ink=color;RefreshContent();};
+            Inks.Children.Add(b);
+        }
+        _anim.Tick+=(_,_)=>{if(_frames.Length>1){_index=(_index+1)%_frames.Length;Draw();}};
+        _poll.Tick+=async (_,_)=>await UpdateStatus();
+        Loaded+=async (_,_)=>{
+            await UpdateStatus();
+            if(!_connected) await Run(Scan);
+            _poll.Start();
+        };
+        _watch.Tick+=async (_,_)=>{if(!_busy)await Run(ReadSource);};
+        Closed+=(_,_)=>{_anim.Stop();_poll.Stop();_watch.Stop();};
+        _ready=true;
+        RefreshContent();
+        Note("Connecte ton écran Bluetooth pour afficher la mire.");
+    }
+
+    internal void Snapshot(string path)
+    {
+        var root=(Grid)Content;
+        root.Background=Background;
+        root.Margin=new Thickness(0);
+        var wrapper=new Border{Background=Background,Padding=new Thickness(24,16,24,12)};
+        System.Windows.Documents.TextElement.SetForeground(wrapper,Foreground);
+        Content=null;wrapper.Child=root;
+        Leds.Snapshot(wrapper,path,940,666);
+    }
+
+    static SolidColorBrush Brush(int rgb)=>new(Color.FromRgb((byte)(rgb>>16),(byte)(rgb>>8),(byte)rgb));
+    private void Note(string message,bool error=false)
+    {
+        Notice.Text=message;
+        Notice.ToolTip=message;
+        Notice.Foreground=Brush(error?0xFF9B88:0xBBC6D7);
+    }
+
+    private async Task Run(Func<Task> work)
+    {
+        if(_busy) return;
+        _busy=true; Connect.IsEnabled=ScanButton.IsEnabled=Send.IsEnabled=false;
+        try {await work();}
+        catch(Exception ex) {Note(ex.Message,true);}
+        finally {_busy=false;Connect.IsEnabled=true;ScanButton.IsEnabled=!_connected;Send.IsEnabled=_frames.Length>0;}
+    }
+
+    private async Task Scan()
+    {
+        Note("Recherche Bluetooth en cours…");
+        _panels=await Discovery.ScanAsync(5);
+        var last=Control.LastPanel();
+        _selected=_panels.FirstOrDefault(x=>x.Address==last?.Address)??(_panels.Length==1?_panels[0]:null);
+        DeviceName.Text=_selected?.Name??"Choisir un écran";
+        Note(_panels.Length switch{0=>"Aucun panneau détecté. Ferme l’appli mobile et relance la recherche.",1=>"Écran trouvé. Clique sur Connecter.",_=>"Choisis ton écran dans la liste."});
+    }
+
+    private async void PickDevice(object sender,RoutedEventArgs e)
+    {
+        if(_connected) { Note("Déconnecte le panneau avant d’en sélectionner un autre.");return; }
+        if(_panels.Length==0) await Run(Scan);
+        if(_panels.Length==0)return;
+        var list=new ContextMenu{PlacementTarget=Devices,Placement=System.Windows.Controls.Primitives.PlacementMode.Bottom};
+        foreach(var p in _panels)
+        {
+            var item=new MenuItem{Header=p.ToString()};
+            item.Click+=(_,_)=>{_selected=p; DeviceName.Text=p.Name;};
+            list.Items.Add(item);
+        }
+        list.IsOpen=true;
+    }
+
+    private void SetState(Reply r)
+    {
+        _connected=r.Connected;
+        Signal.Fill=Brush(_connected?0x60F0B7:0x738098);
+        if(_connected) _selected=r.Device;
+        DeviceName.Text=_selected?.Name??"Choisir un écran";
+        Connect.Content=_connected||FrameBus.Running?"Déconnecter":"Connecter";
+        ScanButton.IsEnabled=!_busy&&!_connected;
+        EngineState.Text=_connected?"Bluetooth connecté":FrameBus.Running?"En attente du panneau":"Hors connexion";
+        Source.Text=r.Count>0?$"{r.Source}  ·  {r.Count} envoi(s)":"Aucune trame";
+        if(_connected && _size!=r.Size)
+        {
+            _size=r.Size; Resolution.Text=_size.ToString(); RefreshContent();
+        }
+    }
+
+    async Task UpdateStatus()
+    {
+        if(_busy || _polling)return;
+        _polling=true;
+        try { var r=await Control.AskAsync(new("status"));if(!_busy) SetState(r); }
+        catch(Exception ex) { Note(ex.Message,true); }
+        finally {_polling=false;}
+    }
+
+    private async Task<bool> Ensure()
+    {
+        if(_connected)return true;
+        if(_selected==null) { Note("Choisis un panneau dans la liste Bluetooth.",true);return false; }
+        Note("Connexion à "+_selected.Name+"…");
+        Matrix before=_size;
+        var reply=await Control.AskAsync(new("connect",_selected));SetState(reply);Note(reply.Message);
+        if(Soft.IsChecked==true) await Control.AskAsync(new("mode",Value:0));
+        if(before!=_size){Note("Aperçu adapté au panneau. Vérifie le cadrage puis envoie le visuel.");return false;}
+        return true;
+    }
+
+    private async void ToggleConnection(object sender,RoutedEventArgs e)=>await Run(async ()=>{
+        if(_connected || FrameBus.Running)
+        {
+            StopWatch();
+            var r=await Control.AskAsync(new("stop"));
+            await Task.Delay(180); SetState(new(true,""));Note(r.Message);
+        }
+        else await Ensure();
+    });
+    private async void ScanClick(object sender,RoutedEventArgs e)=>await Run(Scan);
+    private async void ModeChanged(object sender,RoutedEventArgs e)
+    {
+        if(_ready && FrameBus.Running)await Run(async ()=>Note((await Control.AskAsync(new("mode",Value:Sharp.IsChecked==true?1:0))).Message));
+    }
+
+    private async void PanelClick(object sender,RoutedEventArgs e)=>await Run(async ()=>{
+        if(!await Ensure())return;
+        var op=(string)((Button)sender).Tag;
+        var req=op=="black"?new Request("display",Frames:[new(_size,new byte[_size.Pixels*3])],Label:"Noir"):new Request(op,Value:(int)Level.Value);
+        var r=await Control.AskAsync(req); SetState(r);Note(r.Message);
+    });
+    private async void SendClick(object sender,RoutedEventArgs e)=>await Run(async ()=>{
+        if(WatchTab.IsChecked==true)
+        {
+            if(_watch.IsEnabled){StopWatch();Note("Suivi arrêté.");return;}
+            if(string.IsNullOrEmpty(LocalPath.Text)) { Note("Choisis un fichier.",true);return; }
+            if(!int.TryParse(Interval.Text,out int secs) || secs is <1 or >86400) throw new InvalidDataException("Intervalle de 1 à 86400 s.");
+            if(!await Ensure())return;
+            _watch.Interval=TimeSpan.FromSeconds(secs);_current=null;
+            _watch.Start();Send.Content="Arrêter le suivi";WatchPane.IsEnabled=false;
+            await ReadSource();return;
+        }
+        if(!await Ensure() || _frames.Length==0)return;
+        Note("Envoi du visuel…");
+        var r=await Control.AskAsync(new("display",Frames:_frames,Gif:_gif,Label:"Studio"));SetState(r);Note(r.Message);
+    });
+    private void StopWatch()
+    {
+        _watch.Stop();WatchPane.IsEnabled=true;Send.Content="Envoyer à l’écran";_current=null;
+    }
+    private void BrowseSource(object sender,RoutedEventArgs e)
+    {
+        var dlg=new OpenFileDialog{Filter="Données|*.txt;*.json;*.xml"};
+        if(dlg.ShowDialog()!=true)return;
+        LocalPath.Text=dlg.FileName;RefreshContent();
+    }
+    private async Task ReadSource()
+    {
+        string value=await TextSource.ReadAsync(LocalPath.Text,Field.Text);
+        if(!_watch.IsEnabled || value==_current)return;
+        _frames=Visuals.Scroll(value,_size,_ink,(int)Speed.Value,Rightward.IsChecked==true);
+        _index=0;Draw();_anim.Start();Description.Text=value;
+        var result=await Control.AskAsync(new("display",Frames:_frames,Label:"Fichier lié"));
+        _current=value;Note(result.Message+"  ·  "+DateTime.Now.ToString("HH:mm:ss"));
+    }
+    private void CounterClick(object sender,RoutedEventArgs e)
+    {
+        _open=(string)((Button)sender).Tag=="open";
+        RefreshContent();SendClick(sender,e);
+    }
+
+    private void FileClick(object sender,RoutedEventArgs e)
+    {
+        var dialog=new OpenFileDialog{Filter="Images et animations|*.gif;*.png;*.jpg;*.jpeg;*.bmp"};
+        if(dialog.ShowDialog()==true)LoadFile(dialog.FileName);
+    }
+    private void DropFile(object sender,DragEventArgs e)
+    {
+        if(e.Data.GetData(DataFormats.FileDrop) is string[] files && files.Length>0)LoadFile(files[0]);
+    }
+    private void LoadFile(string file)
+    {
+        _file=file;
+        if(FileTab.IsChecked!=true) FileTab.IsChecked=true;
+        else RefreshContent();
+    }
+    private void PauseClick(object sender,RoutedEventArgs e)
+    {
+        _paused=!_paused; _anim.IsEnabled=!_paused; Pause.Content=_paused?"Lire":"Pause";
+    }
+    private void TabChanged(object sender,RoutedEventArgs e)=>RefreshContent();
+    private void FitChanged(object sender,RoutedEventArgs e)=>RefreshContent();
+    private void TextChanged(object sender,TextChangedEventArgs e)=>RefreshContent();
+    private void ChooseInk(object sender,RoutedEventArgs e)
+    {
+        using var picker=new System.Windows.Forms.ColorDialog{FullOpen=true,Color=System.Drawing.Color.FromArgb(255,System.Drawing.Color.FromArgb(_ink))};
+        if(picker.ShowDialog()==System.Windows.Forms.DialogResult.OK) {_ink=picker.Color.ToArgb()&0xffffff;RefreshContent();}
+    }
+
+    private async void RefreshContent()
+    {
+        if(!_ready)return;
+        StopWatch();
+        WatchPane.Visibility=WatchTab.IsChecked==true?Visibility.Visible:Visibility.Collapsed;
+        CounterPane.Visibility=CounterTab.IsChecked==true?Visibility.Visible:Visibility.Collapsed;
+        int revision=++_revision;
+        _anim.Stop(); _index=0; _paused=false; Pause.Content="Pause";
+        _frames=[]; _gif=null; Send.IsEnabled=false; Pause.Visibility=Visibility.Collapsed;
+        DemoPane.Visibility=DemoTab.IsChecked==true?Visibility.Visible:Visibility.Collapsed;
+        TextPane.Visibility=TextTab.IsChecked==true?Visibility.Visible:Visibility.Collapsed;
+        FilePane.Visibility=FileTab.IsChecked==true?Visibility.Visible:Visibility.Collapsed;
+        try
+        {
+            if(WatchTab.IsChecked==true)
+            {
+                _frames=[new(_size,new byte[_size.Pixels*3])];Send.Content="Démarrer le suivi";
+                Description.Text="Le suivi s’arrête en quittant cet onglet.";
+            }
+            else if(CounterTab.IsChecked==true)
+            {
+                _frames=[TextSource.Counter(_size,_open,English.IsChecked==true)];
+                Description.Text="Guichet   ·   Les boutons envoient directement le statut choisi.";
+            }
+            else if(DemoTab.IsChecked==true){ _frames=[Visuals.Test(_size)]; Description.Text="Mire couleur   ·   RVB"; }
+            else if(TextTab.IsChecked==true)
+            {
+                _frames=Fixed.IsChecked==true?[Visuals.Text(Message.Text,_size,_ink)]:Visuals.Scroll(Message.Text,_size,_ink,(int)Speed.Value,Rightward.IsChecked==true);
+                Description.Text=$"Texte   ·   #{_ink:X6}"+(_frames.Length>1?$"   ·   {Speed.Value:0} px/s":"");
+            }
+            else if(_file is string path)
+            {
+                FileLabel.Text=Path.GetFileName(path);
+                Fit fit=CropTab.IsChecked==true?Fit.Cover:StretchTab.IsChecked==true?Fit.Stretch:Fit.Contain;
+                var size=_size;
+                var loaded=await Task.Run(()=>Visuals.Read(path,size,fit));
+                if(revision!=_revision)return;
+                _frames=loaded; _gif=NativeGif.Load(path,size);
+                FileHint.Text="Cliquer pour changer de fichier";
+                Description.Text=loaded.Length==1?"Image fixe":$"{loaded.Length} images   ·   {loaded.Sum(x=>x.Delay)/1000d:0.0} s   ·   "+(_gif==null?"Animation depuis le PC":"Envoi GIF direct");
+            }
+            else {Description.Text="En attente d’un visuel"; Preview.Source=Leds.Draw(new(_size,new byte[_size.Pixels*3]));return;}
+            Draw(); Send.IsEnabled=!_busy;
+            if(_frames.Length>1){Pause.Visibility=Visibility.Visible; _anim.Start();}
+        }
+        catch(Exception ex) { if(revision==_revision){Note("Ouverture impossible. "+ex.Message,true); Preview.Source=null; _frames=[];} }
+    }
+
+    private void Draw()
+    {
+        var frame=_frames[_index];
+        Preview.Source=Leds.Draw(frame,Math.Clamp(800/frame.Size.Width,2,14));
+        _anim.Interval=TimeSpan.FromMilliseconds(frame.Delay);
+    }
+}
