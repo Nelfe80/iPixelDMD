@@ -45,7 +45,7 @@ Pour régler les LED dans Arcade, activez **Play on panel**, déplacez le curseu
 | [Pix War](https://nelfe80.github.io/iPixelDMD/#game=pixwar) | Le radar de gauche complète la vue du couloir. Tournez avec ← →, avancez ou reculez avec ↑ ↓ et tirez dans l’axe. |
 | [Pix Invaders](https://nelfe80.github.io/iPixelDMD/#game=invaders) | Déplacez-vous avec ↑ ↓ et tirez avec Espace. Les abris verts bloquent vos tirs et ceux de la flotte. Chaque abri disparaît au troisième impact. Visez entre les abris pour les préserver. |
 | [Lunar Pixer](https://nelfe80.github.io/iPixelDMD/#game=lunar) | Inclinez le module avec ← →. Poussez avec ↑ et redressez-le avec ↓. Posez-vous à la verticale sur la zone verte. |
-| [Pix-Man](https://nelfe80.github.io/iPixelDMD/#game=pixman) | Un seul appui lance le pilote jaune dans les couloirs. Anticipez les virages et ramassez les 15 éclats. Une batterie permet de renverser la poursuite pendant quatre secondes. |
+| [Pix-Man](https://nelfe80.github.io/iPixelDMD/#game=pixman) | Un seul appui lance le pilote jaune dans les couloirs. Anticipez les virages et ramassez tous les points blancs. Une batterie permet de renverser la poursuite pendant quatre secondes. |
 | [Sea Pix](https://nelfe80.github.io/iPixelDMD/#game=seapix) | Déplacez le sous-marin avec ← →. Visez devant les navires. Évitez les mines et anticipez le rechargement après quatre torpilles. |
 | [Pixade](https://nelfe80.github.io/iPixelDMD/#game=pixade) | Pilotez la trace vert clair avec les flèches pour enfermer le rival sans toucher un mur. |
 | [Pixlaga](https://nelfe80.github.io/iPixelDMD/#game=pixlaga) | Esquivez les piqués avec ↑ ↓, touchez deux fois le chef vert et récupérez l’allié bleu pour doubler le tir. |
@@ -53,9 +53,13 @@ Pour régler les LED dans Arcade, activez **Play on panel**, déplacez le curseu
 
 ### Diriger le pilote de Pix-Man
 
-La pointe du pilote jaune de 3 × 3 indique son sens de déplacement. Après avoir relâché la touche, il continue jusqu’au mur. Appuyez sur la direction voulue avant un carrefour pour tourner dès le prochain passage disponible. Une nouvelle consigne remplace celle en attente. La direction opposée permet de faire immédiatement demi-tour.
+Le pilote est un carré jaune de 3 × 3 LED. Une seule LED s’éteint au milieu du côté où il se dirige. Elle se rallume pour fermer la bouche, puis s’éteint à nouveau tant qu’il avance. Après avoir relâché la touche, il continue jusqu’au mur. Appuyez sur la direction voulue avant un carrefour pour tourner dès le prochain passage disponible. Une nouvelle consigne remplace celle en attente. La direction opposée permet de faire immédiatement demi-tour.
 
-Les quatre poursuivants quittent l’enclos central un par un par la porte du haut. Le pilote peut faire le tour de l’enclos. Seuls les poursuivants franchissent la porte. Après avoir pris une batterie, touchez un poursuivant bleu pour gagner 75 points. Deux points blancs signalent son retour par les couloirs jusqu’à sa place. Il y reste au moins 2,5 secondes avant de repartir.
+Les points blancs jalonnent tous les couloirs, y compris les passages verticaux. Le premier niveau en compte 79. Le score augmente de 10 à chaque ramassage. Ramassez le dernier pour gagner un bonus de 200 points et passer au labyrinthe suivant. Les deux batteries en forme de croix sont facultatives.
+
+La case centrale de 3 × 3 LED accueille un seul poursuivant. Les quatre poursuivants sortent à tour de rôle par la porte du haut. Seuls les poursuivants peuvent la franchir. Après avoir pris une batterie, touchez un poursuivant bleu pour gagner 75 points. Deux points blancs signalent son retour jusqu’à la porte. Il entre dès que la case se libère et y reste au moins 2,5 secondes avant de repartir.
+
+![Pix-Man sur une grille de 64 × 16 LED avec les points blancs et la case centrale](img/pixman.png)
 
 ### Piloter Lunar Pixer
 

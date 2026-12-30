@@ -77,56 +77,112 @@ function testTurns(){
   const frame=()=>pilot(g.rows());
   const advance=(...keys)=>keys.forEach(key=>g.step(key));
   advance(2,0);
-  assert.deepEqual(frame(),{x:10,y:7,shape:["**.",".a*","**."]});
-  advance(4,0,0,0);
+  assert.deepEqual(frame(),{x:10,y:7,shape:["***","*a.","***"]});
+  advance(4);
+  assert.deepEqual(frame().shape,["***","*a*","***"]); // one yellow pixel closes the gap
+  advance(0,0,0);
+  assert.deepEqual(frame().shape,["***","*a.","***"]);
   assert.equal(frame().x,14);
   assert.equal(frame().y,7);
   advance(0);
-  assert.deepEqual(frame(),{x:14,y:6,shape:[".*.","*a*","*.*"]});
+  assert.deepEqual(frame(),{x:14,y:6,shape:["*.*","*a*","***"]});
   advance(0,0,0,0,0,0);
   assert.equal(frame().y,2); // stopped at the wall, still facing up
   advance(8);
-  assert.deepEqual(frame(),{x:14,y:3,shape:["*.*","*a*",".*."]});
+  assert.deepEqual(frame(),{x:14,y:3,shape:["***","*a*","*.*"]});
   advance(1,0,0,0,0);
-  assert.deepEqual(frame(),{x:13,y:7,shape:[".**","*a.",".**"]});
+  assert.deepEqual(frame(),{x:13,y:7,shape:["***",".a*","***"]});
   advance(2,0);
   assert.equal(frame().x,15); // immediate U-turn
   const another=Arcade.create("pixman");
   for(const key of [2,0,4,0,8,0,0])another.step(key);
   assert.equal(pilot(another.rows()).y,8); // last request takes priority
 }
+function testDots(){
+  const g=Arcade.create("pixman"),frame=g.rows();
+  assert.equal(g.info.colors.d,"ffffff");
+  assert.equal(g.info.colors.a,"ffff00");
+  assert.equal(g.info.colors["*"],g.info.colors.a);
+  // Check all lanes, including each short vertical connection. Each
+  // junction has a single dot and the longest gap is three pixels.
+  const markers=new Set();
+  function lane(x,y,endX,endY){
+    const dx=Math.sign(endX-x),dy=Math.sign(endY-y);
+    let last=-1;
+    for(let i=0;;i++,x+=dx,y+=dy){
+      const dot=frame[y][x]==="d";
+      if(dot)markers.add(64*y+x);
+      if(dot||frame[y][x]==="a"||frame[y][x]==="k"){
+        assert.ok(i-last<=3,"Unmarked section of corridor");
+        last=i;
+      }
+      if(x===endX&&y===endY){assert.equal(last,i);return;}
+    }
+  }
+  lane(2,2,50,2);lane(56,2,61,2);
+  lane(2,7,28,7);lane(36,7,61,7);
+  lane(2,13,8,13);lane(14,13,61,13);
+  for(const x of [2,14,20,28,36,44,50,56,61])lane(x,2,x,7);
+  for(const x of [2,8,14,20,28,36,44,50,61])lane(x,7,x,13);
+  assert.equal(markers.size,79);
+  assert.equal(frame.join("").split("d").length-1,markers.size);
+  assert.equal(g.detail,markers.size+" dots");
+  for(let t=0;t<3;t++)g.step(0);
+  assert.equal(g.detail,"78 dots");
+  g.step(1);g.step(0);g.step(0);
+  assert.equal(g.rows()[7][11],".");
+  g.step(2);g.step(0);g.step(0);
+  assert.equal(g.score,10); // already collected
+}
 function testPen(){
   const g=Arcade.create("pixman");
-  const until=t=>{while(g.ticks<t)g.step(0);};
-  const hatch=()=>g.rows()[4].slice(31,34);
-  assert.equal(hatch(),"ccc");
-  assert.deepEqual([26,30,34,38].map(x=>g.rows()[9][x]),["!","b","f","@"]);
-  until(16);
-  assert.equal(hatch(),".!.");
-  until(18);
+  const until=(game,t)=>{for(let i=game.ticks;i<t;i++)game.step(0);};
+  const inside=game=>game.rows().slice(6,9).map(row=>row.slice(30,35));
+  assert.deepEqual(inside(g),["h!.!h","h.!.h","h!!!h"]);
+  assert.equal(g.rows()[5].slice(30,35),"hccch");
+  assert.equal(g.rows()[9].slice(30,35),"hhhhh");
+  assert.doesNotMatch(g.rows().join(""),/[bf@]/);
+  until(g,7);
+  assert.equal(g.rows()[5].slice(31,34),".!.");
+  until(g,10);
   assert.equal(g.rows()[2][32],"!");
-  assert.equal(hatch(),"ccc");
-  assert.deepEqual([30,34,38].map(x=>g.rows()[9][x]),["b","f","@"]);
+  assert.equal(g.rows()[5].slice(31,34),"ccc");
+  assert.deepEqual(inside(g),["h...h","h...h","h...h"]);
 
-  const chase=Arcade.create("pixman");
-  // Grab the top-left battery. Try to enter the hatch from above.
-  const walk=t=>{while(chase.ticks<t)chase.step(0);};
-  chase.step(1);walk(6);chase.step(4);walk(11);chase.step(2);walk(41);
-  assert.equal(pilot(chase.rows()).x,32);
-  chase.step(8);
-  assert.deepEqual(pilot(chase.rows()),{x:33,y:2,shape:["**.",".a*","**."]});
+  // Collect the battery, then try to turn into the single bay. The
+  // direction stays buffered until the passage on its right.
+  const approachGate=()=>{
+    const game=Arcade.create("pixman");
+    game.step(1);until(game,6);game.step(4);until(game,11);game.step(2);until(game,41);
+    assert.equal(pilot(game.rows()).x,32);
+    return game;
+  };
+  const bypass=approachGate();
+  bypass.step(8);
+  assert.equal(pilot(bypass.rows()).x,33);
+  until(bypass,46);
+  assert.deepEqual(pilot(bypass.rows()),{x:36,y:3,shape:["***","*a*","*.*"]});
+
+  // Keep going straight to catch the first bot. Its return and 2.5 s
+  // recovery must finish before the next bot can occupy the same bay.
+  const chase=approachGate();
+  until(chase,47);
   const score=chase.score;
-  walk(47);
-  assert.equal(chase.score,score+75);
+  until(chase,49);
+  assert.equal(chase.score,score+10+75);
   assert.ok(chase.rows()[2].includes("k.k"));
-  walk(51);
-  assert.equal(chase.rows()[4].slice(31,34),"k.k");
-  walk(62);
-  assert.equal(chase.rows()[9][26],"!");
-  walk(86);
-  assert.equal(chase.rows()[9][26],"!");
-  walk(88);
-  assert.equal(chase.rows()[9][26],".");
+  until(chase,55);
+  assert.equal(chase.rows()[5].slice(31,34),"k.k");
+  until(chase,57);
+  for(let t=57;t<82;t++){
+    assert.deepEqual(inside(chase),["h!.!h","h.!.h","h!!!h"]);
+    assert.doesNotMatch(chase.rows().join(""),/[bf@]/);
+    chase.step(0);
+  }
+  until(chase,86);
+  assert.deepEqual(inside(chase),["h...h","h...h","h...h"]);
+  chase.step(0);
+  assert.deepEqual(inside(chase),["hb.bh","h.b.h","hbbbh"]);
   assert.equal(chase.lives,3);
 }
 function testBunkers(){
@@ -192,21 +248,22 @@ function throughMaze(rows){
   const player=pilot(rows);
   if(!player)return 0;
   const {x,y}=player;
-  if(rows[0].includes("i")||![2,7,13].includes(y)||(![2,8,14,20,26,32,38,44,50,56,61].includes(x)))return 0;
+  if(rows[0].includes("i")||![2,7,13].includes(y)||(![2,8,14,20,28,36,44,50,56,61].includes(x)))return 0;
   const screen=rows.join(""),p=y*64+x,q=[p],first={[p]:0};
   for(let i=0;i<q.length;i++){
     const n=q[i];
-    if(screen[n]==="d"||screen[n]==="f")return first[n];
+    if(screen[n]==="d"||(screen[n]==="c"||screen[n]==="k")&&screen[n+1]==="c")return first[n];
     for(const [delta,dir] of [[-1,1],[1,2],[-64,4],[64,8]]){
       const b=n+delta;
       if(b in first||b<128||b>=896||b%64<2||b%64>61)continue;
-      if([-65,-64,-63,-1,0,1,63,64,65].some(o=>"hj!".includes(screen[b+o])))continue;
+      if([-65,-64,-63,-1,0,1,63,64,65].some(o=>"hj!bf@".includes(screen[b+o])))continue;
       first[b]=first[n]||dir;q.push(b);
     }
   }
   return 0;
 }
 testTurns();
+testDots();
 testPen();
 testBunkers();
 testLander();
