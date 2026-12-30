@@ -42,6 +42,8 @@ for(const info of Arcade.entries){
     if(!ticks)assert.ok(s.detail.startsWith("Demo "));
     assert.ok(++ticks<200);assert.equal(s.cue+s.music,"");assert.equal(s.motor,0);
     if(s.tail.length)trails++;
+    if(info.id==="pixtris"&&["pop","brick","tick"].includes(game.cue))
+      assert.equal(s.tail.length,0,"Stale Pixtris silhouette after a turn or drop");
     assert.ok(s.rows.length===16&&s.rows.every(line=>line.length===64));
   }
   assert.ok(ticks>40&&game.score>0&&trails>0,info.id);
@@ -66,7 +68,7 @@ assert.equal(play("pixwar").step(16).cue,"boom");
 assert.ok(play("lunar").step(4).motor<0);assert.equal(play("lunar").step().motor,0);
 const car=play("speed"),idle=car.step().motor;assert.ok(car.step(4).motor>idle);
 assert.ok(play("night").step(4).motor>play("night").step(8).motor);
-console.log("OK · 18 demos, unchanged game states, fading trails, 16 samples, motor and event cues");
+console.log("OK · "+Arcade.entries.length+" demos, unchanged game states, fading trails, 16 samples, motor and event cues");
 
 // Exercise the real Web controller with a clock and without BLE or speakers.
 const noop=()=>{},elements=new Map(),values=new Map(),tasks=new Map(),listeners={};
@@ -151,3 +153,14 @@ assert.ok(env.state().demo&&env.state().output);
 get("stop").onclick();
 assert.ok(clock.ended);
 console.log("OK · Attract from idle, live casting, hidden clock, stale callbacks and EN/FR");
+
+// Simulate reaching the bottom of the mobile catalogue. Selecting a game
+// must bring the playfield back, even if it is the very last entry.
+env.document.hidden=false;env.window.scrollY=950;
+let scrolled=0;
+get(".screen").scrollIntoView=options=>{assert.equal(options.block,"start");scrolled++;};
+get("catalog").children.find(b=>b.dataset.id==="pixtrack").onclick();
+assert.equal(env.state().run.info.id,"pixtrack");
+assert.equal(scrolled,1);
+get("stop").onclick();
+console.log("OK · selecting Pixtrack below the fold reveals the playfield");

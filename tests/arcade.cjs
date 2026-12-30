@@ -63,6 +63,7 @@ for(const info of Arcade.entries){
   if(info.id==="pixong"||info.id==="pixout"){court(info.id);continue;}
   for(let t=0;t<1200&&g.state==="playing";t++){
     let mask=t%32;
+    if(["speed","night","pixtris","pixtrack","pixtcha","seapix"].includes(info.id))mask=g.demoInput();
     if(info.id==="invaders")mask=16+(t%26<13?8:4);
     if(info.id==="pixman"){
       const frame=g.rows(),at=pilot(frame);
@@ -90,33 +91,47 @@ for(const info of Arcade.entries){
   if(info.id!=="pixade")assert.ok(g.stage>1,info.name);
   console.log(info.id,g.ticks,g.score,g.stage,g.lives);
 }
-// The sight spans 14 rows. A shot keeps its original column as we pan.
+// The periscope brackets leave the firing lane open. A held key must not
+// drain the rack. Neither other shots nor panning may change a bearing.
 {
   const g=Arcade.create("seapix"),deck=Arcade.cabinet(g);
   assert.equal(g.info.colors["!"],"ff2727");
-  assert.equal(g.rows().filter(row=>row[32]==="!").length,14);
-  assert.equal(g.rows()[7].slice(29,36),"!!.!.!!");
-  assert.equal(g.rows()[15].slice(1,8),"d.d.d.d");
-  deck.capture(3);g.step(2);
+  assert.equal(g.rows().filter(row=>row.includes("!")).length,14);
+  assert.equal(g.rows()[3].slice(31,34),"!!!");
+  assert.equal(g.rows()[5].slice(31,34),"!!!");
+  for(let i=6;i<=8;i++)assert.ok(!g.rows()[i].slice(31,34).includes("!"));
+  assert.equal(g.rows()[7].slice(28,37),"!!!...!!!");
+  for(const y of [13,14,15])assert.equal(g.rows()[y].slice(1,11),"k..k..k..k");
+  deck.capture(3);g.step(16);g.step(2|16);g.step(2|16);
   const moved=deck.capture(3);
-  assert.ok(moved.rows[13][34]==="!");
+  assert.equal(moved.rows[11][32],"a");assert.equal(moved.rows[11][35],"!");
   assert.ok(!moved.tail.some((code,i)=>i%3===1&&code===33));
-  g.step(16);g.step(2);
-  assert.equal(g.rows()[10][34],"a");assert.equal(g.rows()[10][35],"!");
-  for(const [key,column] of [[1,3],[2,60]]){
+  assert.equal(g.detail,"Tubes 3 / 4");
+  for(const [key,column] of [[1,4],[2,59]]){
     for(let i=0;i<42;i++)g.step(key);
-    assert.equal(g.rows()[7].slice(column-3,column+4),"!!.!.!!");
+    assert.equal(g.rows()[7].slice(column-4,column+5).replace(/[dk]/g,"."),"!!!...!!!");
   }
+  const rack=Arcade.create("seapix");
+  for(const key of [16,0,16,0,16,0,16])rack.step(key);
+  assert.equal(rack.detail,"RELOAD 2.2 s");
+  assert.equal(rack.rows().join("").split("a").length-1,8);
+  assert.equal(rack.rows()[10].slice(1,24),"bb..bbb.b...bbb..b..bb.");
+  for(let i=0;i<21;i++){rack.step(i%2?16:0);assert.notEqual(rack.cue,"torpedo");}
+  assert.equal(rack.detail,"RELOAD 0.1 s");rack.step(0);
+  assert.equal(rack.detail,"Tubes 4 / 4");assert.equal(rack.cue,"tick");
+  rack.step(16);assert.equal(rack.cue,"torpedo");
   const pass=Arcade.create("seapix"),bonus=Arcade.create("seapix");
   let first=0,second=0;
   for(let t=1;t<=220;t++){
-    pass.step(0);
-    if(t<=86)bonus.step(t===76?16:0);
+    // Lead one slow ship to keep the run alive through both bonus passes.
+    pass.step(t<=7?1:t===12?16:0);
+    if(t===21)assert.equal(pass.score,100);
+    if(t<=92)bonus.step(t===74?16:0);
     const row=pass.rows()[1];
-    if(row.includes("k")&&!first){first=t;assert.equal(row[63],"k");}
+    if(pass.detail.startsWith("Speedboat")&&!first){first=t;assert.equal(row[63],"k");}
     if(t===first+4&&first)assert.equal(row.indexOf("k"),55);
     if(t===105){assert.ok(!row.includes("k"));assert.equal(pass.lives,2);}
-    if(t>105&&row.includes("k")){second=t;assert.equal(row[0],"k");break;}
+    if(t>105&&pass.detail.startsWith("Speedboat")){second=t;assert.equal(row[0],"k");break;}
   }
   assert.equal(first,70);assert.ok(second-first>=95&&second-first<=135);
   assert.equal(bonus.score,300);assert.ok(!bonus.rows()[1].includes("k"));
@@ -132,14 +147,108 @@ for(const info of Arcade.entries){
   for(let t=0;t<12;t++){g.step(0);assert.notEqual(g.cue,"fire");}
   g.step(128|32);assert.equal(g.cue,"fire");
 }
-// The race starts in second gear. Check distance after 960 ms, before
-// any pass can score a bonus, and require a release between gear shifts.
+// Drive the same opening with five different human input traces. The truck
+// arrives first, leaving a gap to pass the slower car and return to the right.
 {
-  const g=Arcade.create("speed");
-  for(let n=0;n<12;n++)g.step(0);
-  assert.equal(g.ticks*g.info.ms,960);assert.equal(g.score,33);
-  g.step(4);g.step(4);assert.equal(g.detail,"Gear 3 / 4");
-  g.step(0);g.step(4);assert.equal(g.detail,"Gear 4 / 4");
+  function drive(keys,n=44,id="speed"){
+    const g=Arcade.create(id);
+    for(let t=0;t<n;t++)g.step(keys(t));
+    return g;
+  }
+  const correct=drive(t=>t<15?0:t<30?1:2),early=drive(()=>1,15);
+  const late=drive(()=>0,31),brake=drive(()=>8,31),gas=drive(()=>4,20);
+  assert.equal(early.lives,2);assert.equal(late.lives,2);assert.equal(gas.lives,2);
+  assert.equal(brake.lives,3);assert.equal(correct.lives,3);
+  assert.match(correct.detail,/Passed 1$/);assert.match(late.detail,/Passed 0$/);
+  assert.equal(correct.score,Math.floor(44*.08*51)+100);
+  assert.doesNotMatch(correct.rows().join(""),/[@e]/); // first person, no pickups
+  assert.ok(early.rows().join("").includes("b"));
+  // Far posts already show a right bend. A straight steering wheel misses
+  // it, a pulsed right turn clears it, and braking delays the entry.
+  const posts=Arcade.create("night").rows();
+  const far=posts.find(row=>row.includes("j"));
+  assert.ok(far.indexOf("j")+far.lastIndexOf("j")>64);
+  const bend=drive(t=>t>=10&&t<34&&t%2?2:0,45,"night");
+  assert.equal(bend.lives,3);assert.match(bend.detail,/Bends 1/);
+  assert.equal(drive(()=>0,34,"night").lives,2);
+  assert.equal(drive(()=>4,21,"night").lives,2);
+  assert.equal(drive(()=>8,45,"night").lives,3);
+  assert.equal(drive(()=>1,10,"night").lives,2);
+}
+// The active shape rotates once on press, falls along the panel and locks
+// on a hard drop. No held input may automatically drop the next shape.
+{
+  const g=Arcade.create("pixtris"),board=()=>g.rows().slice(1,15).map(row=>row.slice(11,53)).join("");
+  const first=board();g.step(16);const rotated=board();assert.notEqual(rotated,first);
+  g.step(16);assert.equal(board(),rotated);
+  g.step(1);assert.equal(board(),first);
+  g.step(4);assert.notEqual(board(),first);g.step(2);g.step(2);
+  assert.equal(g.score,0);assert.match(g.detail,/Pieces 1/);
+  const pieces=()=>board().replace(/[.j]/g,"").length/4;
+  assert.equal(pieces(),6);
+  const bot=Arcade.create("pixtris");
+  const opening=["X./XX","XXX","XX","XXXXX","XX/X./XX","X./XX","X../XX./.XX","XXX","XX","XXXXX"];
+  const cells=(r,col,top,width,height)=>{
+    const rows=Array.from({length:height},(_,j)=>Array.from({length:width},(_,i)=>
+      r[top+2*j][col+2*i]==="e"?"X":".").join("")).filter(row=>row.includes("X"));
+    const left=Math.min(...rows.map(s=>s.indexOf("X"))),end=Math.max(...rows.map(s=>s.lastIndexOf("X")));
+    return rows.map(s=>s.slice(left,end+1)).join("/");
+  };
+  assert.equal(bot.info.colors.e,"6dff8f");
+  let seen=0;
+  for(let i=0;i<125;i++){
+    const count=Number(/Pieces (\d+)/.exec(bot.detail)[1]);
+    if(count===seen&&seen<opening.length){
+      const r=bot.rows();
+      assert.equal(cells(r,11,1,5,7),opening[seen]);
+      const next=opening[(seen+1)%opening.length].split("/");
+      assert.equal(cells(r,5-next[0].length,5-next.length,next[0].length,next.length),next.join("/"));
+      seen++;
+    }
+    bot.step(bot.demoInput());
+  }
+  assert.equal(seen,10);assert.ok(bot.stage>1);assert.match(bot.detail,/Columns [5-9]/);
+  assert.equal(bot.lives,3);
+}
+// Check all 64 physical junctions every time the doors settle.
+{
+  const g=Arcade.create("pixtcha");
+  let layout="",changes=0;
+  for(let i=0;i<480;i++){
+    if(i%16===2){
+      const r=g.rows(),seen=new Set([0]),net=[];
+      for(const a of seen){
+        const x=1+(a%16)*4,y=1+Math.floor(a/16)*4;
+        for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+          const X=x+dx*4,Y=y+dy*4;
+          if(X<0||X>=64||Y<0||Y>=15)continue;
+          const gate=r[y+2*dy][x+2*dx];
+          if(gate==="i")net.push([x,y,dx,dy]);
+          else seen.add(a+dx+16*dy);
+        }
+      }
+      assert.equal(seen.size,64);
+      if(layout!==String(net))changes++;
+      layout=String(net);
+    }
+    g.step(g.demoInput());
+  }
+  assert.ok(changes>20&&g.score>=200&&g.stage>1);
+}
+// Speed without steering cannot complete a lap or farm points at the rail.
+// Steering and timely braking under the same rules earn clean laps.
+{
+  const still=Arcade.create("pixtrack"),lap=Arcade.create("pixtrack"),brake=Arcade.create("pixtrack");
+  let brakes=0;
+  for(let i=0;i<290;i++){
+    const key=lap.demoInput();if(key&8)brakes++;
+    lap.step(key);still.step(0);brake.step(16);
+    if(i===20)assert.ok(brake.score<still.score);
+  }
+  assert.ok(brakes>0);assert.equal(lap.lives,3);assert.ok(lap.stage>=2);
+  assert.equal(still.stage,1);assert.ok(still.score<100);assert.equal(brake.stage,1);
+  for(let i=0;i<10;i++)still.step(0);
+  assert.equal(still.lives,2);
 }
 {
   const game=()=>Arcade.create("pixwar");

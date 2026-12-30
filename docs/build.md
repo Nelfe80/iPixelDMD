@@ -25,7 +25,7 @@ node tests\cabinet.cjs
 node tests\gif.cjs
 ```
 
-Maker moves the starter player from (32,8) to (33,8). Arcade tests dimensions, colors, restart logic and collisions. The cabinet test exercises all 18 demos, records, trails, 16 samples, direct launch, language changes and the hidden-tab clock. Windows also checks mixing without speaker output. The engine tests CRC32, RGB PNG, GIF, packet headers, file sources, wall rotation and 200 native frames without Bluetooth.
+Maker moves the starter player from (32,8) to (33,8). Arcade tests dimensions, colors, restart logic and collisions. It also checks the PixelH shape order and previews, maze connectivity after gate changes, lap times, overtaking, steering through bends and the four-torpedo reload. The cabinet test exercises all 21 demos, records, trails, 16 samples, direct launch, language changes and the hidden-tab clock. Windows also checks mixing without speaker output. The engine tests CRC32, RGB PNG, GIF, packet headers, file sources, wall rotation and 200 native frames without Bluetooth.
 
 To test interprocess communication, run `iPixelDMD serve --simulate`. In another terminal run `iPixelDMD test`, `iPixelDMD status` and `iPixelDMD stop`. The `test-phone` command checks the phone page, code exchange and combined button press and release on loopback. Phone pairing uses [QRCoder](https://github.com/Shane32/QRCoder) and ASP.NET Core.
 
@@ -33,7 +33,7 @@ Use `iPixelLive.exe --probe results.txt` for an online check of the four default
 
 ## Web and media
 
-GitHub Pages serves `main /docs`. Use a localhost server for development. Bluetooth requires a secure context and a user gesture. Arcade embeds `docs/arcade.js` and `docs/arcade.wav` at compile time. Rebuild Windows after game or audio changes.
+GitHub Pages serves `main /docs`. Use a localhost server for development. Bluetooth requires a secure context and a user gesture. Arcade embeds `docs/arcade.js` and `docs/arcade.wav` at compile time. Rebuild Windows after game or audio changes. To save a Windows screenshot after 95 ticks with the demo controls, run `bin\iPixelArcade.exe --preview pixtris.png pixtris 95 --pilot`. Omit `--pilot` to advance without input.
 
 To regenerate the README animations after publishing the local Windows build, run these commands from PowerShell 7. The encoder is a development tool. The captures use simulated gameplay and sample data without Bluetooth or real market requests.
 

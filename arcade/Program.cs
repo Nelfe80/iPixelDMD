@@ -50,6 +50,7 @@ internal sealed class ArcadeRuntime:IDisposable
             let active,deck;
             function selectGame(id){active=Arcade.create(id);deck=Arcade.cabinet(active);}
             function advance(mask){active.step(mask);}
+            function advancePilot(){active.step(active.demoInput());}
             function advanceDemo(){return deck.stepDemo();}
             function picture(mode,sound){return JSON.stringify(mode<0?active.snapshot():deck.capture(mode,sound));}
             """);
@@ -64,6 +65,7 @@ internal sealed class ArcadeRuntime:IDisposable
         return title;
     }
     public void Step(int mask)=>_js.Invoke("advance",mask);
+    public void PilotStep()=>_js.Invoke("advancePilot");
     public bool DemoStep()=>_js.Invoke("advanceDemo").AsBoolean();
     public Playfield Snapshot(int mode=-1,bool demoSound=false)=>JsonSerializer.Deserialize<Playfield>(_js.Invoke("picture",mode,demoSound).AsString(),Json)!;
     public void Dispose()=>_js.Dispose();
@@ -97,7 +99,7 @@ internal static class ArcadeApp
                 var app=new Application();
                 app.Resources.MergedDictionaries.Add(new ResourceDictionary{Source=new Uri("/iPixelArcade;component/Theme.xaml",UriKind.Relative)});
                 var window=new ArcadeWindow(engine,args.ElementAtOrDefault(desktop?1:2)??"speed",!desktop);
-                if(!desktop){window.Snapshot(Arg(1),args.Length>3?int.Parse(args[3]):0);return 0;}
+                if(!desktop){window.Snapshot(Arg(1),args.Length>3?int.Parse(args[3]):0,args.ElementAtOrDefault(4)=="--pilot");return 0;}
                 return app.Run(window);
             }
             switch(args[0])
@@ -121,6 +123,7 @@ internal static class ArcadeApp
                         for(int i=0;i<60;i++)engine.Step(title.Id switch {
                             "pixcus"=>0,
                             "pixfight"=>16,
+                            "pixtris"=>i%6==0?2:i%3==0?16:0,
                             "pixramble"=>16|Gamepad.Bomb,
                             _=>(i*3)%32
                         });
@@ -130,6 +133,16 @@ internal static class ArcadeApp
                         if(first.Rows.Length!=16||last.Rows.Any(r=>r.Length!=64||r.Any(c=>!Project.Symbols.Contains(c)))||
                             last.Ticks!=60||last.Draw(title).Rgb.Length!=3072||first.Rows.SequenceEqual(last.Rows))
                             throw new InvalidDataException(title.Name);
+                        if(title.Id is "speed" or "night" or "seapix" or "pixtris" or "pixtcha" or "pixtrack")
+                        {
+                            engine.Select(title.Id);
+                            int frames=0;
+                            while(engine.DemoStep())
+                                if(++frames>200)throw new InvalidDataException(title.Name+" tour");
+                            var demo=engine.Snapshot();
+                            if(demo.Score<=0||demo.Lives<=0||demo.Rows.Length!=16)
+                                throw new InvalidDataException(title.Name+" demo");
+                        }
                     }
                     engine.Select("pixong");
                     engine.Snapshot(2);engine.Step(0);

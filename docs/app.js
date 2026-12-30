@@ -192,7 +192,7 @@ const cabinetAudio=(()=>{
       if(ac.state==="suspended")ac.resume().catch(()=>{});
       if(!bank&&!unlocking){
         unlocking=true;
-        load=fetch("arcade.wav?v=0.1.7").then(r=>{if(!r.ok)throw Error();return r.arrayBuffer();})
+        load=fetch("arcade.wav?v=0.1.8").then(r=>{if(!r.ok)throw Error();return r.arrayBuffer();})
           .then(data=>ac.decodeAudioData(data)).then(data=>{bank=data;return true;})
           .catch(()=>{unlocking=false;$("sound").title="Audio unavailable. Click to retry.";return false;});
       }
@@ -331,7 +331,7 @@ function stepTour(a,count){
 function startTourClock(a){
   if(typeof Worker==="undefined")return false;
   try{
-    const clock=new Worker("attract-clock.js?v=0.1.7");
+    const clock=new Worker("attract-clock.js?v=0.1.8");
     demoClock=clock;
     clock.onmessage=({data})=>{
       if(arcade!==a||demoClock!==clock)return;
@@ -464,7 +464,7 @@ function pollPad(){
   if(arcade){
     if($("gamepad").classList.contains("connected")!==!!pad){
       $("gamepad").classList.toggle("connected",!!pad);
-      $("gamepad").textContent=pad?"Gamepad connected · Press A to fire or flip, Start to pause, B to restart and Y to switch games. X drops bombs in Pixramble.":"Gamepad · Press a button to connect.";
+      $("gamepad").textContent=pad?"Gamepad connected · Press A for the main action, Start to pause, B to restart and Y to switch games. X drops bombs in Pixramble.":"Gamepad · Press a button to connect.";
     }
     if(down&8192){$("attract").click();return;}
     if(down&2048){
@@ -570,7 +570,13 @@ async function play(item,output){
   if(output&&!writer)throw Error(item.type==="arcade"?"Connect a panel or choose Preview.":tr("Connect a panel or choose Preview to play locally.","Connecte le panneau, ou choisis Aperçu pour jouer sur cet appareil."));
   current=item;
   $("gifOptions").hidden=!item.compact;
-  if(item.type==="arcade"){tab("games");playArcade(item.name,output);return;}
+  if(item.type==="arcade"){
+    tab("games");playArcade(item.name,output);
+    // The last rows of the catalogue can be several screens below the LEDs.
+    // Bring them back once on selection. Automatic tour changes never scroll.
+    if(window.scrollY>0)document.querySelector(".screen").scrollIntoView({block:"start"});
+    return;
+  }
   if(item.type==="demo"){
     const url="samples/"+item.name+".json";
     const p=Pixel.validate(await(await fetch(url)).json());

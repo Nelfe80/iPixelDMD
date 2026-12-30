@@ -4,16 +4,16 @@
 const Arcade=(()=>{
   const buttons={left:1,right:2,up:4,down:8,action:16,aimLeft:32,aimRight:64,aimUp:128,aimDown:256,bomb:4096};
   const titles=[
-    ["speed",1979,"Speed Pix","Dodge traffic and collect diamonds. Steer with ← → and shift gears with ↑ ↓.","lrud","",80,traffic],
+    ["speed",1979,"Speed Pix","Keep right. Hold ← to pass, then → to return before the next truck. Hold ↑ for gas or ↓ for brakes.","lrud","",80,traffic],
     ["pixteroids",1979,"Pixteroids","Break the rocks. Turn with ← →, thrust with ↑ and hold Space to fire.","lrua","Fire",100,space],
-    ["night",1976,"Night Pixer","Follow the roadside posts. Steer with ← →, hold ↑ to accelerate or ↓ to brake.","lrud","",90,night],
+    ["night",1976,"Night Pixer","Read the far posts. Steer into bends with ← →. Hold ↑ to accelerate and ↓ to brake before a tight turn.","lrud","",90,night],
     ["pixong",1972,"Pixong","Move with ↑ ↓. Each return speeds up the ball. Aim with the tips or swing as you hit. Pass the gate for a bonus.","ud","",85,pixong],
     ["pixout",1976,"Pixout","Clear nine columns of vertical bricks. Move with ↑ ↓. The paddle tips give sharper angles.","ud","",85,pixout],
     ["pixwar",1973,"Pix War","Green is you. Red is the target. Turn with ← →, move with ↑ ↓ and fire with Space. The white edge dot shows your heading.","lruda","Fire",130,corridor],
     ["invaders",1978,"Pix Invaders","Move with ↑ ↓ and fire with Space. Each green bunker blocks three shots from either side.","uda","Fire",100,invaders],
     ["lunar",1979,"Lunar Pixer","Tilt with ← →, thrust with ↑ and level out with ↓. Land upright and gently on the green pad when the light turns green.","lrud","",105,lunar],
     ["pixman",1980,"Pix-Man","Collect white dots. Use the side tunnel to escape. Grab a flashing cross to chase blue bots for 4 s.","lrud","",100,maze],
-    ["seapix",1976,"Sea Pix","Move the red sight with ← →. Lead ships and fire with Space. Dodge mines. Four shots, then reload. Speedboats are worth 300.","lra","Fire",100,sea],
+    ["seapix",1976,"Sea Pix","Pan ← → and lead the ships. Tap Space once per torpedo. Four tubes, then a 2.2 s reload. Fast boats earn 300.","lra","Fire",100,sea],
     ["pixade",1976,"Pixade","Steer the bright green trail with the arrows. Trap your rival without crossing a wall or either trail.","lrud","",135,trails],
     ["pixlaga",1981,"Pixlaga","Dodge diving squadrons with ↑ ↓. Hit the green carrier twice and catch the blue wing for twin fire.","uda","Fire",100,squad],
     ["pixotron",1982,"Pixotron","Save the pink crew. Move with the arrows. Fire with WASD, ZQSD or the right stick. Release to stop shooting.","lrud","",105,arena],
@@ -21,7 +21,10 @@ const Arcade=(()=>{
     ["pixile",1980,"Pixile Command","Aim with the arrows. Fire with Space ahead of the white tips. Chain bursts to save the six blue cities.","lruda","Fire",95,command],
     ["pixfight",1975,"Pix Fight","Dodge with ↑ ↓, aim with ← → and fire with Space. Shoot through the cactus or bank a shot off the edge.","lruda","Fire",95,showdown],
     ["pixcus",1977,"Pixcus","Move with ← → and flip with Space. Catch each acrobat on the raised end. Bounce high to pop 16 balloons.","lra","Flip",90,seesaw],
-    ["pixramble",1981,"Pixramble","Fly with the arrows. Fire with Space and drop bombs with X. Hit yellow tanks to refuel.","lrudab","Fire",90,canyon]
+    ["pixramble",1981,"Pixramble","Fly with the arrows. Fire with Space and drop bombs with X. Hit yellow tanks to refuel.","lrudab","Fire",90,canyon],
+    ["pixtris",1984,"Pixtris","Stack to the right. Move ↑ ↓, rotate with Space or ←, then press → to drop. Fill a column to clear it.","lruda","Rotate",100,blocks],
+    ["pixtcha",1973,"Pixtcha","Move the white square with the arrows. Tag the runner before time runs out. Watch the flashing gates.","lrud","",90,chaseMaze],
+    ["pixtrack",1974,"Pixtrack","Race a lap before time runs out. Steer ← → and brake with ↓ or Space before the turn. Go right from the start.","lrda","Brake",80,circuit]
   ];
   // PixelH display tints, applied only to these games. Maker files always
   // use the standard palette, regardless of the previous game.
@@ -30,19 +33,23 @@ const Arcade=(()=>{
   const tints={
     pixong:{"@":white,f:white,h:dim,e:ice,"*":white},
     pixout:{"@":"2a8ad8",a:ice,j:"ff529c",k:"d548ed",g:"8150ff",h:"3777ff",i:"26d4e4",c:"2fa84a",d:"e2d63c",f:"ff8724",b:"e0322a",e:ice,"*":"e8912a"},
-    speed:{...vector,"#":white,j:ice,"!":white},night:vector,pixteroids:vector,
+    speed:{...vector,"#":"e4eaff",b:white,i:"697689",j:"98a9be",h:"22283a","!":white},night:vector,pixteroids:vector,
     lunar:{...vector,e:"80ffab",b:"ffae4a",k:"bdc9db",j:"656e7d"},
     pixwar:{"@":green,"#":green,c:"32a962",h:"176538",f:green,j:green,i:"55da80","*":green},
     invaders:{b:white,f:white,c:white,"@":"3dff5a",i:"3dff5a",e:"3dff5a","*":white},
     pixman:{"#":"53d8ff","*":"ffff00",a:"ffff00",d:white,h:"2038ff",j:"0c1866",c:"ffc0a8",f:"ff83bc",k:white,"!":"ff4040"},
-    seapix:{d:blue,i:"3975c9","!":"ff2727",k:"a6e6ff"},pixade:{e:"4dff5a",i:"1c9a35",h:"19642c"},
+    seapix:{d:blue,h:"273350",b:"ffae4a",i:"3975c9","!":"ff2727",k:"a6e6ff"},pixade:{e:"4dff5a",i:"1c9a35",h:"19642c"},
     pixlaga:{f:"ff9ad0","#":"4080ff","!":"ff4040"},pixotron:{f:"ff40ff","!":"ff3030",e:"40ff40",d:"40ffff","*":"ffff40"},
     pixix:{k:"c8d6e0",i:"108080",j:"a02818","!":"ff4040","*":"ffff40",e:"40ff40","#":"40ffff",f:"ff60ff",b:"ff8020"},
     pixile:{d:"e0c020",h:"2040ff","#":"2060ff",i:"40a0ff","@":"40ffff","!":"ff2020","*":"ffff40",b:"ff8218",j:"8a7010",g:"902044",e:"40ff40",f:"ff40ff"},
     pixfight:{"*":"ffe81a",a:"fff8a0",e:"f1c531","!":"ffe81a"},
     pixcus:{k:"ff454f",g:"ba203f","*":"ffdf28",b:"ff841a",d:"26ebff","#":"2485ff",
       a:white,i:"dceaff",e:"92ff30",f:"ff4ac8",c:"ad76ff",h:"ff9426","@":white,"!":"ff3030"},
-    pixramble:{"#":"0000e0",e:"00a020",c:"8000d0",g:"b03000",a:white,d:"40ffff",b:"ff8820","*":"ffdc18","!":"ff2c24",j:"bc3828"}
+    pixramble:{"#":"0000e0",e:"00a020",c:"8000d0",g:"b03000",a:white,d:"40ffff",b:"ff8820","*":"ffdc18","!":"ff2c24",j:"bc3828"},
+    // PixelH's green terminal. The guide and well use the same phosphor at lower intensity.
+    pixtris:{a:"6dff8f","@":"7dffb0",e:"6dff8f","*":"7dffb0","!":"6dff8f",h:"103c21",i:"2e9050",j:"398556"},
+    pixtcha:{...vector,"@":white,"!":"ffad57",i:"597086",j:"273745",k:white,h:"204561"},
+    pixtrack:{...vector,"@":white,i:"8190a1",j:"546678",k:ice,"!":"ff6438"}
   };
   const entries=titles.map(([id,year,name,goal,keys,action,ms])=>({
     id,year,name,goal,ms,action,colors:tints[id],
@@ -60,6 +67,7 @@ const Arcade=(()=>{
     let game=roundGame(id),remaining=0,run=1;
     return {
       info:game.info,rows:()=>game.rows(),
+      demoInput:()=>game.demoInput(),
       step(mask){
         if(remaining){
           if(--remaining===0){game=roundGame(id);run++;}
@@ -134,105 +142,504 @@ const Arcade=(()=>{
       }
       return board.map(r=>r.join(""));
     }
-    return {info,step,rows,get cue(){return g.cue;},get motor(){return g.motor;},get score(){return g.score},get state(){return g.state},
+    return {info,step,rows,demoInput:()=>scene.demo?scene.demo():autoplay(id,rows(),g.t,g.detail),get cue(){return g.cue;},get motor(){return g.motor;},get score(){return g.score},get state(){return g.state},
       get lives(){return g.lives},get stage(){return g.stage},get detail(){return g.detail},get ticks(){return g.t},
       snapshot(){return {rows:rows(),score:g.score,state:g.state,detail:g.detail,ticks:g.t,lives:g.lives,stage:g.stage};}};
   }
 
-  // The ten scanlines below the horizon represent increasing depth. Each
-  // obstacle is projected using the same centre and lane width as the road.
-  function skyline({line,dot,bar}){
-    const peaks=[5,3,5,2,5,4,5,4,5,2,5,4,5,3,5,4,5];
-    for(let i=0;i<16;i++)line(i*4,peaks[i],i*4+4,peaks[i+1],"j");
-  }
-  function car(d,x,y,paint){
-    d.sprite(x-3,y-3,"..@@@..",".@...@.","a@@@@@a",".i...i.");
-    if(paint)d.bar(x-2,y-1,5,1,paint);
-  }
+  // Two lanes, viewed from the driver's seat. Z is the separation in metres.
+  // Relative speed determines when vehicles cross the same collision plane.
   function traffic(g,d){
-    let x=0,gear=2,travel=0,bonus=0,flash=0;
-    let objects=[{z:.58,lane:-1,gem:false},{z:.16,lane:1,gem:true}],next=.29;
-    const center=z=>32+Math.sin(travel*.57+1-z)*4*(1-z);
-    const lane=z=>2+14*z;
-    g.detail="Gear 2 / 4";
+    const dt=.08,slow=27,truck=-42;
+    let x=.5,v=51,dist=0,passed=0,impact=0;
+    const cars=[{lane:1,z:57,v:slow},{lane:-1,z:98,v:truck}];
+    const bend=z=>Math.sin(z/130)*.72+.35*Math.sin(z/65+.7);
+    function projection(z){
+      const p=46/(46+Math.max(0,z)),w=27*p;
+      return {x:32-x*w+10*bend(dist+z*.55)*(1-p)**2,y:4+11*p,w,p};
+    }
+    function stats(){
+      g.detail=Math.round(v*3.6)+" km/h · Gear "+clamp(Math.floor(v/18)+1,1,4)+" / 4 · Passed "+passed;
+    }
+    function vehicle(o){
+      const front=projection(o.z),back=projection(o.z+(o.lane<0?22:14));
+      const truck=o.lane<0;
+      const X=round(front.x+o.lane*front.w*.5),Y=round(front.y);
+      const w=Math.max(1,round(front.w*.34)),h=Math.max(2,round(front.p*(truck?11:8)));
+      const top=Y-h,base=Y-1,roof=Math.max(1,w-(truck?0:round(w*.34)));
+      const far=round(back.x+o.lane*back.w*.5),side=X<32?1:-1;
+      const edge=far+side*Math.max(1,round(back.w*.32));
+      // Hide the road behind the vehicle but keep the windscreen hollow.
+      const left=Math.min(X-w,edge),right=Math.max(X+w,edge);
+      d.bar(left,top,right-left+1,h+1,".");
+      if(h<=3){
+        d.line(X-w,top,X+w,top,"b");
+        d.bar(X-w,top+1,1,h,truck?"a":"b");d.bar(X+w,top+1,1,h,truck?"a":"b");
+        if(truck)d.line(X-w,Y-1,X+w,Y-1,"a");
+        return;
+      }
+      const belt=top+Math.max(2,round(h*.49));
+      const farRoof=far;
+      const farWidth=Math.max(1,round(back.w*(truck ? .34 : .22)));
+      const roofY=Math.min(top,round(back.y-back.p*(truck?11:8)));
+      if(roofY<top&&h>=6){
+        d.line(farRoof-farWidth,roofY,farRoof+farWidth,roofY,"j");
+        for(const s of [-1,1])d.line(farRoof+s*farWidth,roofY,X+s*roof,top,"j");
+      }
+      if(side*(edge-X)>w){
+        const dz=Math.max(1,round(h*.22));
+        d.line(X+side*roof,top,edge,top+dz,"i");
+        d.line(edge,top+dz,edge,base-dz,"i");
+        d.line(edge,base-dz,X+side*w,base,"i");
+        d.line(X+side*w,belt,edge,belt,"j");
+      }
+      d.line(X-roof,top,X+roof,top,"b");
+      if(h>=5)d.line(X-w,belt,X+w,belt,"b");
+      d.line(X-w,base,X+w,base,h<6?"i":"j");
+      for(const s of [-1,1]){
+        d.line(X+s*roof,top,X+s*w,belt,"b");
+        d.line(X+s*w,belt,X+s*w,base,"b");
+        d.dot(X+s*(w-1),Y,"j");
+        const lamp=X+s*Math.max(1,w-(truck?2:1));
+        d.bar(lamp-(truck&&s>0?1:0),base-1,truck&&w>=4?2:1,1,truck?"a":"j");
+      }
+      if(truck){
+        d.line(X,top,X,belt,"j");
+        if(h>=9)d.line(X-1,base-1,X+1,base-1,"i");
+      }
+    }
+    stats();
     return {tick(k){
-      if(k.pressed&4)gear=Math.min(4,gear+1);
-      if(k.pressed&8)gear=Math.max(1,gear-1);
-      x=clamp(x+k.x*.25,-1.23,1.23);
-      const speed=1.25*(.012+.005*gear+Math.min(.014,travel*.0005));
-      g.motor=.63+(gear-1)*.25+Math.min(.34,travel*.015);
-      travel+=speed;next-=speed;flash=Math.max(0,flash-1);
-      if(next<=0){
-        const pos=g.rand(3)-1;
-        objects.push({z:0,lane:pos,gem:g.rand(5)===0});
-        if(travel>=5&&g.rand(4)===0)objects.push({z:0,lane:mod(pos+2,3)-1,gem:false});
-        next+=Math.max(.43,.64-travel*.012);
-      }
-      for(const o of objects){
-        o.z+=speed;
-        if(!o.checked && o.z>=.83&&o.z<=1.05&&abs(x-o.lane)<(o.gem?.4:.45)){
-          o.checked=true;
-          if(o.gem){bonus+=100;flash=5;g.cue="bonus";}else if(g.crash())gear=1;
+      if(impact)impact--;
+      const target=impact?17:k.y<0?76:k.y>0?19:51;
+      v+=clamp(target-v,-3.6,1.7);
+      x=clamp(x+k.x*.2,-.5,.5);
+      g.motor=.44+v*.019;
+      dist+=v*dt;
+      for(const o of cars){
+        o.z=Math.min(248,o.z-(v-o.v)*dt);
+        if(o.z>0)continue;
+        // The narrow centre stripe belongs to both lanes. A clipped car
+        // is never counted as an overtake, even during crash protection.
+        if(x*o.lane>=-.14){
+          if(g.crash()){impact=9;v=17;}
+        }else if(o.lane>0){passed++;g.cue="bonus";}
+        if(o.lane<0){
+          o.z=360+g.rand(110)-Math.min(96,8*(g.stage-1));o.v=truck-Math.min(16,g.stage);
+        }else{
+          o.z=105+g.rand(48);o.v=slow+g.rand(6);
         }
-        if(!o.checked&&o.z>1.05){o.checked=true;if(!o.gem)bonus+=25;}
       }
-      objects=objects.filter(o=>o.z<1.17&&!(o.checked&&o.gem));
-      g.score=Math.floor(travel*100)+bonus;g.stage=1+Math.floor(travel/4);g.detail="Gear "+gear+" / 4";
+      g.score=Math.floor(dist)+100*passed;
+      g.stage=1+Math.floor(passed/3);stats();
     },draw(){
-      skyline(d);
-      for(let j=0;j<=10;j++){
-        const z=j/10,c=center(z),w=lane(z);
-        for(const side of [-1,1]){
-          const edge=c+w*1.65*side;
-          if(j)d.line(center(z-.1)+lane(z-.1)*1.65*side,4+j,edge,5+j,"#");
-          if(j>2&&mod(Math.floor(travel*12)-j,6)===0){
-            const pole=edge+4*side;d.bar(pole,j+2,1,4,"a");
-            d.line(pole-1,j+3,pole,j+1,"a");d.line(pole+1,j+3,pole,j+1,"a");
+      const shift=round(bend(dist+130)*9);
+      for(let j=-1;j<6;j++){
+        const a=j*14+shift,y=j%2?0:1;
+        d.line(a,4,a+6,y,"i");d.line(a+6,y,a+14,4,"i");
+      }
+      d.line(0,4,63,4,"h");
+      let last=projection(285);
+      for(let i=2;i<=11;i++){
+        const p=projection(46*(11/i-1));
+        for(const s of [-1,1])d.line(last.x+s*last.w,last.y,p.x+s*p.w,p.y,"#");
+        last=p;
+      }
+      for(let z=mod(-dist,22);z<250;z+=22){
+        const a=projection(z),b=projection(z+9);
+        d.line(a.x,a.y,b.x,b.y,"j");
+      }
+      for(let z=mod(-dist,57);z<184;z+=57){
+        const p=projection(z),h=round(8*p.p);
+        for(const s of [-1,1]){
+          const X=p.x+s*(p.w*1.23+1);
+          d.line(X,p.y,X,p.y-h,"j");
+          if(h>=3){
+            for(const side of [-1,1])d.line(X,p.y-h,X+side*h*.36,p.y-h*.35,"j");
+            d.line(X-h*.36,p.y-h*.35,X+h*.36,p.y-h*.35,"j");
           }
-          if(mod(Math.floor(travel*14)-j,4)<2)d.dot(c+w*.5*side,5+j,"j");
         }
       }
-      for(const o of objects.slice().reverse()){
-        const X=center(o.z)+lane(o.z)*o.lane,Y=5+o.z*10;
-        if(o.gem)d.sprite(X-1,Y-2,".e.","e.e",".e.");
-        else if(o.z<.32)d.bar(X-1,Y-1,3,2,"!");
-        else if(o.z<.62)d.sprite(X-2,Y-2,".bbb.","!...!",".b.b.");
-        else d.sprite(X-3,Y-3,".bbbbb.",".b...b.","!bb*bb!",".b...b.");
+      for(const o of cars.slice().sort((a,b)=>b.z-a.z))if(o.z<=263)vehicle(o);
+      if(impact>3)for(let i=0;i<8;i++){
+        const a=i*Math.PI/4+.2;
+        d.line(32+Math.cos(a)*3,10+Math.sin(a)*2,32+Math.cos(a)*14,10+Math.sin(a)*9,"a");
       }
-      car(d,32+x*16,15,flash?"e":g.shield?"d":"");
-      for(let i=0;i<gear;i++)d.bar(1+i*3,0,2,1,"*");
+    },demo(){
+      const closing=cars[0].z/Math.max(1,v-cars[0].v),meeting=cars[1].z/(v-cars[1].v);
+      const pass=closing<1.38&&meeting>closing+.58;
+      return (pass?1:2)|(pass?4:closing<1.25?8:0);
     }};
   }
-  function night(g,d){
-    let dist=0,offset=0,rate=0,bonus=0;
-    const path=t=>.58*Math.sin(t*.022)+.43*Math.sin(t*.046)+.66*Math.sin(t*.01);
-    const bend=(ahead)=>path(dist+ahead)-path(dist);
-    g.detail="Headlights";
-    return {tick(k){
-      const speed=(1.34+.045*Math.min(15,g.stage-1))*(1-.38*k.y);
-      g.motor=Math.min(1.95,speed*.73);
-      rate=clamp(rate*.52+k.x*.054,-.11,.11);
-      offset+=rate-bend(speed);
-      dist+=speed;
-      if(abs(offset)>1){
-        if(g.crash())rate=0;
-        offset=0;
-      }
-      if(abs(offset)<.26)bonus++;
-      g.score=Math.floor(dist)+bonus;g.stage=1+Math.floor(dist/150);
-      g.detail=Math.round(speed*81)+" km/h · "+(abs(offset)<.26?"On track":offset>0?"Steer left":"Steer right");
-    },draw(){
-      for(let j=0;j<=10;j++){
-        const z=j/10,ahead=(1-z)*40;
-        const c=32+(bend(ahead)-offset)*(10+12*z),w=3+18*z;
-        const bright=mod(Math.floor(dist/3)-j,4)===0;
-        for(const s of [-1,1]){
-          if(bright)d.bar(c+s*w,j+4-round(z),1,2+round(z),"*");
-        }
 
+  // Each bend has an entry, apex and exit. The road preview and steering
+  // load sample the same signed curvature, including the approach ramp.
+  function night(g,d){
+    const dt=.09,sections=[[125,0],[290,1],[95,0],[290,-1.15],[120,0],[260,1.42],
+      [280,-1.28],[160,0],[305,-1.58],[310,1.62]];
+    const length=sections.reduce((s,[n])=>s+n,0);
+    function road(z){
+      let along=mod(z,length);
+      for(let i=0;i<sections.length;i++){
+        const [n,k]=sections[i];
+        if(along<n)return {i,k:k*Math.min(1,along/62,(n-along)/62)};
+        along-=n;
       }
-      d.sprite(27,11,"....aaa....","..aa...aa..",".aaaaaaaaa.","aaa..a..aaa",".aa.....aa.");
-      if(abs(offset)>.62)d.bar(offset>0?60:0,13,4,2,"!");
+      return {i:0,k:0};
+    }
+    let dist=0,x=0,speed=84,turn=0,missed=false,skid=0,cleared=0;
+    function stats(){
+      g.detail=Math.round(speed*.6)+" km/h · Bends "+cleared+" · "+
+        (skid?"Off road":abs(x)>.65?(x<0?"Steer right":"Steer left"):"On track");
+    }
+    stats();
+    return {tick(k){
+      if(skid)skid--;
+      const target=k.y>0?52:k.y<0?211:127;
+      speed+=clamp((skid?44:target)-speed,-22,8);
+      g.motor=.36+speed*.007;
+      const prev=road(dist);
+      const load=road(dist+speed*dt/2).k*(speed/185)**2*(1.35+Math.min(.25,(g.stage-1)*.025));
+      turn+=((skid?0:k.x)-turn)*.72;
+      x+=dt*(turn*1.62*Math.min(1,speed/90)-load);
+      dist+=speed*dt;
+      if(abs(x)>1){
+        if(g.crash()){skid=8;speed=44;}
+        x=0;turn=0;missed=true;
+      }
+      if(road(dist).i!==prev.i){
+        if(sections[prev.i][1]&&!missed){cleared++;g.cue="tick";}
+        missed=!!skid;
+      }
+      g.stage=1+Math.floor(cleared/3);
+      g.score=Math.floor(dist/10)+cleared*75;stats();
+    },draw(){
+      // Posts keep a fixed spacing in the world. Integrate the arc out to
+      // the horizon so distant pairs start turning before nearby ones.
+      let z0=0,heading=0,drift=0;
+      for(let z=mod(-dist,29);z<349;z+=29){
+        while(z0<z){
+          const ds=Math.min(12,z-z0);
+          heading+=road(dist+z0+ds*.5).k*ds;
+          drift+=heading*ds;z0+=ds;
+        }
+        const p=61/(61+z),w=26*p;
+        const c=32-x*20*p+clamp(drift*p*.0021,-25,25);
+        const y=round(1+p*14),h=Math.max(1,round(4.5*p));
+        for(const side of [-1,1])d.bar(c+side*w,y-h+1,p>.63?2:1,h,p<.23?"j":"*");
+      }
+      if(!skid||skid%2)d.sprite(28+round(turn),12,"..aaaa..",".a....a.","aaa..aaa",".a....a.");
+      if(abs(x)>.7)d.bar(x>0?62:0,13,2,3,"!");
+    },demo(){
+      const ahead=road(dist+46).k,need=x*.78+turn*.09-ahead*.12;
+      return (need<-.065?2:need>.065?1:0)|(abs(ahead)>1.2?8:abs(ahead)<.45?4:0);
+    }};
+  }
+
+  // Pixtris runs along the long axis. One block occupies four LEDs.
+  // PixelH's six shapes and sequence, including the five-cell fourth piece.
+  function blocks(g,d){
+    const W=21,H=7,shapes={
+      elbow:["X.","XX"],trio:["XXX"],pair:["XX"],bar:["XXXXX"],
+      arch:["XX","X.","XX"],stair:["X..","XX.",".XX"]
+    };
+    const order=["elbow","trio","pair","bar","arch","elbow","stair","trio","pair","bar"];
+    let board=seq(H).map(()=>Array(W).fill(".")),sequence=0,piece,next,x,y,angle,fall,ground;
+    let cleared=0,streak=0,placed=0,flash=0,plan=null;
+    function take(){
+      const pattern=shapes[order[sequence++%order.length]],cells=[];
+      pattern.forEach((row,j)=>[...row].forEach((ch,i)=>{if(ch==="X")cells.push([i,j]);}));
+      return cells;
+    }
+    const width=c=>1+Math.max(...c.map(p=>p[0])),height=c=>1+Math.max(...c.map(p=>p[1]));
+    function rotate(c,clockwise){
+      const w=width(c),h=height(c);
+      return c.map(([i,j])=>clockwise?[h-1-j,i]:[j,w-1-i]);
+    }
+    function fits(c,u,v){
+      return c.every(([i,j])=>u+i>=0&&u+i<W&&v+j>=0&&v+j<H&&board[v+j][u+i]===".");
+    }
+    function reach(c,u,v){while(fits(c,u+1,v))u++;return u;}
+    function spawn(){
+      piece=next||take();next=take();x=angle=fall=ground=0;
+      y=Math.floor((H-height(piece))/2);plan=null;
+      if(!fits(piece,x,y)){
+        g.crash();board=seq(H).map(()=>Array(W).fill("."));streak=0;
+      }
+    }
+    function settle(){
+      for(const [i,j] of piece)board[y+j][x+i]="e";
+      const keep=seq(W).filter(i=>board.some(row=>row[i]==="."));
+      const n=W-keep.length;
+      if(n){
+        board=board.map(row=>Array(n).fill(".").concat(keep.map(i=>row[i])));
+        cleared+=n;flash=4;g.cue="brick";streak++;
+      }else{streak=0;g.cue="pop";}
+      placed++;
+      g.score+=[0,100,300,500,800,1200][n];
+      g.stage=1+Math.floor(cleared/5);
+      spawn();
+    }
+    function stats(){
+      g.detail="Columns "+cleared+" · Pieces "+placed+(streak>1?" · Chain ×"+streak:"");
+    }
+    // Try legal rotations and rows, rewarding clears and avoiding trapped air.
+    // The demonstration still has to turn, slide and drop via regular inputs.
+    function choose(){
+      let best=-Infinity,target=null,c=piece;
+      for(let a=0;a<4;a++,c=rotate(c,true))for(let v=0;v<=H-height(c);v++){
+        if(!fits(c,x,v))continue;
+        const u=reach(c,x,v),copy=board.map(row=>row.slice());
+        for(const [i,j] of c)copy[v+j][u+i]="e";
+        const full=seq(W).filter(i=>copy.every(row=>row[i]!==".")).length;
+        let holes=0,uneven=0,prev=0,sum=0;
+        for(let j=0;j<H;j++){
+          const row=copy[j],start=row.findIndex(s=>s!==".");
+          const depth=start<0?0:W-start;
+          if(j)uneven+=abs(prev-depth);
+          if(depth)holes+=row.slice(start).filter(s=>s===".").length;
+          prev=depth;sum+=depth;
+        }
+        const value=full*9-holes*6-uneven*.8-sum*.5-a*.01;
+        if(value>best){best=value;target={a,v};}
+      }
+      return target||{a:angle,v:y};
+    }
+    spawn();stats();
+    return {tick(k){
+      if(flash)flash--;
+      if(k.pressed&17){
+        const clockwise=!!(k.pressed&16),turned=rotate(piece,clockwise);
+        for(const shift of [0,-1,1,-2,2]){
+          if(!fits(turned,x,y+shift))continue;
+          piece=turned;y+=shift;angle=mod(angle+(clockwise?1:-1),4);g.cue="tick";break;
+        }
+      }
+      if(k.y&&fits(piece,x,y+k.y))y+=k.y;
+      if(k.pressed&2){
+        x=reach(piece,x,y);settle();
+      }else if(!fits(piece,x+1,y)){
+        if(++ground>=5)settle();
+      }else{
+        ground=0;
+        if(++fall>=Math.max(1,6-g.stage)){x++;fall=0;}
+      }
+      stats();
+    },draw(){
+      d.bar(10,0,44,1,"h");d.bar(10,15,44,1,"h");
+      d.bar(53,0,1,16,flash?"a":"i");
+      for(let j=0;j<H;j++)for(let i=0;i<W;i++){
+        const color=board[j][i];
+        if(color!==".")d.sprite(11+2*i,1+2*j,"ee","eh");
+      }
+      const landing=reach(piece,x,y);
+      for(const [i,j] of piece)d.dot(12+2*(landing+i),2+2*(y+j),"j");
+      for(const [i,j] of piece)d.bar(11+2*(x+i),1+2*(y+j),2,2,"e");
+      d.sprite(3,10,".i..","..i.","iiii","..i.",".i..");
+      for(const [i,j] of next)d.bar(5-width(next)+2*i,5-height(next)+2*j,2,2,"e");
+      const num=String(cleared%100).padStart(2,"0");
+      for(let n=0;n<2;n++)for(let j=0;j<5;j++)for(let i=0;i<3;i++)
+        if(font[num[n]][j]&(4>>i))d.dot(55+n*4+i,4+j,flash?"*":"a");
+      for(let i=0;i<5;i++)d.bar(54+i*2,11,1,2,i<cleared%5?"e":"h");
+    },demo(){
+      if(!plan)plan=choose();
+      if(g.t%2===1)return 0;
+      if(angle!==plan.a)return mod(plan.a-angle,4)===3?1:16;
+      return y===plan.v?2:y>plan.v?4:8;
+    }};
+  }
+
+  // Pixtcha. 3 × 3 actors run between gates one LED thick. A gate may
+  // close only if every junction remains reachable and nobody is crossing it.
+  function chaseMaze(g,d){
+    const W=16,H=4,N=W*H,step=[-1,1,-W,W],keys=[1,2,4,8];
+    const px=i=>1+4*(i%W),py=i=>1+4*Math.floor(i/W);
+    const actor=i=>({node:i,to:i,t:0});
+    const p=actor(0),bot=actor(N-1),edges=[],adj=seq(N).map(()=>[]);
+    for(let i=0;i<N;i++)for(const dest of [i+1,i+W]){
+      if(dest>=N||dest===i+1&&dest%W===0)continue;
+      const gate={i,dest,wall:false};
+      edges.push(gate);adj[i].push([dest,gate]);adj[dest].push([i,gate]);
+    }
+    function distances(from){
+      const cost=Array(N).fill(Infinity),q=[from];cost[from]=0;
+      for(let h=0;h<q.length;h++){
+        const a=q[h];
+        for(const [b,e] of adj[a])if(!e.wall&&cost[b]===Infinity){
+          cost[b]=cost[a]+1;q.push(b);
+        }
+      }
+      return cost;
+    }
+    function flip(e){
+      if([p,bot].some(a=>a.t&&Math.min(a.node,a.to)===e.i&&Math.max(a.node,a.to)===e.dest))return;
+      e.wall=!e.wall;
+      if(e.wall&&distances(e.i)[e.dest]===Infinity)e.wall=false;
+    }
+    for(const e of edges)if(g.rand(100)<30)flip(e);
+    let warning=[],grace=0,held=0,pace=0,catches=0,burst=null,budget=260,limit=budget;
+    function stats(){
+      g.detail="Tags "+catches+" · "+Math.ceil(limit*.09)+" s · Flashing gates change";
+    }
+    function move(a,to){
+      if(!a.t){
+        if(to===a.node)return;
+        a.to=to;
+      }
+      if(++a.t===4){a.node=a.to;a.t=0;}
+    }
+    const position=a=>[px(a.node)+(px(a.to)-px(a.node))*a.t/4,py(a.node)+(py(a.to)-py(a.node))*a.t/4];
+    function tag(){
+      const [x,y]=position(p),[u,v]=position(bot);
+      return abs(x-u)<=2&&abs(y-v)<=2;
+    }
+    function reset(){
+      const away=distances(p.to);
+      const far=away.indexOf(Math.max(...away));
+      Object.assign(bot,actor(far));pace=0;
+      limit=budget=Math.max(150,260-9*(g.stage-1));
+    }
+    stats();
+    return {tick(k){
+      if(burst&&!--burst.ttl)burst=null;
+      if(g.t%16===1){
+        for(const gate of warning)flip(gate);
+        warning=[];
+        for(let i=0;i<6;i++){
+          const gate=edges[g.rand(edges.length)];
+          if(!warning.includes(gate))warning.push(gate);
+        }
+      }
+      if(k.pressed&15){held=keys.findIndex(bit=>bit&k.pressed);grace=5;}
+      if(p.t&&(k.mask&keys[held])&&step[held]===p.node-p.to){
+        const prev=p.node;p.node=p.to;p.to=prev;p.t=4-p.t;
+      }
+      let dest=p.node;
+      if(!p.t){
+        for(const dir of [held,0,1,2,3]){
+          if(!(k.mask&keys[dir])&&!(dir===held&&grace))continue;
+          if(adj[p.node].some(([n,e])=>!e.wall&&n===p.node+step[dir])){
+            dest=p.node+step[dir];if(dir===held)grace=0;break;
+          }
+        }
+      }
+      if(grace)grace--;
+      move(p,dest);
+      let caught=tag();
+      pace+=Math.min(.81,.55+.025*(g.stage-1));
+      if(!caught&&pace>=1){
+        pace--;
+        let next=bot.to;
+        if(!bot.t){
+          const cost=distances(p.to);
+          const exits=adj[bot.node].filter(([,e])=>!e.wall).map(([v])=>v);
+          exits.sort((a,b)=>cost[b]-cost[a]);
+          next=exits[g.rand(7)===0?g.rand(exits.length):0];
+        }
+        move(bot,next);caught=tag();
+      }
+      if(caught){
+        const [x,y]=position(bot);burst={x,y,ttl:5};
+        catches++;g.stage=1+Math.floor(catches/2);
+        g.score+=100+limit;g.cue="bonus";reset();
+      }else if(--limit===0){g.crash();reset();}
+      stats();
+    },draw(){
+      for(let j=3;j<15;j+=4)for(let i=3;i<63;i+=4)d.dot(i,j,"i");
+      for(const e of edges){
+        const flash=warning.includes(e)&&(g.t%16>=10||g.t%16===0);
+        const horizontal=e.dest===e.i+W,X=(px(e.i)+px(e.dest))/2,Y=(py(e.i)+py(e.dest))/2;
+        if(e.wall)d.bar(X-(horizontal?1:0),Y-(horizontal?0:1),horizontal?3:1,horizontal?1:3,flash&&g.t%4<2?"j":"i");
+        else if(flash&&g.t%4<2)d.dot(X,Y,"k");
+      }
+      if(burst)for(const s of [-1,1])for(const t of [-1,1])
+        d.dot(burst.x+s*(6-burst.ttl),burst.y+t*(6-burst.ttl),"a");
+      const [x,y]=position(p),[u,v]=position(bot);
+      d.sprite(x-1,y-1,"@@@","@.@","@@@");
+      d.sprite(u-1,v-1,"!.!","!!!",g.t%6<3?"!.!":".!.");
+      d.bar(0,15,Math.ceil(limit*63/budget),1,limit<44?"!":"h");
+    },demo(){
+      if(p.t)return 0;
+      const cost=distances(bot.to);
+      const next=adj[p.node].find(([n,e])=>!e.wall&&cost[n]<cost[p.node]);
+      return next?keys[step.indexOf(next[0]-p.node)]:0;
+    }};
+  }
+
+  // Pixtrack uses a continuous, closed centreline.
+  // Project locally so a shortcut cannot jump to the other straight.
+  function circuit(g,d){
+    const pts=[],posts=[],PI=Math.PI,r=5,mid=7.5;
+    for(let i=0;i<94;i++)pts.push([8+i*.5,mid+r]);
+    for(let i=0;i<32;i++){
+      const a=i*PI/32;pts.push([55+r*Math.sin(a),mid+r*Math.cos(a)]);
+    }
+    for(let i=0;i<94;i++){
+      const x=55-i*.5;
+      pts.push([x,mid-r+(abs(x-31.5)<11?1.9*(1+Math.cos((x-31.5)*PI/11)):0)]);
+    }
+    for(let i=0;i<32;i++){
+      const a=i*PI/32;pts.push([8-r*Math.sin(a),mid-r*Math.cos(a)]);
+    }
+    const N=pts.length,start=46,at=i=>pts[mod(i,N)];
+    for(let i=0;i<N;i+=4){
+      const [x,y]=at(i),[u,v]=at(i-2),[a,b]=at(i+2),scale=2.48/Math.hypot(a-u,b-v);
+      for(const s of [-1,1])posts.push([x+(v-b)*s*scale,y+(a-u)*s*scale]);
+    }
+    const wrap=a=>mod(a+PI,2*PI)-PI;
+    let x,y,speed,heading,facing,nearest,progress,best,limit,slide,bumps;
+    function grid(){
+      [x,y]=at(start);speed=.32;heading=facing=0;nearest=start;
+      progress=best=slide=bumps=0;limit=budget();
+    }
+    const budget=()=>Math.max(189,300-(g.stage-1)*8);
+    function stats(){
+      g.detail="Lap "+g.stage+" · "+Math.floor(clamp(progress/N,0,.99)*100)+"% · "+Math.ceil(limit*.08)+" s"+(slide?" · Skid":"");
+    }
+    grid();stats();
+    return {tick(k){
+      const brake=k.a||k.y>0;
+      if(slide)slide--;
+      speed=clamp(speed+(brake?-.115:.027),.34,1.12);
+      facing=wrap(facing+k.x*.225);
+      // At speed the velocity vector lags behind the nose. Brake before
+      // turning so that grip returns before the outside posts are reached.
+      heading=wrap(heading+wrap(facing-heading)*(speed>.82?.28:.78));
+      x+=Math.cos(heading)*speed;y+=Math.sin(heading)*speed;
+      let min=Infinity,change=0;
+      for(let j=-5;j<=5;j++){
+        const [u,v]=at(nearest+j),m=(x-u)**2+(y-v)**2;
+        if(m<min){min=m;change=j;}
+      }
+      nearest=mod(nearest+change,N);progress+=change;
+      if(min>2.05**2){
+        if(!slide){g.cue="miss";bumps++;}
+        slide=6;speed=.37;
+        // Lose speed at the rail but never steer on the player's behalf.
+        const [u,v]=at(nearest),inside=1.92/Math.sqrt(min);
+        x=u+(x-u)*inside;y=v+(y-v)*inside;heading=facing;
+      }
+      g.motor=.46+speed*1.07;
+      if(progress>best){g.score+=progress-best;best=progress;}
+      limit--;
+      if(progress>=N){
+        g.score+=limit+(bumps===0?250:50);g.stage++;g.cue="bonus";
+        progress-=N;best=progress;bumps=0;limit=budget();
+      }else if(!limit){g.crash();grid();}
+      stats();
+    },draw(){
+      for(const [u,v] of posts)d.dot(u,v,"i");
+      for(let j=10;j<16;j++)d.dot(31+j%2,j,"j");
+      // The clock lives inside the infield, away from the driving line.
+      for(let i=0;i<10;i++)d.dot(8+i,7,i*budget()<limit*10?limit<50?"!":"j":"h");
+      const dx=Math.cos(facing),dy=Math.sin(facing);
+      for(const side of [-1,1])d.dot(x-dx-dy*side,y-dy+dx*side,"k");
+      d.dot(x-dx,y-dy,"@");d.dot(x,y,"@");d.dot(x+dx,y+dy,slide?"!":"a");
+    },demo(){
+      const [a,b]=at(nearest+7),[u,v]=at(nearest+14);
+      const turn=wrap(Math.atan2(b-y,a-x)-facing);
+      const ahead=abs(wrap(Math.atan2(v-b,u-a)-heading));
+      return (turn<-.115?1:turn>.115?2:0)|(ahead>.50&&speed>.63?8:0);
     }};
   }
 
@@ -648,19 +1055,33 @@ const Arcade=(()=>{
 
   // Four tubes, a moving mine belt and ships whose speed increases with rank.
   function sea(g,d){
-    let x=32,ammo=4,reload=0,cool=0,hits=0,shots=[],splash=null;
-    const ships=[{x:12,v:.43},{x:44,v:.54}],mines=[12,51];
-    const spawn=b=>{b.x=-6;b.v=.36+g.rand(4)*.085+Math.min(.6,g.stage*.05);};
+    let x=32,ammo=4,reload=0,hits=0,rack=1,shots=[],splashes=[];
+    const ships=[{x:12,v:.43,w:4},{x:44,v:.54,w:5}],mines=[12,51];
+    const spawn=b=>{
+      b.w=3+g.rand(3);
+      const dir=g.rand(2)?-1:1;
+      b.x=dir>0?-6:69;
+      b.v=dir*(.36+(5-b.w)*.11+Math.min(.5,g.stage*.05));
+    };
     // Speedboats have a separate lane on the horizon. Missing one costs no life.
     let fast=null,nextPass=70,dir=-1;
-    function stats(){g.detail=(fast?"Speedboat +300 · ":"")+(reload?"Reloading":"Tubes "+ammo+" / 4");}
+    function stats(){
+      g.detail=(fast?"Speedboat +300 · ":"")+(reload?"RELOAD "+(reload/10).toFixed(1)+" s":"Tubes "+ammo+" / 4");
+    }
+    function burst(x,y){splashes.push({x,y,ttl:5});g.cue="boom";}
     stats();
     return {tick(k){
-      x=clamp(x+k.x*1.5,3,60);
-      if(splash&&--splash.ttl===0)splash=null;
-      if(reload&&--reload===0)ammo=4;
+      x=clamp(x+k.x*1.5,4,59);
+      if(x<15)rack=53;else if(x>48)rack=1;
+      splashes=splashes.filter(s=>--s.ttl>0);
       if(g.t%25===1)g.cue="sonar";
-      if(--cool<=0&&ammo&&k.a){g.cue="torpedo";shots.push({x:round(x),y:12});cool=4;if(--ammo===0)reload=22;}
+      if(reload&&--reload===0){ammo=4;g.cue="tick";}
+      // Each trigger press releases one tube. Torpedoes stay on their own
+      // bearing while the player pans and while the next rack loads.
+      if(ammo&&(k.pressed&16)){
+        g.cue="torpedo";shots.push({x:round(x),y:14});
+        if(--ammo===0)reload=22;
+      }
       if(g.t===nextPass){
         fast={x:dir<0?65:-2,v:dir*2};dir=-dir;
         nextPass+=95+g.rand(41);
@@ -671,32 +1092,67 @@ const Arcade=(()=>{
       mines[0]=mod(mines[0]+.37,64);mines[1]=mod(mines[1]-.29,64);
       for(const b of ships){
         b.x+=b.v;
-        if(b.x>68){g.crash();spawn(b);}
+        if((b.v>0&&b.x-b.w>63)||(b.v<0&&b.x+b.w<0)){g.crash();spawn(b);}
       }
       for(const b of shots){
         b.y--;
-        if(b.y===9&&mines.some(m=>abs(m-b.x)<=1.4)){b.y=0;continue;}
+        if(b.y===9){
+          const i=mines.findIndex(m=>abs(round(m)-b.x)<=1);
+          if(i>=0){burst(b.x,9);mines[i]=i?63:0;b.y=0;continue;}
+        }
         if(b.y===1&&fast&&abs(fast.x-b.x)<=2){
-          g.score+=300;splash={x:fast.x,ttl:5};fast=null;b.y=0;continue;
+          g.score+=300;burst(fast.x,2);fast=null;b.y=0;continue;
         }
         if(b.y!==4)continue;
-        const ship=ships.find(v=>abs(b.x-v.x)<5);
+        const ship=ships.find(v=>abs(b.x-round(v.x))<=v.w);
         if(ship){
-          g.score+=100;hits++;g.stage=1+Math.floor(hits/5);
-          splash={x:ship.x,ttl:5};spawn(ship);b.y=0;
+          g.score+=100;hits++;g.stage=1+Math.floor(hits/4);
+          burst(ship.x,5);spawn(ship);b.y=0;
         }
       }
       shots=shots.filter(b=>b.y>0);stats();
     },draw(){
       for(let i=0;i<64;i++)d.dot(i,5+Math.floor((i+g.t/2)/3)%2,"i");
-      for(const b of ships)d.sprite(b.x-4,2,"...d.d...","ddddddddd",".ddddddd.");
+      for(const b of ships){
+        d.bar(b.x-b.w,3,2*b.w+1,1,"d");d.bar(b.x-b.w+1,4,2*b.w-1,1,"d");
+        d.bar(b.x-sign(b.v)-1,2,b.w-2,1,"d");d.dot(b.x+sign(b.v)*2,2,"d");
+      }
       if(fast)d.sprite(fast.x-2,0,fast.v<0?"...k.":".k...","kkkkk");
       for(const m of mines)d.sprite(m-1,8,"d.d",".d.","d.d");
-      if(splash)for(let i=0;i<7;i++)d.dot(splash.x+(6-splash.ttl)*Math.cos(i*.5),5-(6-splash.ttl)*Math.sin(i*.5),"d");
-      // The centre column is the actual launch bearing. Torpedoes pass in front.
-      d.bar(x,1,1,14,"!");d.bar(x-3,7,2,1,"!");d.bar(x+2,7,2,1,"!");
+      for(const s of splashes)for(let i=0;i<7;i++)
+        d.dot(s.x+(6-s.ttl)*Math.cos(i*.5),s.y-(6-s.ttl)*Math.sin(i*.5),"k");
+      // A one-LED vertical hairline, graduated arms and a hollow 5 × 5 ring.
+      // Torpedoes are drawn last, always on the centre bearing at launch.
+      d.bar(x,1,1,4,"!");d.bar(x,10,1,5,"!");
+      d.bar(x-1,3,3,1,"!");d.bar(x-1,11,3,1,"!");
+      d.sprite(x-4,5,"...!!!...","..!...!..","!!!...!!!","..!...!..","...!!!...");
       for(const b of shots)d.bar(b.x,b.y,1,2,"a");
-      for(let i=0;i<ammo;i++)d.dot(1+i*2,15,"d");
+      // Keep the rack in one place. During the 2.2 s refill the word
+      // RELOAD and its progress bar occupy the side opposite the sight.
+      if(reload){
+        const left=x<32?40:1;
+        d.bar(left-1,9,25,7,".");
+        for(const [i,glyph] of ["65655","74647","44447","75557","25755","65556"].entries())
+          for(let y=0;y<5;y++)for(let j=0;j<3;j++)
+            if(glyph[y]&(4>>j))d.dot(left+4*i+j,10+y,"b");
+        d.bar(left,15,23,1,"h");d.bar(left,15,23-reload,1,"k");
+      }else{
+        for(let i=0;i<4;i++){
+          const col=rack+3*i;
+          if(i<ammo)d.bar(col,13,1,3,"k");
+          else d.dot(col,15,"i");
+        }
+      }
+    },demo(){
+      const candidates=[...ships];
+      if(fast)candidates.unshift(fast);
+      let target=32;
+      for(const b of candidates){
+        const lead=b.x+b.v*(b===fast?13:10);
+        if(lead>=4&&lead<=59){target=lead;break;}
+      }
+      const dx=target-x;
+      return (dx<-.9?1:dx>.9?2:0)|(g.t%6===0?16:0);
     }};
   }
 
@@ -1525,7 +1981,7 @@ const Arcade=(()=>{
   const looks=["LED","Glow","Trails","Trails+"];
   const scored={pixout:"brick",pixteroids:"boom",invaders:"boom",pixwar:"boom",seapix:"boom",
     pixlaga:"boom",pixotron:"boom",pixfight:"boom",pixcus:"pop",lunar:"bonus",pixix:"bonus",pixile:"boom"};
-  const musical=new Set(["pixong","pixout","pixcus","pixman","pixlaga","invaders","pixix","pixade","pixfight","pixotron","pixramble","speed"]);
+  const musical=new Set(["pixong","pixout","pixcus","pixman","pixlaga","invaders","pixix","pixade","pixfight","pixotron","pixramble","speed","pixtris"]);
   // Presentation is separate from the rules. Only vacant LEDs can take a
   // fading trail. Each triple is a cell index, palette character and opacity.
   function cabinet(run){
@@ -1534,12 +1990,15 @@ const Arcade=(()=>{
     const glow=new Map();
     function fade(s,mode){
       const now=s.rows.join(""),prev=last.rows.join("");
-      const decay=Math.pow(mode===3 ? .68 : .49,ms/100);
+      // Short persistence preserves hollow windscreens and the dashed line.
+      const decay=Math.pow(id==="speed"?(mode===3 ? .36 : .22):(mode===3 ? .68 : .49),ms/100);
       const result=[];
       for(let pos=0;pos<1024;pos++){
         if(now[pos]!=="."){glow.delete(pos);continue;}
         const ch=prev[pos];
-        if(id==="seapix"&&ch==="!")continue;
+        if(id==="seapix"&&(ch==="!"||ch==="b"||pos>=13*64&&ch==="k"))continue;
+        if(id==="pixtris"&&(ch==="j"||pos%64<11||pos%64>52))continue;
+        if(id==="pixtcha"&&(ch==="i"||ch==="k"||ch==="@"&&now[pos-1]==="@"&&now[pos+1]==="@"))continue;
         if(id==="pixwar"&&(pos%64<17||!"*!f".includes(ch)&&ch!=="."))continue;
         if(id==="pixman"){
           const x=pos%64,left=now[pos+(x?-1:63)],right=now[pos+(x===63?-63:1)];
@@ -1561,7 +2020,8 @@ const Arcade=(()=>{
       const title=demo>=0&&demo*ms<1600;
       if(title){s.rows=marquee(name);s.detail="Demo "+(entries.indexOf(run.info)+1)+" / "+entries.length+" · "+run.info.year;}
       const clean=!last||last.run!==s.run||last.lives!==s.lives||last.stage!==s.stage||
-        s.state!=="playing"||look!==mode||mode<2||title||wasTitle;
+        s.state!=="playing"||look!==mode||mode<2||title||wasTitle||
+        id==="pixtris"&&(run.cue==="pop"||run.cue==="brick"||run.cue==="tick");
       if(clean){glow.clear();tail=[];}
       else if(!repeat)tail=fade(s,mode);
       let cue="",music="";
@@ -1585,7 +2045,7 @@ const Arcade=(()=>{
       demo++;
       if(demo*ms>=14500)return false;
       if(demo*ms>=1600){
-        run.step(autoplay(id,run.rows(),run.ticks,run.detail));
+        run.step(run.demoInput());
         if(run.state==="lost")return false;
       }
       return true;
@@ -1636,7 +2096,6 @@ const Arcade=(()=>{
       }
       case "pixix":return t%50<15?4:t%50<31?2:t%50<46?8:0;
       case "pixfight":return 16|(t%19<2?(wave(19)?4:8):0);
-      case "seapix":return 16|(wave(20)?2:1);
       case "invaders":case "pixlaga":return 16|(wave(13)?8:4);
       case "pixramble":return 16|buttons.bomb|(t%39<2?4:t%39<4?8:0);
       case "pixteroids":return 16|(t%5?2:4);
@@ -1659,8 +2118,6 @@ const Arcade=(()=>{
         return aim|move;
       }
       case "pixile":return 16|(wave(24)?2:1)|(t%17<2?(wave(17)?4:8):0);
-      case "speed":return (t%19<4?(wave(19)?2:1):0)|(t===5?4:0);
-      case "night":return (t%8<3?(wave(8)?1:2):0)|(wave(14)?4:0);
       case "lunar":return t>=17&&t<19?1:t>=19&&t<25||t>=35&&t<41||t>=60&&t<62||t>=85&&t<90?4:t===25?8:0;
       case "pixman":return [1,4,2,8,2,4,1,8][Math.floor(t/7)%8];
     }

@@ -50,7 +50,10 @@ function render(name,step,frames){
   let prev=null,time=0;
   for(const f of frames){
     const a=base.slice(),data=f.pixels;
-    if(wide)for(let k=0;k<18;k++)rect(a,px+k*43,H-12,37,4,k===f.game?0x63f0c0:0x2a3446);
+    if(wide)for(let k=0;k<titles.length;k++){
+      const left=Math.round(k*64*step/titles.length),right=Math.round((k+1)*64*step/titles.length);
+      rect(a,px+left+2,H-12,right-left-4,4,k===f.game?0x63f0c0:0x2a3446);
+    }
     for(let i=0;i<1024;i++){
       const r=data[3*i],g=data[3*i+1],b=data[3*i+2];
       if(!(r||g||b))continue;
@@ -81,7 +84,7 @@ function render(name,step,frames){
 }
 const reel=[],titles=Arcade.entries;
 const offset=titles.findIndex(t=>t.id==="pixout");
-const cuts={seapix:66,pixwar:12,pixman:20,pixotron:37,lunar:30,pixcus:6,pixout:8,pixix:3,pixile:38,night:17,speed:14,invaders:20};
+const cuts={seapix:69,pixtris:45,pixtcha:68,pixtrack:26,pixwar:12,pixman:20,pixotron:37,lunar:30,pixcus:6,pixout:8,pixix:3,pixile:38,night:17,speed:4,invaders:20};
 let firstTitle;
 for(let i=0;i<titles.length;i++){
   const info=titles[(offset+i)%titles.length],run=Arcade.create(info.id),demo=Arcade.cabinet(run);

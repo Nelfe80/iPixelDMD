@@ -75,15 +75,15 @@ internal sealed partial class ArcadeWindow:Window
         Ui.Dock(banner,Row(language,_attract,_phoneButton,_targets,_connect),System.Windows.Controls.Dock.Right);
         banner.Children.Add(Row(Label("iPixel Arcade",23,0xF4F7FF,true),Label("PixelH",16,0x63F0C0,true),_padLabel));
         Ui.Dock(root,banner);
-        var shelf=new System.Windows.Controls.Primitives.UniformGrid{Rows=2,Margin=new Thickness(0,7,0,6)};
+        var shelf=new System.Windows.Controls.Primitives.UniformGrid{Rows=3,Margin=new Thickness(0,7,0,6)};
         foreach(var title in _engine.Titles)
         {
             _engine.Select(title.Id);
             var shot=_engine.Snapshot().Draw(title);
-            var b=Btn("",()=>Choose(title.Id));b.Height=60;b.Padding=new Thickness(3);
-            var mini=new Image{Source=Leds.Draw(shot,4),Width=90,Height=23};
+            var b=Btn("",()=>Choose(title.Id));b.Height=53;b.Padding=new Thickness(3);
+            var mini=new Image{Source=Leds.Draw(shot,4),Width=84,Height=21};
             var caption=Label(title.Name,13,0xE2ECFA,true);
-            caption.Margin=new Thickness(2,3,2,3);
+            caption.Margin=new Thickness(2,2,2,1);
             var legend=new Viewbox{Child=caption,Stretch=Stretch.Uniform,StretchDirection=StretchDirection.DownOnly,
                 HorizontalAlignment=HorizontalAlignment.Left};
             b.Content=Col(mini,legend);b.ToolTip=title.Goal;
@@ -276,11 +276,12 @@ internal sealed partial class ArcadeWindow:Window
             }
         }finally{_busy=false;}
     }
-    internal void Snapshot(string path,int ticks)
+    internal void Snapshot(string path,int ticks,bool pilot)
     {
         if(ticks<0||ticks>500)throw new ArgumentOutOfRangeException(nameof(ticks));
         for(int i=0;i<ticks;i++){
-            _engine.Step(0);_view=_engine.Snapshot(_look);
+            if(pilot)_engine.PilotStep();else _engine.Step(0);
+            _view=_engine.Snapshot(_look);
         }
         if(ticks>0){
             _leds.Source=Leds.Draw(_view.Draw(_game),12,_look>0);
