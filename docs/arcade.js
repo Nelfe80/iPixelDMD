@@ -8,7 +8,7 @@ const Arcade=(()=>{
     ["pixteroids",1979,"Pixteroids","Break the rocks. Turn with ← →, thrust with ↑ and hold Space to fire.","lrua","Fire",100,space],
     ["night",1976,"Night Pixer","Follow the roadside posts. Steer with ← →, hold ↑ to accelerate or ↓ to brake.","lrud","",90,night],
     ["pixong",1972,"Pixong","Move with ↑ ↓. Each return speeds up the ball. Aim with the tips or swing as you hit. Pass the gate for a bonus.","ud","",85,pixong],
-    ["pixout",1976,"Pixout","Clear six columns of vertical bricks. Move with ↑ ↓. The paddle tips give sharper angles.","ud","",85,pixout],
+    ["pixout",1976,"Pixout","Clear nine columns of vertical bricks. Move with ↑ ↓. The paddle tips give sharper angles.","ud","",85,pixout],
     ["pixwar",1973,"Pix War","Turn with ← → and move with ↑ ↓. Find the dot on the radar and fire down the corridor before the divider lights up.","lruda","Fire",130,corridor],
     ["invaders",1978,"Pix Invaders","Move with ↑ ↓ and fire with Space. Each green bunker blocks three shots from either side.","uda","Fire",100,invaders],
     ["lunar",1979,"Lunar Pixer","Tilt with ← →, thrust with ↑ and level out with ↓. Land upright and gently on the green pad when the light turns green.","lrud","",105,lunar],
@@ -26,7 +26,7 @@ const Arcade=(()=>{
   const vector={"@":white,"#":ice,"*":white,b:white,c:white,d:ice,e:white,f:white,h:"252a34",i:dim,j:dim,k:white};
   const tints={
     pixong:{"@":white,f:white,h:dim,e:ice,"*":white},
-    pixout:{"@":"2a8ad8",a:ice,h:"3777ff",i:"26d4e4",c:"2fa84a",d:"e2d63c",f:"ff8724",b:"e0322a",e:ice,"*":"e8912a"},
+    pixout:{"@":"2a8ad8",a:ice,j:"ff529c",k:"d548ed",g:"8150ff",h:"3777ff",i:"26d4e4",c:"2fa84a",d:"e2d63c",f:"ff8724",b:"e0322a",e:ice,"*":"e8912a"},
     speed:{...vector,"#":white,j:ice,"!":white},night:vector,pixteroids:vector,
     lunar:{...vector,e:"80ffab",b:"ffae4a",k:"bdc9db",j:"656e7d"},
     pixwar:{"@":green,"#":green,c:"32a962",h:"176538",f:green,j:green,i:"55da80","*":green},
@@ -284,10 +284,10 @@ const Arcade=(()=>{
     }};
   }
 
-  // Three layers of vertical bricks. The 2 × 2 ball advances less than one
+  // Nine columns of vertical bricks. The 2 × 2 ball advances less than one
   // pixel per axis per substep, including after the speed has reached its cap.
   function pixout(g,d){
-    const w=2,h=4,colors=["h","i","c","d","f","b"],rows=3,total=rows*colors.length;
+    const w=2,h=4,colors=["j","k","g","h","i","c","d","f","b"],rows=3,total=rows*colors.length;
     let left=5,x=3,y=7,vx=1,vy=.31,bricks=[],serve=0,chain=0,hit=null;
     function build(){
       bricks=seq(total).map(i=>{
@@ -1146,7 +1146,9 @@ const Arcade=(()=>{
           if(next){next.at=bay;next.mode="home";next.ready=g.t+6;}
         }
       }
-      const pace=Math.max(2,4-Math.floor(g.stage/3))+(power?1:0);
+      // Ten ticks per second. Stagger the four ghosts and keep the
+      // pilot faster even at the highest level.
+      const speed=power?3:Math.min(8,5+Math.floor((g.stage-1)/2));
       for(let j=0;j<foes.length;j++){
         const f=foes[j];
         if(f.mode==="waiting")continue;
@@ -1164,7 +1166,7 @@ const Arcade=(()=>{
         }else if(f.mode==="dock"){
           f.at+=64;
           if(f.at===bay){f.mode="home";f.ready=g.t+25;}
-        }else if((g.t+j)%pace===0){
+        }else if((g.t*speed+j*3)%10<speed){
           advanceBot(f);
         }
       }
@@ -1218,7 +1220,9 @@ const Arcade=(()=>{
           draw(f.at,"...","k.k","...");
         }else{
           const c=power&&f.mode==="hunt"?(power<10&&g.t%4<2?"k":"#"):f.ink;
-          draw(f.at,c+c+c,"."+c+".",c+"."+c);
+          draw(f.at,c+c+c,c+c+c,c+"."+c);
+          // Keep the notch dark even while crossing a white dot.
+          d.dot(f.at%64,Math.floor(f.at/64)+1,".");
         }
       }
       if(power)d.bar(0,0,Math.ceil(64*power/powerSteps),1,"c");

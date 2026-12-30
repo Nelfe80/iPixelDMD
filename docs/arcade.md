@@ -40,7 +40,7 @@ Pour régler les LED dans Arcade, activez **Play on panel**, déplacez le curseu
 | [Speed Pix](https://nelfe80.github.io/iPixelDMD/#game=speed) | Évitez les voitures avec ← → et changez de rapport avec ↑ ↓. Visez les losanges. |
 | [Night Pixer](https://nelfe80.github.io/iPixelDMD/#game=night) | Suivez les poteaux en perspective. Maintenez ↑ pour accélérer et ↓ pour freiner dans les courbes. |
 | [Pixong](https://nelfe80.github.io/iPixelDMD/#game=pixong) | Défendez le côté gauche avec ↑ ↓. La balle accélère à chaque renvoi. L’angle dépend de l’arrivée de la balle, du point de contact et du déplacement de la raquette. |
-| [Pixout](https://nelfe80.github.io/iPixelDMD/#game=pixout) | Déplacez la raquette avec ↑ ↓. À droite, six colonnes de trois briques verticales de 2 × 4 LED forment le mur. La dernière brique cassée déclenche le mur suivant. |
+| [Pixout](https://nelfe80.github.io/iPixelDMD/#game=pixout) | Déplacez la raquette avec ↑ ↓. Le mur de droite compte neuf colonnes de trois briques verticales de 2 × 4 LED, soit 27 briques. La dernière brique cassée déclenche le mur suivant. |
 | [Pixteroids](https://nelfe80.github.io/iPixelDMD/#game=pixteroids) | Tournez avec ← → et poussez avec ↑. Tirez sur les roches puis sur les fragments. Les bords communiquent. |
 | [Pix War](https://nelfe80.github.io/iPixelDMD/#game=pixwar) | Le radar de gauche complète la vue du couloir. Tournez avec ← →, avancez ou reculez avec ↑ ↓ et tirez dans l’axe. |
 | [Pix Invaders](https://nelfe80.github.io/iPixelDMD/#game=invaders) | Déplacez-vous avec ↑ ↓ et tirez avec Espace. Les abris verts bloquent vos tirs et ceux de la flotte. Chaque abri disparaît au troisième impact. Visez entre les abris pour les préserver. |
@@ -53,6 +53,10 @@ Pour régler les LED dans Arcade, activez **Play on panel**, déplacez le curseu
 | [Pixix](https://nelfe80.github.io/iPixelDMD/#game=pixix) | Partez du bord avec les flèches. Refermez le trait blanc pour prendre la zone sans tourbillon. Atteignez 75 % pour passer au terrain suivant. |
 | [Pixile Command](https://nelfe80.github.io/iPixelDMD/#game=pixile) | Déplacez le viseur turquoise avec les flèches. Tirez avec Espace ou le bouton **Fire** en anticipant les trajectoires rouges. Défendez les six villes bleues. |
 
+### Le mur de Pixout
+
+![Les neuf colonnes de briques de Pixout](img/pixout.png)
+
 ### Diriger le pilote de Pix-Man
 
 Le pilote est un carré jaune de 3 × 3 LED. Une seule LED s’éteint au milieu du côté où il se dirige. Elle se rallume pour fermer la bouche, puis s’éteint à nouveau tant qu’il avance. Après avoir relâché la touche, il continue jusqu’au mur. Appuyez sur la direction voulue avant un carrefour pour tourner dès le prochain passage disponible. Une nouvelle consigne remplace celle en attente. La direction opposée permet de faire immédiatement demi-tour.
@@ -60,6 +64,8 @@ Le pilote est un carré jaune de 3 × 3 LED. Une seule LED s’éteint au milieu
 Les points blancs jalonnent tous les couloirs, y compris les passages verticaux. Le premier niveau en compte 78. Le score augmente de 10 à chaque ramassage. Ramassez le dernier pour gagner un bonus de 200 points et passer au labyrinthe suivant. Le tunnel du couloir médian relie les bords gauche et droit dans les deux sens. Les poursuivants peuvent aussi l’emprunter.
 
 Les quatre croix clignotantes, une par coin, sont facultatives. Chacune donne quatre secondes pour capturer les poursuivants bleus. Ils ralentissent puis clignotent avant de retrouver leur couleur.
+
+Les fantômes mesurent 3 × 3 LED, avec deux rangées pleines et une LED éteinte entre les pieds. Ils avancent de 5 LED par seconde au premier niveau et gagnent une LED par seconde tous les deux niveaux, jusqu’à 8. Le pilote avance à 10 LED par seconde. Une batterie ralentit les fantômes à 3 LED par seconde pendant quatre secondes.
 
 Pendant **Patrol**, chacun vise son coin. Pendant **Chase**, le rouge vous suit, le rose anticipe votre progression, le turquoise essaie de couper votre route selon la position du rouge et l’orange s’éloigne quand vous êtes proche.
 

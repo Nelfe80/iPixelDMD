@@ -46,10 +46,11 @@ for(const info of Arcade.entries){
   const rows=g.rows();check(rows);distinct.add(rows.join(""));
   const walls=info.id==="pixman"?rows.map(row=>[...row].map(c=>"hj".includes(c))):null;
   for(const v of Object.values(info.colors))assert.match(v,/^[0-9a-f]{6}$/i);
+  if(info.id==="pixout")assert.equal(g.detail,"Bricks 27 / 27 · Combo 0");
   if(info.id==="pixout")for(const [y,row] of rows.entries()){
-    const layer=y%5?"hh.ii.cc.dd.ff.bb":".................";
-    assert.equal(row.slice(47),layer);
-    assert.doesNotMatch(row.slice(0,47),/[hicdfb]/);
+    const layer=y%5?"jj.kk.gg.hh.ii.cc.dd.ff.bb":".".repeat(26);
+    assert.equal(row.slice(38),layer);
+    assert.doesNotMatch(row.slice(0,38),/[jkghicdfb]/);
   }
   const idle=Arcade.create(info.id);
   for(let n=0;n<5000&&idle.state==="playing";n++)idle.step(0);
@@ -155,16 +156,21 @@ function testPen(){
   const g=Arcade.create("pixman");
   const until=(game,t)=>{for(let i=game.ticks;i<t;i++)game.step(0);};
   const inside=game=>game.rows().slice(6,9).map(row=>row.slice(30,35));
-  assert.deepEqual(inside(g),["h!!!h","h.!.h","h!.!h"]);
+  assert.deepEqual(inside(g),["h!!!h","h!!!h","h!.!h"]);
   assert.equal(g.rows()[5].slice(30,35),"hccch");
   assert.equal(g.rows()[9].slice(30,35),"hhhhh");
   assert.doesNotMatch(g.rows().join(""),/[bf@]/);
   until(g,7);
-  assert.equal(g.rows()[5].slice(31,34),".!.");
+  assert.equal(g.rows()[5].slice(31,34),"!!!");
   until(g,10);
   assert.equal(g.rows()[2][32],"!");
   assert.equal(g.rows()[5].slice(31,34),"ccc");
   assert.deepEqual(inside(g),["h...h","h...h","h...h"]);
+  for(let t=10;t<=20;t++){
+    until(g,t);
+    const x=32+Math.floor((t-10)/2);
+    assert.deepEqual(g.rows().slice(1,4).map(row=>row.slice(x-1,x+2)),["!!!","!!!","!.!"]);
+  }
 
   // Collect the battery, then try to turn into the single bay. The
   // direction stays buffered until the passage on its right.
@@ -180,26 +186,27 @@ function testPen(){
   until(bypass,46);
   assert.deepEqual(pilot(bypass.rows()),{x:36,y:3,shape:["***","*a*","*.*"]});
 
-  // Keep going straight to catch the first bot. Its return and 2.5 s
+  // Turn down at x=28 to intercept the faster bot. Its return and 2.5 s
   // recovery must finish before the next bot can occupy the same bay.
-  const chase=approachGate(34);
+  const chase=approachGate(37);
+  chase.step(8);
   const score=chase.score;
-  until(chase,35);
-  assert.equal(chase.score,score+75);
-  until(chase,37);
-  assert.ok(chase.rows()[3].includes("k.k"));
   until(chase,39);
+  assert.equal(chase.score,score+75);
+  until(chase,43);
+  assert.ok(chase.rows()[3].includes("k.k"));
+  until(chase,45);
   assert.equal(chase.rows()[5].slice(31,34),"k.k");
-  until(chase,41);
-  for(let t=41;t<66;t++){
-    assert.deepEqual(inside(chase),["h!!!h","h.!.h","h!.!h"]);
+  until(chase,47);
+  for(let t=47;t<72;t++){
+    assert.deepEqual(inside(chase),["h!!!h","h!!!h","h!.!h"]);
     assert.doesNotMatch(chase.rows().join(""),/[bf@]/);
     chase.step(0);
   }
-  until(chase,70);
+  until(chase,76);
   assert.deepEqual(inside(chase),["h...h","h...h","h...h"]);
   chase.step(0);
-  assert.deepEqual(inside(chase),["hfffh","h.f.h","hf.fh"]);
+  assert.deepEqual(inside(chase),["hfffh","hfffh","hf.fh"]);
   assert.equal(chase.lives,3);
 }
 function testBunkers(){
