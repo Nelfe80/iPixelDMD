@@ -44,12 +44,22 @@ Pour régler les LED dans Arcade, activez **Play on panel**, déplacez le curseu
 | [Pixteroids](https://nelfe80.github.io/iPixelDMD/#game=pixteroids) | Tournez avec ← → et poussez avec ↑. Tirez sur les roches puis sur les fragments. Les bords communiquent. |
 | [Pix War](https://nelfe80.github.io/iPixelDMD/#game=pixwar) | Le radar de gauche complète la vue du couloir. Tournez avec ← →, avancez ou reculez avec ↑ ↓ et tirez dans l’axe. |
 | [Pix Invaders](https://nelfe80.github.io/iPixelDMD/#game=invaders) | Montez ou descendez à gauche, tirez vers la droite. Les abris verts se détériorent après chaque impact. |
-| [Lunar Pixer](https://nelfe80.github.io/iPixelDMD/#game=lunar) | Corrigez la dérive avec ← → et ralentissez la chute avec ↑. Les deux pieds doivent se poser entre les repères à faible vitesse. |
-| [Pix-Man](https://nelfe80.github.io/iPixelDMD/#game=pixman) | Déplacez le pilote jaune de 3 × 3 sur les quatre pistes. Une batterie permet de renverser la poursuite pendant quatre secondes. |
+| [Lunar Pixer](https://nelfe80.github.io/iPixelDMD/#game=lunar) | Inclinez le module avec ← →. Poussez avec ↑ et redressez-le avec ↓. Posez-vous à la verticale sur la zone verte. |
+| [Pix-Man](https://nelfe80.github.io/iPixelDMD/#game=pixman) | Un seul appui lance le pilote jaune dans les couloirs. Anticipez les virages et ramassez les 15 éclats. Une batterie permet de renverser la poursuite pendant quatre secondes. |
 | [Sea Pix](https://nelfe80.github.io/iPixelDMD/#game=seapix) | Déplacez le sous-marin avec ← →. Visez devant les navires. Évitez les mines et anticipez le rechargement après quatre torpilles. |
 | [Pixade](https://nelfe80.github.io/iPixelDMD/#game=pixade) | Pilotez la trace vert clair avec les flèches pour enfermer le rival sans toucher un mur. |
 | [Pixlaga](https://nelfe80.github.io/iPixelDMD/#game=pixlaga) | Esquivez les piqués avec ↑ ↓, touchez deux fois le chef vert et récupérez l’allié bleu pour doubler le tir. |
 | [Pixotron](https://nelfe80.github.io/iPixelDMD/#game=pixotron) | Marchez avec les flèches, visez avec ZQSD ou WASD et sauvez les silhouettes roses. Sans visée manuelle, le tir cible le robot le plus proche. |
+
+### Diriger le pilote de Pix-Man
+
+La pointe du pilote jaune de 3 × 3 indique son sens de déplacement. Après avoir relâché la touche, il continue jusqu’au mur. Appuyez sur la direction voulue avant un carrefour pour tourner dès le prochain passage disponible. Une nouvelle consigne remplace celle en attente. La direction opposée permet de faire immédiatement demi-tour.
+
+### Piloter Lunar Pixer
+
+Chaque pas de rotation ajoute 15° à gauche ou à droite, jusqu’à 60°. Relâchez la touche pour conserver l’inclinaison. Le repère en haut au centre indique l’angle. Seule la poussée consomme du carburant. Pour freiner une dérive vers la droite, inclinez le module vers la gauche, donnez une brève impulsion avec ↑ puis redressez le module avec ↓. L’inertie persiste. Le voyant en haut à droite devient vert quand l’angle, la dérive et la vitesse de descente permettent de se poser. Les deux pieds doivent atteindre la piste verte.
+
+### Affichage
 
 Le format logique commun est de 64 colonnes sur 16 lignes. Les raquettes de Pixong et Pixout mesurent 2 × 6 LED et leur balle 2 × 2. La suite Windows redimensionne ce plateau à la surface du mur avant la découpe. Un mur 128 × 32 double les deux axes. Un rapport différent étire le dessin. Les cases absentes d’un mur irrégulier créent des zones invisibles. Le débit réel et la latence dépendent du Bluetooth. La dernière image disponible remplace les images en attente.
 

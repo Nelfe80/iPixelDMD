@@ -11,8 +11,8 @@ const Arcade=(()=>{
     ["pixout",1976,"Pixout","Break through all three layers. Move with ↑ ↓. The paddle tips give sharper angles.","ud","",85,pixout],
     ["pixwar",1973,"Pix War","Turn with ← → and move with ↑ ↓. Find the dot on the radar and fire down the corridor before the divider lights up.","lruda","Fire",130,corridor],
     ["invaders",1978,"Pix Invaders","Guard the left side. Move with ↑ ↓ and fire with Space. A green bunker absorbs three shots.","uda","Fire",100,invaders],
-    ["lunar",1979,"Lunar Pixer","Land both feet between the markers. Hold ↑ to slow your descent, use ← → to correct drift. Watch the top right light.","lru","",105,lunar],
-    ["pixman",1980,"Pix-Man","Guide the yellow pilot along the tracks. Pick up all the peach sparks. A pulsing battery turns the chase around for 4 s.","lrud","",160,rails],
+    ["lunar",1979,"Lunar Pixer","Tilt with ← →, thrust with ↑ and level out with ↓. Land upright and gently on the green pad when the light turns green.","lrud","",105,lunar],
+    ["pixman",1980,"Pix-Man","Tap a direction to keep moving. Turn early to take the next opening. Collect the sparks and use batteries to chase enemies for 4 s.","lrud","",100,maze],
     ["seapix",1976,"Sea Pix","Lead the convoy with ← →. Fire with Space. Avoid the mines. Four tubes, then reload. Each escaped ship costs one life.","lra","Fire",100,sea],
     ["pixade",1976,"Pixade","Steer the bright green trail with the arrows. Trap your rival without crossing a wall or either trail.","lrud","",135,trails],
     ["pixlaga",1981,"Pixlaga","Dodge diving squadrons with ↑ ↓. Hit the green carrier twice and catch the blue wing for twin fire.","uda","Fire",100,squad],
@@ -25,10 +25,11 @@ const Arcade=(()=>{
   const tints={
     pixong:{"@":white,f:white,h:dim,e:ice,"*":white},
     pixout:{"@":"2a8ad8",a:ice,d:"e2d63c",c:"2fa84a",b:"e0322a",e:ice,"*":"e8912a"},
-    speed:{...vector,"#":white,j:ice,"!":white},night:vector,pixteroids:vector,lunar:{...vector,e:"80ffab"},
+    speed:{...vector,"#":white,j:ice,"!":white},night:vector,pixteroids:vector,
+    lunar:{...vector,e:"80ffab",b:"ffae4a",k:"bdc9db",j:"656e7d"},
     pixwar:{"@":green,"#":green,c:"32a962",h:"176538",f:green,j:green,i:"55da80","*":green},
     invaders:{b:white,f:white,c:white,"@":"3dff5a",i:"3dff5a",e:"3dff5a","*":white},
-    pixman:{"*":"ffff20",d:"ffc0a8",h:"2038ff",c:"ffc0a8",f:white,"!":"ff4040"},
+    pixman:{"#":"53d8ff","*":"ffff20",d:"ffc0a8",h:"2038ff",j:"0c1866",c:"ffc0a8",f:white,"!":"ff4040"},
     seapix:{d:blue,i:"3975c9"},pixade:{e:"4dff5a",i:"1c9a35",h:"19642c"},
     pixlaga:{f:"ff9ad0","#":"4080ff","!":"ff4040"},pixotron:{f:"ff40ff","!":"ff3030",e:"40ff40",d:"40ffff","*":"ffff40"}
   };
@@ -383,44 +384,67 @@ const Arcade=(()=>{
   }
 
   function lunar(g,d){
-    let x,y,vx,vy,pad,width,fuel,terrain,thrust,landed=0,retry=0;
-    const gentle=()=>abs(vx)<=.4&&vy<=.30;
+    let x,y,vx,vy,pad,width,fuel,terrain,thrust,tilt,landed=0,retry=0;
+    // The white nose, cabin and landing legs rotate around the same point
+    // as the thrust vector. Bound the hull by its actual lit pixels.
+    const hull=[[0,-2,"a"],[-1,-1,"@"],[1,-1,"@"],[-1,0,"@"],[0,0,"@"],[1,0,"@"],[-2,1,"k"],[2,1,"k"]];
+    const poses=seq(9).map(i=>{
+      const angle=(i-4)*Math.PI/12,s=Math.sin(angle),c=Math.cos(angle);
+      const nearest=n=>sign(n)*Math.floor(abs(n)+.500001);
+      const rotate=(u,v,color)=>[nearest(c*u-s*v),nearest(s*u+c*v),color];
+      return {s,c,body:hull.map(([u,v,color])=>rotate(u,v,color)),jet:[rotate(0,2,"b"),rotate(0,3,"b")]};
+    });
+    const gentle=()=>tilt===0&&abs(vx)<=.28&&vy<=.27;
+    function stats(){
+      const angle=tilt===0?"Upright":abs(tilt)*15+"° "+(tilt<0?"L":"R");
+      g.detail="Fuel "+fuel+" · "+angle+" · "+(abs(vx)>.28?"Drift "+(vx<0?"←":"→"):vy>.27?"Brake":tilt?"Level out":"Safe");
+    }
     function site(){
       const east=g.stage%2===1;
-      x=east?9:54;y=3;vx=east?.49:-.49;vy=0;
+      x=east?9:54;y=3;vx=east?.38:-.38;vy=0;tilt=0;
       pad=east?36+g.rand(17):11+g.rand(17);width=Math.max(3,6-Math.floor(g.stage/3));
       const phase=g.rand(32);
       terrain=seq(64).map(i=>abs(i-pad)<=width?14:clamp(round(12+1.5*Math.sin(i*.41+phase)+Math.sin(i*.83)),10,15));
-      fuel=Math.max(22,42-g.stage);thrust=false;
-      g.detail="Fuel "+fuel;
+      fuel=Math.max(28,44-g.stage);thrust=false;stats();
     }
     site();
     return {tick(k){
       if(landed){if(--landed===0){g.stage++;site();}return;}
       if(retry){if(--retry===0)site();return;}
+      if(k.y>0)tilt=0;
+      else tilt=clamp(tilt+k.x,-4,4);
+      const pose=poses[tilt+4];
       thrust=k.y<0&&fuel>0;
+      const force=thrust?.044:0;
       if(thrust)fuel--;
-      vx=clamp(vx*.994+k.x*.066,-1.1,1.1);
-      vy=clamp(vy+.012+Math.min(.006,g.stage*.00045)-(thrust?.039:0),-.4,.66);
-      x=clamp(x+vx,2,61);y=Math.max(2,y+vy);if(y===2)vy=Math.max(0,vy);
-      g.detail="Fuel "+fuel+" · "+(gentle()?"Safe speed":abs(vx)>.40?"Correct drift":"Slow down");
-      const ground=Math.min(...terrain.slice(round(x)-2,round(x)+3));
-      if(y+2>=ground){
-        if(abs(round(x)-pad)+2<=width&&gentle()){
-          landed=13;g.score+=100+fuel*5;g.detail="Touchdown!";y=ground-2;
+      vx=clamp(vx+force*pose.s,-1.1,1.1);
+      vy=clamp(vy+.0095+Math.min(.004,g.stage*.0003)-force*pose.c,-.4,.66);
+      x+=vx;y+=vy;
+      if(x<2||x>61){x=clamp(x,2,61);vx=0;}
+      if(y<3){y=3;vy=0;}
+      stats();
+      const cx=round(x),cy=round(y);
+      if(pose.body.some(([dx,dy])=>cy+dy>=terrain[cx+dx])){
+        if(abs(cx-pad)+2<=width&&gentle()){
+          landed=13;g.score+=100+fuel*5;g.detail="Touchdown!";y=12;
         }else{g.crash();retry=10;g.detail="Crash · Retry";}
       }
     },draw(){
       d.stars();
-      for(let i=0;i<64;i++){
-        if(i>0)d.line(i-1,terrain[i-1],i,terrain[i],"k");
-        d.dot(i,terrain[i],abs(i-pad)<=width?"e":"c");
-      }
+      for(let i=1;i<64;i++)d.line(i-1,terrain[i-1],i,terrain[i],"k");
+      d.bar(pad-width,14,2*width+1,1,"e");
       d.bar(1,0,Math.ceil(fuel/2),1,fuel<8?"!":"d");d.bar(59,0,4,1,gentle()?"e":"!");
-      if(thrust&&!landed&&!retry)d.dot(x,y+2,"b");
-      if(retry)d.sprite(x-2,y-2,"!.b.!","..*..","b*a*b","..*..","!.b.!");
-      else d.sprite(x-2,y-1,"..a..",".@@@.","@...@");
+      for(let i=-4;i<=4;i++)d.dot(32+i*2,0,i===0?"k":"h");
+      d.dot(32+tilt*2,0,tilt?"b":"e");
       d.dot(pad-width,13,"*");d.dot(pad+width,13,"*");
+      if(retry)d.sprite(x-2,y-2,"!.b.!","..*..","b*a*b","..*..","!.b.!");
+      else{
+        const pose=poses[tilt+4];
+        if(thrust&&!landed)for(const [dx,dy,c] of pose.jet){
+          if(round(y)+dy<terrain[round(x)+dx])d.dot(x+dx,y+dy,c);
+        }
+        for(const [dx,dy,c] of pose.body)d.dot(x+dx,y+dy,c);
+      }
     }};
   }
 
@@ -747,69 +771,120 @@ const Arcade=(()=>{
     }};
   }
 
-  // A new connected rail network per lap. Horizontal tracks remain intact,
-  // and every pair of adjacent tracks has at least four vertical links.
-  function rails(g,d){
-    const px=i=>2+4*(i%16),py=i=>2+4*Math.floor(i/16);
-    let links,shards,cells,p,foes,power,pending=0;
+  // Carve three-pixel-wide passages around a one-pixel centreline. Every
+  // legal centre has a full 3 × 3 footprint, even at bends and junctions.
+  function maze(g,d){
+    const xs=[2,8,14,20,26,32,38,44,50,56,61],ys=[2,7,13];
+    const pos=(col,row)=>ys[row]*64+xs[col],start=pos(1,1);
+    const directions=[-1,1,-64,64];
+    const heading={1:["**.",".a*","**."],"-1":[".**","*a.",".**"],
+      64:["*.*","*a*",".*."],"-64":[".*.","*a*","*.*"]};
+    const powerSteps=Math.round(4000/entries.find(e=>e.id===g.id).ms);
+    const open=new Set(),floor=new Set(),links=new Map(),walls=[];
+    let p,dir,turn,foes,shards,cells,power,pending=0;
+    function carve(a,b){
+      const step=b-a>10?64:1;
+      for(let i=a;i<=b;i+=step){
+        open.add(i);
+        for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)floor.add(i+64*dy+dx);
+      }
+    }
+    function reset(){
+      p=start;dir=1;turn=0;
+      foes=[pos(10,0),pos(10,2),pos(8,1),pos(6,0)].slice(0,Math.min(4,2+Math.floor(g.stage/3)));
+    }
     function lap(){
-      links=seq(64).map(()=>[]);shards=[];foes=[];p=16;power=0;
-      for(let i=0;i<64;i++){
-        function link(j){links[i].push(j);links[j].push(i);}
-        if(i%16!==15)link(i+1);
-        if(i<48&&((i+g.stage+Math.floor(i/16))%4===0||g.rand(5)===0))link(i+16);
+      open.clear();floor.clear();links.clear();walls.length=0;
+      const flipX=(g.stage-1)&1,flipY=(g.stage-1)&2;
+      const gaps=[[5],[3,7],[6]],gates=[[0,2,3,5,6,8,10],[0,2,4,6,7,9,10]];
+      for(let row=0;row<3;row++){
+        for(let col=0;col<10;col++){
+          if(!gaps[flipY?2-row:row].includes(flipX?9-col:col))carve(pos(col,row),pos(col+1,row));
+        }
       }
-      cells=[3,60];
-      while(shards.length<12){
-        const i=g.rand(64);
-        if(i!==p&&!cells.includes(i)&&!shards.includes(i))shards.push(i);
+      for(let row=0;row<2;row++)for(const col of gates[flipY?1-row:row]){
+        const x=flipX?10-col:col;
+        carve(pos(x,row),pos(x,row+1));
       }
-      foes=[15,47,63,31].slice(0,Math.min(4,2+Math.floor(g.stage/3)));
-      g.detail="12 sparks";
+      for(const i of open)links.set(i,directions.filter(v=>open.has(i+v)).map(v=>i+v));
+      for(let i=0;i<1024;i++){
+        if(floor.has(i))continue;
+        const edge=i<64||i>=960||i%64===0||i%64===63;
+        const outline=edge||directions.some(v=>floor.has(i+v));
+        walls.push({x:i%64,y:Math.floor(i/64),color:outline?"h":"j"});
+      }
+      reset();power=0;
+      cells=new Set([pos(0,0),pos(9,2)]);
+      shards=new Set();
+      for(let row=0;row<3;row++){
+        const spots=xs.map((_,col)=>pos(col,row)).filter(i=>i!==p&&!foes.includes(i)&&!cells.has(i));
+        for(let n=0;n<5;n++)shards.add(spots.splice(g.rand(spots.length),1)[0]);
+      }
+      stats();
+    }
+    function stats(){
+      g.detail=shards.size+" spark"+(shards.size===1?"":"s")+
+        (power?" · Power "+Math.ceil(4*power/powerSteps)+" s":"");
     }
     function distances(){
-      const dist=Array(64).fill(1000),q=[p];dist[p]=0;
-      for(let i=0;i<q.length;i++)for(const n of links[q[i]]){
-        if(dist[n]===1000){dist[n]=dist[q[i]]+1;q.push(n);}
+      const dist=new Map([[p,0]]),q=[p];
+      for(let i=0;i<q.length;i++)for(const n of links.get(q[i])){
+        if(!dist.has(n)){dist.set(n,dist.get(q[i])+1);q.push(n);}
       }
       return dist;
     }
     function encounter(){
-      for(let i=0;i<foes.length;i++){
-        if(foes[i]!==p)continue;
-        if(power){g.score+=75;foes[i]=p%16<8?15:48;}
-        else if(g.crash()){p=16;foes=foes.map((_,j)=>15+j*16);return;}
+      for(let j=0;j<foes.length;j++){
+        const f=foes[j];
+        if(abs(f%64-p%64)+abs(Math.floor(f/64)-Math.floor(p/64))>2)continue;
+        if(power){g.score+=75;foes[j]=pos(p%64<32?10:0,j%3);}
+        else if(g.crash()){reset();return true;}
       }
+      return false;
     }
     lap();
     return {tick(k){
       if(pending){if(--pending===0){g.stage++;lap();}return;}
       if(power)power--;
-      const vertical=p+16*k.y,horizontal=p+k.x;
-      if(k.y&&links[p].includes(vertical))p=vertical;
-      else if(k.x&&links[p].includes(horizontal))p=horizontal;
-      if(shards.includes(p)){shards.splice(shards.indexOf(p),1);g.score+=10;}
-      if(cells.includes(p)){cells.splice(cells.indexOf(p),1);power=25;g.score+=20;}
-      if(!shards.length){g.score+=200;pending=8;g.detail="New grid";return;}
-      encounter();
-      const dist=distances();
-      for(let j=0;j<foes.length;j++){
-        if((g.t+j)%Math.max(2,4-Math.floor(g.stage/3)))continue;
-        const moves=links[foes[j]].slice().sort((a,b)=>(dist[a]-dist[b])*(power?-1:1));
-        foes[j]=!power&&g.rand(5)===0?moves[g.rand(moves.length)]:moves[0];
+      // A new turn replaces the buffered one. A held key does not override
+      // the most recent tap. A reversal can be made between junctions.
+      const input=k.pressed&15;
+      if(input){
+        const requested=directions.filter((v,i)=>input&(1<<i));
+        turn=requested.find(v=>abs(v)!==abs(dir))||requested[0];
       }
-      encounter();
-      g.detail=shards.length+" spark"+(shards.length>1?"s":"")+(power?" · Power "+Math.ceil(power*.16)+" s":"");
+      if(turn&&open.has(p+turn)){dir=turn;turn=0;}
+      if(open.has(p+dir))p+=dir;
+      if(shards.delete(p))g.score+=10;
+      if(cells.delete(p)){power=powerSteps;g.score+=20;}
+      if(!shards.size){g.score+=200;pending=10;g.detail="New maze";return;}
+      if(encounter()){stats();return;}
+      const pace=Math.max(2,4-Math.floor(g.stage/3));
+      const moving=foes.map((_,j)=>(g.t+j)%pace===0);
+      if(moving.some(Boolean)){
+        const dist=distances();
+        for(let j=0;j<foes.length;j++){
+          if(!moving[j])continue;
+          const moves=links.get(foes[j]).filter(i=>!foes.includes(i));
+          if(!moves.length)continue;
+          moves.sort((a,b)=>(dist.get(a)-dist.get(b))*(power?-1:1));
+          foes[j]=!power&&moves.length>2&&g.rand(5)===0?moves[g.rand(moves.length)]:moves[0];
+        }
+        encounter();
+      }
+      stats();
     },draw(){
-      for(let i=0;i<64;i++)for(const n of links[i])if(i<n)d.line(px(i),py(i),px(n),py(n),pending?"i":"h");
-      for(const i of shards)d.dot(px(i),py(i),"d");
-      for(const i of cells)d.sprite(px(i)-1,py(i)-1,".c.",g.t%6<3?"cfc":"ccc",".c.");
+      const draw=(i,...shape)=>d.sprite(i%64-1,Math.floor(i/64)-1,...shape);
+      for(const wall of walls)d.dot(wall.x,wall.y,pending?"i":wall.color);
+      for(const i of shards)d.dot(i%64,Math.floor(i/64),"d");
+      for(const i of cells)draw(i,".c.",g.t%6<3?"cfc":"ccc",".c.");
       for(const i of foes){
-        const c=power?"#":"!";
-        d.sprite(px(i)-1,py(i)-1,c+"."+c,"."+c+".",c+"."+c);
+        const c=power?(power<10&&g.t%4<2?"f":"#"):"!";
+        draw(i,c+"."+c,"."+c+".",c+"."+c);
       }
-      if(power)d.bar(0,0,power,1,"c");
-      d.sprite(px(p)-1,py(p)-1,"***","*a*","*.*");
+      if(power)d.bar(0,0,Math.ceil(64*power/powerSteps),1,"c");
+      d.bar(p%64-1,Math.floor(p/64)-1,3,3,".");
+      draw(p,...heading[dir]);
     }};
   }
   return {entries,create,buttons};

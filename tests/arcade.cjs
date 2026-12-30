@@ -31,6 +31,7 @@ function court(id){
 for(const info of Arcade.entries){
   const g=Arcade.create(info.id);
   const rows=g.rows();check(rows);distinct.add(rows.join(""));
+  const walls=info.id==="pixman"?rows.map(row=>[...row].map(c=>"hj".includes(c))):null;
   for(const v of Object.values(info.colors))assert.match(v,/^[0-9a-f]{6}$/i);
   if(info.id==="pixout")for(const c of "dcb")assert.equal(rows.join("").split(c).length-1,5*4*2);
   const idle=Arcade.create(info.id);
@@ -45,7 +46,15 @@ for(const info of Arcade.entries){
   for(let t=0;t<1200&&g.state==="playing";t++){
     let mask=t%32;
     if(info.id==="invaders")mask=16+(t%26<13?8:4);
-    if(info.id==="pixman")mask=rails(g.rows());
+    if(info.id==="pixman"){
+      const frame=g.rows(),at=pilot(frame);
+      if(g.stage===1&&at){
+        for(let y=at.y-1;y<=at.y+1;y++)for(let x=at.x-1;x<=at.x+1;x++)
+          assert.equal(walls[y][x],false,"Pilot crosses a wall");
+      }
+      mask=throughMaze(frame);
+    }
+    if(info.id==="lunar")mask=approach(t);
     g.step(mask);
     if(t%10===0)check(g.rows());
   }
@@ -53,22 +62,83 @@ for(const info of Arcade.entries){
   if(info.id!=="pixade")assert.ok(g.stage>1,info.name);
   console.log(info.id,g.ticks,g.score,g.stage,g.lives);
 }
-function rails(rows){
-  const x=i=>2+4*(i%16),y=i=>2+4*Math.floor(i/16);
-  const cell=i=>rows[y(i)][x(i)];
-  let p=Array.from({length:64},(_,i)=>i).find(i=>cell(i)==="a");
-  if(p===undefined)return 0;
-  const q=[p],first={[p]:0};
+function pilot(rows){
+  const y=rows.findIndex(row=>row.includes("a"));
+  if(y===-1)return null;
+  const x=rows[y].indexOf("a");
+  return {x,y,shape:rows.slice(y-1,y+2).map(row=>row.slice(x-1,x+2))};
+}
+function testTurns(){
+  const g=Arcade.create("pixman");
+  const frame=()=>pilot(g.rows());
+  const advance=(...keys)=>keys.forEach(key=>g.step(key));
+  advance(2,0);
+  assert.deepEqual(frame(),{x:10,y:7,shape:["**.",".a*","**."]});
+  advance(4,0,0,0);
+  assert.equal(frame().x,14);
+  assert.equal(frame().y,7);
+  advance(0);
+  assert.deepEqual(frame(),{x:14,y:6,shape:[".*.","*a*","*.*"]});
+  advance(0,0,0,0,0,0);
+  assert.equal(frame().y,2); // stopped at the wall, still facing up
+  advance(8);
+  assert.deepEqual(frame(),{x:14,y:3,shape:["*.*","*a*",".*."]});
+  advance(1,0,0,0,0);
+  assert.deepEqual(frame(),{x:13,y:7,shape:[".**","*a.",".**"]});
+  advance(2,0);
+  assert.equal(frame().x,15); // immediate U-turn
+  const another=Arcade.create("pixman");
+  for(const key of [2,0,4,0,8,0,0])another.step(key);
+  assert.equal(pilot(another.rows()).y,8); // last request takes priority
+}
+function testLander(){
+  const a=Arcade.create("lunar"),b=Arcade.create("lunar");
+  const nose=g=>g.rows().find(r=>r.includes("a")).indexOf("a");
+  for(let n=0;n<8;n++){a.step(n<2?1:0);b.step(n<2?2:0);}
+  assert.match(a.detail,/30° L/);assert.match(b.detail,/30° R/);
+  assert.ok(nose(a)<nose(b));
+  a.step(8);b.step(8);
+  assert.deepEqual(a.rows(),b.rows()); // rotating alone adds no sideways acceleration
+  for(let n=0;n<12;n++){a.step(1);b.step(2);}
+  assert.match(a.detail,/60° L/);assert.match(b.detail,/60° R/);
+  for(let n=0;n<7;n++){a.step(4);b.step(4);}
+  a.step(8);b.step(8);
+  assert.ok(nose(b)-nose(a)>=2);
+  assert.ok(a.rows()[14].includes("eeeeeeeeeeeee"));
+  const level=Arcade.create("lunar"),tilted=Arcade.create("lunar");
+  for(let t=0;t<104;t++){
+    level.step(approach(t));
+    tilted.step(t===99?1:approach(t));
+  }
+  assert.equal(level.detail,"Touchdown!");
+  assert.equal(level.lives,3);
+  assert.equal(tilted.lives,2); // same speed and position, tilted at contact
+  assert.equal(tilted.score,0);
+}
+function approach(t){
+  if(t===17||t===18)return 1;
+  if(t===25)return 8;
+  return (t>=19&&t<25)||(t>=35&&t<41)||(t>=60&&t<62)||(t>=85&&t<90)?4:0;
+}
+// Drive using only the visible 3 × 3 clearance, not the game's internal map.
+function throughMaze(rows){
+  const player=pilot(rows);
+  if(!player)return 0;
+  const {x,y}=player;
+  if(rows[0].includes("i")||![2,7,13].includes(y)||(![2,8,14,20,26,32,38,44,50,56,61].includes(x)))return 0;
+  const screen=rows.join(""),p=y*64+x,q=[p],first={[p]:0};
   for(let i=0;i<q.length;i++){
     const n=q[i];
-    if(cell(n)==="d"||cell(n)==="f")return first[n];
-    for(const [delta,dir] of [[-1,1],[1,2],[-16,4],[16,8]]){
+    if(screen[n]==="d"||screen[n]==="f")return first[n];
+    for(const [delta,dir] of [[-1,1],[1,2],[-64,4],[64,8]]){
       const b=n+delta;
-      if(b<0||b>63||b in first||Math.abs(x(n)-x(b))>4)continue;
-      if(rows[(y(n)+y(b))/2][(x(n)+x(b))/2]!=="h"||cell(b)==="!")continue;
+      if(b in first||b<128||b>=896||b%64<2||b%64>61)continue;
+      if([-65,-64,-63,-1,0,1,63,64,65].some(o=>"hj!".includes(screen[b+o])))continue;
       first[b]=first[n]||dir;q.push(b);
     }
   }
   return 0;
 }
+testTurns();
+testLander();
 assert.equal(distinct.size,Arcade.entries.length);
