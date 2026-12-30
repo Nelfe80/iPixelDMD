@@ -4,7 +4,7 @@
 
 **[▶ Play the arcade tour](https://nelfe80.github.io/iPixelDMD/?v=0.1.7#game=attract)** · [Open the web console](https://nelfe80.github.io/iPixelDMD/?v=0.1.7) · [Windows installer](https://github.com/Nelfe80/iPixelDMD/releases/latest/download/iPixelDMD-Setup.exe) · [Portable ZIP](https://github.com/Nelfe80/iPixelDMD/releases/latest/download/iPixelDMD-win-x64.zip) · [Chrome extension](https://github.com/Nelfe80/iPixelDMD/releases/latest/download/iPixel-Chrome.zip)
 
-Turn a **64 × 16 iPixel Color** panel into an arcade, a pinball display or a live scoreboard. USB supplies power. Bluetooth LE carries the pictures. You can try every game in your browser before connecting a panel.
+Turn a **64 × 16 iPixel Color** (Action Led Flexible Fun Screen DMD - B.K. Light LED Pixel Panel - Briloner LED Display Panel - ACT1026 iPixel Color) panel into an arcade, a pinball display or a live scoreboard. USB supplies power. Bluetooth LE carries the pictures. You can try every game in your browser before connecting a panel.
 
 ## From this page to your LEDs
 
