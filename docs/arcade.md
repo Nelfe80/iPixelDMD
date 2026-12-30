@@ -40,10 +40,10 @@ Pour régler les LED dans Arcade, activez **Play on panel**, déplacez le curseu
 | [Speed Pix](https://nelfe80.github.io/iPixelDMD/#game=speed) | Évitez les voitures avec ← → et changez de rapport avec ↑ ↓. Visez les losanges. |
 | [Night Pixer](https://nelfe80.github.io/iPixelDMD/#game=night) | Suivez les poteaux en perspective. Maintenez ↑ pour accélérer et ↓ pour freiner dans les courbes. |
 | [Pixong](https://nelfe80.github.io/iPixelDMD/#game=pixong) | Défendez le côté gauche avec ↑ ↓ face au robot. Les extrémités de la raquette accentuent l’angle du renvoi. |
-| [Pixout](https://nelfe80.github.io/iPixelDMD/#game=pixout) | Utilisez ↑ ↓ pour percer le mur de trois colonnes de cinq briques. Un mur complet revient après la dernière brique. |
+| [Pixout](https://nelfe80.github.io/iPixelDMD/#game=pixout) | Déplacez la raquette avec ↑ ↓. À droite, trois colonnes de trois briques verticales de 2 × 4 LED forment le mur. La dernière brique cassée déclenche le mur suivant. |
 | [Pixteroids](https://nelfe80.github.io/iPixelDMD/#game=pixteroids) | Tournez avec ← → et poussez avec ↑. Tirez sur les roches puis sur les fragments. Les bords communiquent. |
 | [Pix War](https://nelfe80.github.io/iPixelDMD/#game=pixwar) | Le radar de gauche complète la vue du couloir. Tournez avec ← →, avancez ou reculez avec ↑ ↓ et tirez dans l’axe. |
-| [Pix Invaders](https://nelfe80.github.io/iPixelDMD/#game=invaders) | Montez ou descendez à gauche, tirez vers la droite. Les abris verts se détériorent après chaque impact. |
+| [Pix Invaders](https://nelfe80.github.io/iPixelDMD/#game=invaders) | Déplacez-vous avec ↑ ↓ et tirez avec Espace. Les abris verts bloquent vos tirs et ceux de la flotte. Chaque abri disparaît au troisième impact. Visez entre les abris pour les préserver. |
 | [Lunar Pixer](https://nelfe80.github.io/iPixelDMD/#game=lunar) | Inclinez le module avec ← →. Poussez avec ↑ et redressez-le avec ↓. Posez-vous à la verticale sur la zone verte. |
 | [Pix-Man](https://nelfe80.github.io/iPixelDMD/#game=pixman) | Un seul appui lance le pilote jaune dans les couloirs. Anticipez les virages et ramassez les 15 éclats. Une batterie permet de renverser la poursuite pendant quatre secondes. |
 | [Sea Pix](https://nelfe80.github.io/iPixelDMD/#game=seapix) | Déplacez le sous-marin avec ← →. Visez devant les navires. Évitez les mines et anticipez le rechargement après quatre torpilles. |
@@ -54,6 +54,8 @@ Pour régler les LED dans Arcade, activez **Play on panel**, déplacez le curseu
 ### Diriger le pilote de Pix-Man
 
 La pointe du pilote jaune de 3 × 3 indique son sens de déplacement. Après avoir relâché la touche, il continue jusqu’au mur. Appuyez sur la direction voulue avant un carrefour pour tourner dès le prochain passage disponible. Une nouvelle consigne remplace celle en attente. La direction opposée permet de faire immédiatement demi-tour.
+
+Les quatre poursuivants quittent l’enclos central un par un par la porte du haut. Le pilote peut faire le tour de l’enclos. Seuls les poursuivants franchissent la porte. Après avoir pris une batterie, touchez un poursuivant bleu pour gagner 75 points. Deux points blancs signalent son retour par les couloirs jusqu’à sa place. Il y reste au moins 2,5 secondes avant de repartir.
 
 ### Piloter Lunar Pixer
 

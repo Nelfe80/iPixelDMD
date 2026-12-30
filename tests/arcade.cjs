@@ -33,7 +33,11 @@ for(const info of Arcade.entries){
   const rows=g.rows();check(rows);distinct.add(rows.join(""));
   const walls=info.id==="pixman"?rows.map(row=>[...row].map(c=>"hj".includes(c))):null;
   for(const v of Object.values(info.colors))assert.match(v,/^[0-9a-f]{6}$/i);
-  if(info.id==="pixout")for(const c of "dcb")assert.equal(rows.join("").split(c).length-1,5*4*2);
+  if(info.id==="pixout")for(const [y,row] of rows.entries()){
+    const layer=y%5?"dd.cc.bb":"........";
+    assert.equal(row.slice(56),layer);
+    assert.doesNotMatch(row.slice(0,56),/[dcb]/);
+  }
   const idle=Arcade.create(info.id);
   for(let n=0;n<5000&&idle.state==="playing";n++)idle.step(0);
   assert.equal(idle.state,"lost",info.name);
@@ -91,6 +95,69 @@ function testTurns(){
   for(const key of [2,0,4,0,8,0,0])another.step(key);
   assert.equal(pilot(another.rows()).y,8); // last request takes priority
 }
+function testPen(){
+  const g=Arcade.create("pixman");
+  const until=t=>{while(g.ticks<t)g.step(0);};
+  const hatch=()=>g.rows()[4].slice(31,34);
+  assert.equal(hatch(),"ccc");
+  assert.deepEqual([26,30,34,38].map(x=>g.rows()[9][x]),["!","b","f","@"]);
+  until(16);
+  assert.equal(hatch(),".!.");
+  until(18);
+  assert.equal(g.rows()[2][32],"!");
+  assert.equal(hatch(),"ccc");
+  assert.deepEqual([30,34,38].map(x=>g.rows()[9][x]),["b","f","@"]);
+
+  const chase=Arcade.create("pixman");
+  // Grab the top-left battery. Try to enter the hatch from above.
+  const walk=t=>{while(chase.ticks<t)chase.step(0);};
+  chase.step(1);walk(6);chase.step(4);walk(11);chase.step(2);walk(41);
+  assert.equal(pilot(chase.rows()).x,32);
+  chase.step(8);
+  assert.deepEqual(pilot(chase.rows()),{x:33,y:2,shape:["**.",".a*","**."]});
+  const score=chase.score;
+  walk(47);
+  assert.equal(chase.score,score+75);
+  assert.ok(chase.rows()[2].includes("k.k"));
+  walk(51);
+  assert.equal(chase.rows()[4].slice(31,34),"k.k");
+  walk(62);
+  assert.equal(chase.rows()[9][26],"!");
+  walk(86);
+  assert.equal(chase.rows()[9][26],"!");
+  walk(88);
+  assert.equal(chase.rows()[9][26],".");
+  assert.equal(chase.lives,3);
+}
+function testBunkers(){
+  for(const row of [3,4,5,10,11,12]){
+    const g=Arcade.create("invaders");
+    for(let i=0;i<Math.abs(row-7);i++)g.step(row<7?4:8);
+    const top=row<7?3:10;
+    const pixels=()=>g.rows().slice(top,top+3).join("").split("e").length-1;
+    assert.equal(pixels(),5);
+    for(const count of [4,3,0]){
+      g.step(16);
+      for(let t=0;t<3;t++)g.step(0);
+      assert.equal(pixels(),count);
+      assert.ok(!g.rows()[row].includes("*"));
+      assert.equal(g.score,0);
+    }
+    g.step(16);
+    for(let t=0;t<4;t++)g.step(0);
+    assert.equal(g.rows()[row].slice(14,16),"**");
+    assert.equal(g.rows().join("").split("e").length-1,5);
+  }
+  // With the initial fleet, the first incoming bolt reaches the lower
+  // edge of the top bunker. It must not pass through to the ship.
+  const g=Arcade.create("invaders");
+  for(let t=0;t<41;t++)g.step(t<2?4:0);
+  assert.equal(g.rows()[5].slice(12,16),"ee!!");
+  g.step(0);
+  assert.equal(g.rows()[5].slice(12,16),".e..");
+  for(let t=0;t<12;t++)g.step(0);
+  assert.equal(g.lives,3);
+}
 function testLander(){
   const a=Arcade.create("lunar"),b=Arcade.create("lunar");
   const nose=g=>g.rows().find(r=>r.includes("a")).indexOf("a");
@@ -140,5 +207,7 @@ function throughMaze(rows){
   return 0;
 }
 testTurns();
+testPen();
+testBunkers();
 testLander();
 assert.equal(distinct.size,Arcade.entries.length);

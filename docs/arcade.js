@@ -8,11 +8,11 @@ const Arcade=(()=>{
     ["pixteroids",1979,"Pixteroids","Break the rocks. Turn with ← →, thrust with ↑ and hold Space to fire.","lrua","Fire",100,space],
     ["night",1976,"Night Pixer","Follow the roadside posts. Steer with ← →, hold ↑ to accelerate or ↓ to brake.","lrud","",90,night],
     ["pixong",1972,"Pixong","Defend the left side with ↑ ↓. Use the paddle tips to change the angle. Shoot through the bright gate for a bonus.","ud","",85,pixong],
-    ["pixout",1976,"Pixout","Break through all three layers. Move with ↑ ↓. The paddle tips give sharper angles.","ud","",85,pixout],
+    ["pixout",1976,"Pixout","Clear three columns of vertical bricks. Move with ↑ ↓. The paddle tips give sharper angles.","ud","",85,pixout],
     ["pixwar",1973,"Pix War","Turn with ← → and move with ↑ ↓. Find the dot on the radar and fire down the corridor before the divider lights up.","lruda","Fire",130,corridor],
-    ["invaders",1978,"Pix Invaders","Guard the left side. Move with ↑ ↓ and fire with Space. A green bunker absorbs three shots.","uda","Fire",100,invaders],
+    ["invaders",1978,"Pix Invaders","Move with ↑ ↓ and fire with Space. Each green bunker blocks three shots from either side.","uda","Fire",100,invaders],
     ["lunar",1979,"Lunar Pixer","Tilt with ← →, thrust with ↑ and level out with ↓. Land upright and gently on the green pad when the light turns green.","lrud","",105,lunar],
-    ["pixman",1980,"Pix-Man","Tap a direction to keep moving. Turn early to take the next opening. Collect the sparks and use batteries to chase enemies for 4 s.","lrud","",100,maze],
+    ["pixman",1980,"Pix-Man","Tap to move. Queue turns early. Go around the central pen. Collect sparks and use batteries to chase bots for 4 s.","lrud","",100,maze],
     ["seapix",1976,"Sea Pix","Lead the convoy with ← →. Fire with Space. Avoid the mines. Four tubes, then reload. Each escaped ship costs one life.","lra","Fire",100,sea],
     ["pixade",1976,"Pixade","Steer the bright green trail with the arrows. Trap your rival without crossing a wall or either trail.","lrud","",135,trails],
     ["pixlaga",1981,"Pixlaga","Dodge diving squadrons with ↑ ↓. Hit the green carrier twice and catch the blue wing for twin fire.","uda","Fire",100,squad],
@@ -260,21 +260,25 @@ const Arcade=(()=>{
     }};
   }
 
-  // Three layers of five bricks. The 2 × 2 ball advances less than one
+  // Three layers of vertical bricks. The 2 × 2 ball advances less than one
   // pixel per axis per substep, including after the speed has reached its cap.
   function pixout(g,d){
+    const w=2,h=4,colors=["d","c","b"],rows=3,total=rows*colors.length;
     let left=5,x=3,y=7,vx=1,vy=.31,bricks=[],serve=0,chain=0,hit=null;
     function build(){
-      bricks=seq(15).map(i=>({x:50+5*Math.floor(i/5),y:1+3*(i%5),color:["d","c","b"][Math.floor(i/5)]}));
+      bricks=seq(total).map(i=>{
+        const column=Math.floor(i/rows);
+        return {x:65-(colors.length-column)*(w+1),y:1+(h+1)*(i%rows),color:colors[column]};
+      });
     }
     function reset(){x=3;y=left+2;vx=1;vy=(g.rand(2)?1:-1)*.31;serve=8;chain=0;}
-    function stats(){g.detail="Bricks "+bricks.length+" / 15 · Combo "+chain;}
+    function stats(){g.detail="Bricks "+bricks.length+" / "+total+" · Combo "+chain;}
     build();stats();
     return {tick(k){
       left=clamp(left+k.y,0,10);
       if(hit&&--hit.life===0)hit=null;
       if(serve){serve--;y=left+2;return;}
-      const speed=Math.min(3.2,1.65+.14*(g.stage-1)+.018*(15-bricks.length));
+      const speed=Math.min(3.2,1.65+.14*(g.stage-1)+.018*(total-bricks.length));
       const steps=Math.ceil(speed*1.25);
       for(let i=0;i<steps;i++){
         const prevX=x,prevY=y;
@@ -287,9 +291,9 @@ const Arcade=(()=>{
           vy=clamp((y-left-2)*.28+k.y*.11,-.92,.92);
           if(abs(vy)<.12)vy=vy<0?-.12:.12;
         }
-        const b=bricks.find(b=>round(x)+1>=b.x&&round(x)<b.x+4&&round(y)+1>=b.y&&round(y)<b.y+2);
+        const b=bricks.find(b=>round(x)+1>=b.x&&round(x)<b.x+w&&round(y)+1>=b.y&&round(y)<b.y+h);
         if(!b)continue;
-        if(round(prevX)+1<b.x||round(prevX)>=b.x+4){x=prevX;vx=-vx;}
+        if(round(prevX)+1<b.x||round(prevX)>=b.x+w){x=prevX;vx=-vx;}
         else{y=prevY;vy=-vy;}
         bricks.splice(bricks.indexOf(b),1);hit={...b,life:3};
         g.score+=10*Math.min(5,++chain);
@@ -298,8 +302,8 @@ const Arcade=(()=>{
       stats();
     },draw(){
       d.bar(0,left,2,6,"@");
-      for(const b of bricks)d.bar(b.x,b.y,4,2,b.color);
-      if(hit){d.dot(hit.x,hit.y,"*");d.dot(hit.x+3,hit.y+1,"*");}
+      for(const b of bricks)d.bar(b.x,b.y,w,h,b.color);
+      if(hit){d.dot(hit.x,hit.y,"*");d.dot(hit.x+w-1,hit.y+h-1,"*");}
       for(let i=0;i<g.lives;i++)d.dot(5+i*2,0,"e");
       d.bar(x,y,2,2,"a");
     }};
@@ -455,6 +459,17 @@ const Arcade=(()=>{
       fleet=seq(12).map(i=>({x:(i%4)*6,y:3+Math.floor(i/4)*4,c:["b","f","c"][i%3]}));
       shields=[{y:4,hp:3},{y:11,hp:3}];
     }
+    // The full-height core survives until the third hit. Its two fins
+    // disappear first. Drawing and collision use the same intact pixels.
+    const core=13;
+    function leftEdge(s,row){
+      return core-((row===s.y-1&&s.hp>=2)||(row===s.y+1&&s.hp===3)?1:0);
+    }
+    function blocked(from,to,row){
+      const s=shields.find(s=>s.hp&&abs(s.y-row)<=1);
+      if(!s||round(Math.min(from,to))>core||round(Math.max(from,to))<leftEdge(s,row))return false;
+      s.hp--;return true;
+    }
     function stats(){g.detail=wait?"Next fleet":"Targets "+fleet.length+" / 12";}
     wave();stats();
     return {tick(k){
@@ -470,14 +485,15 @@ const Arcade=(()=>{
         bolts.push({x:x+t.x,y:t.y+shift});
       }
       for(const b of shots){
+        if(blocked(b.x,b.x+2,b.y)){b.x=70;continue;}
         b.x+=2;
         const i=fleet.findIndex(t=>abs(b.x-x-t.x)<=2&&abs(b.y-shift-t.y)<=1);
         if(i!==-1){fleet.splice(i,1);b.x=70;g.score+=25;}
       }
       for(const b of bolts){
-        b.x-=1+Math.min(1,g.stage*.08);
-        const shield=shields.find(s=>s.hp&&abs(s.y-b.y)<2&&abs(13-b.x)<1.5);
-        if(shield){shield.hp--;b.x=-1;}
+        const next=b.x-1-Math.min(1,g.stage*.08);
+        if(blocked(b.x,next,b.y)){b.x=-1;continue;}
+        b.x=next;
         if(b.x>=0&&b.x<=4&&abs(y-b.y)<2){g.crash();b.x=-1;}
       }
       shots=shots.filter(b=>b.x<64);bolts=bolts.filter(b=>b.x>0);
@@ -485,7 +501,10 @@ const Arcade=(()=>{
       else if(fleet.some(t=>t.x+x<=6)){g.crash();wave();}
       stats();
     },draw(){
-      for(const s of shields)if(s.hp){d.bar(13,s.y-1,1,s.hp,"e");d.dot(12,s.y-1,"e");if(s.hp>1)d.dot(12,s.y+1,"e");}
+      for(const s of shields)if(s.hp)for(let row=s.y-1;row<=s.y+1;row++){
+        const edge=leftEdge(s,row);
+        d.bar(edge,row,core-edge+1,1,"e");
+      }
       d.sprite(0,y-1,"i@@..",".@@@a","i@@..");
       for(const t of fleet){
         const c=t.c;
@@ -783,41 +802,48 @@ const Arcade=(()=>{
     const open=new Set(),floor=new Set(),links=new Map(),walls=[];
     let p,dir,turn,foes,shards,cells,power,pending=0;
     function carve(a,b){
-      const step=b-a>10?64:1;
+      const step=a%64===b%64?64:1;
       for(let i=a;i<=b;i+=step){
         open.add(i);
         for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)floor.add(i+64*dy+dx);
       }
     }
+    const gate=pos(5,0),bays=[26,30,34,38],inks=["!","b","f","@"];
+    let doorstep;
     function reset(){
       p=start;dir=1;turn=0;
-      foes=[pos(10,0),pos(10,2),pos(8,1),pos(6,0)].slice(0,Math.min(4,2+Math.floor(g.stage/3)));
+      const interval=Math.max(32,68-4*g.stage);
+      foes=bays.map((x,j)=>({x,ink:inks[j],at:9*64+x,mode:"home",ready:g.t+6+j*interval}));
     }
     function lap(){
       open.clear();floor.clear();links.clear();walls.length=0;
-      const flipX=(g.stage-1)&1,flipY=(g.stage-1)&2;
-      const gaps=[[5],[3,7],[6]],gates=[[0,2,3,5,6,8,10],[0,2,4,6,7,9,10]];
-      for(let row=0;row<3;row++){
-        for(let col=0;col<10;col++){
-          if(!gaps[flipY?2-row:row].includes(flipX?9-col:col))carve(pos(col,row),pos(col+1,row));
-        }
+      // The centre block has no middle lane. Both horizontal bypasses
+      // meet full-height passages at x=20 and x=44 on either side.
+      for(const row of [0,2]){
+        const gap=(g.stage+row/2)%2?8:1;
+        carve(pos(0,row),pos(gap,row));
+        carve(pos(gap+1,row),pos(10,row));
+        const first=Math.min(1,row),last=first+1;
+        const extra=g.stage%3===0?(gap===1?9:1):(gap===1?8:2);
+        for(const col of [0,3,7,10,gap,gap+1,extra])carve(pos(col,first),pos(col,last));
       }
-      for(let row=0;row<2;row++)for(const col of gates[flipY?1-row:row]){
-        const x=flipX?10-col:col;
-        carve(pos(x,row),pos(x,row+1));
-      }
+      carve(pos(0,1),pos(3,1));
+      carve(pos(7,1),pos(10,1));
       for(const i of open)links.set(i,directions.filter(v=>open.has(i+v)).map(v=>i+v));
       for(let i=0;i<1024;i++){
         if(floor.has(i))continue;
-        const edge=i<64||i>=960||i%64===0||i%64===63;
+        const x=i%64,y=Math.floor(i/64);
+        if(x>=23&&x<=40&&y>=4&&y<=11)continue;
+        const edge=i<64||i>=960||x===0||x===63;
         const outline=edge||directions.some(v=>floor.has(i+v));
-        walls.push({x:i%64,y:Math.floor(i/64),color:outline?"h":"j"});
+        walls.push({x,y,color:outline?"h":"j"});
       }
       reset();power=0;
-      cells=new Set([pos(0,0),pos(9,2)]);
+      doorstep=distances(gate);
+      cells=new Set([pos(0,0),pos(10,2)]);
       shards=new Set();
       for(let row=0;row<3;row++){
-        const spots=xs.map((_,col)=>pos(col,row)).filter(i=>i!==p&&!foes.includes(i)&&!cells.has(i));
+        const spots=xs.map((_,col)=>pos(col,row)).filter(i=>open.has(i)&&i!==p&&i!==gate&&!cells.has(i));
         for(let n=0;n<5;n++)shards.add(spots.splice(g.rand(spots.length),1)[0]);
       }
       stats();
@@ -826,18 +852,56 @@ const Arcade=(()=>{
       g.detail=shards.size+" spark"+(shards.size===1?"":"s")+
         (power?" · Power "+Math.ceil(4*power/powerSteps)+" s":"");
     }
-    function distances(){
-      const dist=new Map([[p,0]]),q=[p];
+    function distances(from){
+      const dist=new Map([[from,0]]),q=[from];
       for(let i=0;i<q.length;i++)for(const n of links.get(q[i])){
         if(!dist.has(n)){dist.set(n,dist.get(q[i])+1);q.push(n);}
       }
       return dist;
     }
-    function encounter(){
+    // Only the bots can pass through the hatch. A returning bot first
+    // follows the maze back to the entrance, then docks at its own berth.
+    function moveBots(){
+      const busy=foes.some(f=>f.mode==="out"||f.mode==="dock");
+      if(!busy&&!power){
+        const next=foes.find(f=>f.mode==="home"&&f.ready<=g.t);
+        if(next)next.mode="out";
+      }
+      let dist;
+      const pace=Math.max(2,4-Math.floor(g.stage/3));
+      const signOfTarget=power?-1:1;
       for(let j=0;j<foes.length;j++){
-        const f=foes[j];
-        if(abs(f%64-p%64)+abs(Math.floor(f/64)-Math.floor(p/64))>2)continue;
-        if(power){g.score+=75;foes[j]=pos(p%64<32?10:0,j%3);}
+        const f=foes[j],x=f.at%64,y=Math.floor(f.at/64);
+        if(f.mode==="home")continue;
+        if(f.mode==="out"){
+          if(y>6)f.at-=64;
+          else if(x!==32)f.at+=sign(32-x);
+          else f.at-=64;
+          if(f.at===gate)f.mode="hunt";
+        }else if(f.mode==="return"){
+          for(let n=0;n<2&&f.at!==gate;n++){
+            f.at=links.get(f.at).find(i=>doorstep.get(i)<doorstep.get(f.at));
+          }
+          if(f.at===gate)f.mode="dock";
+        }else if(f.mode==="dock"){
+          if(y<6)f.at+=64;
+          else if(x!==f.x)f.at+=sign(f.x-x);
+          else f.at+=64;
+          if(f.at===9*64+f.x){f.mode="home";f.ready=g.t+25;}
+        }else if((g.t+j)%pace===0){
+          if(!dist)dist=distances(p);
+          const moves=links.get(f.at).filter(i=>!foes.some(b=>b.mode==="hunt"&&b.at===i));
+          if(!moves.length)continue;
+          moves.sort((a,b)=>(dist.get(a)-dist.get(b))*signOfTarget);
+          f.at=!power&&moves.length>2&&g.rand(5)===0?moves[g.rand(moves.length)]:moves[0];
+        }
+      }
+    }
+    function encounter(){
+      for(const f of foes){
+        if(f.mode!=="hunt")continue;
+        if(abs(f.at%64-p%64)+abs(Math.floor(f.at/64)-Math.floor(p/64))>2)continue;
+        if(power){g.score+=75;f.mode="return";}
         else if(g.crash()){reset();return true;}
       }
       return false;
@@ -859,28 +923,24 @@ const Arcade=(()=>{
       if(cells.delete(p)){power=powerSteps;g.score+=20;}
       if(!shards.size){g.score+=200;pending=10;g.detail="New maze";return;}
       if(encounter()){stats();return;}
-      const pace=Math.max(2,4-Math.floor(g.stage/3));
-      const moving=foes.map((_,j)=>(g.t+j)%pace===0);
-      if(moving.some(Boolean)){
-        const dist=distances();
-        for(let j=0;j<foes.length;j++){
-          if(!moving[j])continue;
-          const moves=links.get(foes[j]).filter(i=>!foes.includes(i));
-          if(!moves.length)continue;
-          moves.sort((a,b)=>(dist.get(a)-dist.get(b))*(power?-1:1));
-          foes[j]=!power&&moves.length>2&&g.rand(5)===0?moves[g.rand(moves.length)]:moves[0];
-        }
-        encounter();
-      }
+      moveBots();encounter();
       stats();
     },draw(){
       const draw=(i,...shape)=>d.sprite(i%64-1,Math.floor(i/64)-1,...shape);
       for(const wall of walls)d.dot(wall.x,wall.y,pending?"i":wall.color);
       for(const i of shards)d.dot(i%64,Math.floor(i/64),"d");
       for(const i of cells)draw(i,".c.",g.t%6<3?"cfc":"ccc",".c.");
-      for(const i of foes){
-        const c=power?(power<10&&g.t%4<2?"f":"#"):"!";
-        draw(i,c+"."+c,"."+c+".",c+"."+c);
+      const hatchOpen=foes.some(f=>["out","dock"].includes(f.mode)&&f.at%64===32&&f.at<7*64);
+      for(const y of [4,11])d.bar(23,y,18,1,"h");
+      for(const x of [23,40])d.bar(x,4,1,8,"h");
+      d.bar(31,4,3,1,hatchOpen?".":"c");
+      for(const f of foes){
+        if(f.mode==="return"||f.mode==="dock"){
+          draw(f.at,"...","k.k","...");
+        }else{
+          const c=power&&f.mode==="hunt"?(power<10&&g.t%4<2?"k":"#"):f.ink;
+          draw(f.at,c+"."+c,"."+c+".",c+c+c);
+        }
       }
       if(power)d.bar(0,0,Math.ceil(64*power/powerSteps),1,"c");
       d.bar(p%64-1,Math.floor(p/64)-1,3,3,".");
