@@ -9,7 +9,7 @@ main{max-width:760px;margin:auto}header,nav,form,.row{display:flex;align-items:c
 header{margin-bottom:10px;font-weight:650}small,#status{color:#7eeed0}canvas{width:100%;background:#000;image-rendering:pixelated;display:block;margin:auto;max-height:30svh;object-fit:contain;aspect-ratio:4}
 button,input{color:inherit;background:#2a354a;border:0;border-radius:12px;padding:12px;font:inherit;font-weight:600;min-width:0}
 button{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;flex:1}
-button.held{background:#6cf5c4;color:#10141c}input{width:50%}nav{margin:12px auto}
+button.held{background:#6cf5c4;color:#10141c}input{width:50%}nav{margin:12px auto}nav button{padding:10px 4px;font-size:14px}.crt{position:relative}#halo{position:absolute;inset:0;filter:blur(4px);opacity:.48;mix-blend-mode:screen;pointer-events:none}
 .row{touch-action:none;user-select:none}.cross{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:4px;width:min(47%,245px);aspect-ratio:1.04}
 .cross button{padding:0;font-size:23px}.cross button:nth-child(1){grid-area:1/2}.cross button:nth-child(2){grid-area:2/1}.cross button:nth-child(3){grid-area:2/3}.cross button:nth-child(4){grid-area:3/2}
 .actions{width:39%;display:flex;flex-direction:column;align-items:center;gap:8px}
@@ -24,8 +24,8 @@ button.held{background:#6cf5c4;color:#10141c}input{width:50%}nav{margin:12px aut
 <form id="join"><input inputmode="numeric" autocomplete="off" placeholder="6-digit PIN" aria-label="PIN" id="pin" maxlength="6" required pattern="[0-9]{6}"><button>Connect</button></form>
 <p id="status" role="status">Enter the code on the PC.</p>
 <div id="pad" hidden>
-<canvas id="view" width="64" height="16"></canvas>
-<nav><button data-key="512" id="menu">Start</button><button data-key="1024">Restart</button><button data-key="2048">Next</button></nav>
+<div class="crt"><canvas id="view" width="64" height="16"></canvas><canvas id="halo" width="64" height="16" hidden></canvas></div>
+<nav><button data-key="512" id="menu">Start</button><button data-key="1024">Restart</button><button data-key="2048">Next</button><button id="demo" data-key="8192">Attract</button></nav>
 <div class="row"><div class="cross">
 <button data-key="4">↑</button><button data-key="1">←</button><button data-key="2">→</button><button data-key="8">↓</button>
 </div><div class="actions" id="actions"><button id="fire" data-key="16">A</button><button id="bomb" data-key="4096" hidden>Bomb</button></div><div class="cross" id="aim" hidden>
@@ -66,12 +66,21 @@ function connect(code){
     const v=JSON.parse(e.data);if(!v.rows)return;
     $("join").hidden=true;$("pad").hidden=false;
     $("title").textContent=v.name;$("score").textContent=v.score+" pts · "+v.lives+" lives";
+    $("demo").textContent=v.demo?"Exit":"Attract";
+    $("halo").hidden=!v.glow;
     $("menu").textContent=v.menu;$("status").textContent=v.detail;
     $("hint").textContent=v.goal;$("aim").hidden=!v.aim;$("actions").hidden=v.aim;
     $("fire").textContent=v.action||"A";$("bomb").hidden=!v.bomb;$("actions").classList.toggle("dual",v.bomb);
     for(let i=0;i<1024;i++){
       const c=v.rows[i>>6][i%64];screen2d.fillStyle="#"+v.palette[c];screen2d.fillRect(i%64,i>>6,1,1);
     }
+    for(let i=0;i<(v.tail?.length||0);i+=3){
+      const p=v.tail[i];screen2d.globalAlpha=v.tail[i+2]/255;
+      screen2d.fillStyle="#"+v.palette[String.fromCharCode(v.tail[i+1])];
+      screen2d.fillRect(p%64,p>>6,1,1);
+    }
+    screen2d.globalAlpha=1;
+    if(v.glow)$("halo").getContext("2d").drawImage($("view"),0,0);
   };
   ws.onclose=()=>{
     clearInterval(heartbeat);release();$("join").hidden=false;$("pad").hidden=true;

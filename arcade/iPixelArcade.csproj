@@ -7,7 +7,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
     <AssemblyName>iPixelArcade</AssemblyName>
-    <Version>0.1.5</Version>
+    <Version>0.1.6</Version>
     <RootNamespace>IPixelDmd</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
@@ -16,8 +16,10 @@
     <Page Include="..\Core\Theme.xaml" Link="Theme.xaml"/>
     <EmbeddedResource Include="..\docs\arcade.js" LogicalName="arcade.js"/>
     <PackageReference Include="Jint" Version="4.19.0"/>
+    <PackageReference Include="NAudio.WinMM" Version="2.2.1"/>
     <FrameworkReference Include="Microsoft.AspNetCore.App"/>
     <PackageReference Include="QRCoder" Version="1.10.0"/>
+    <EmbeddedResource Include="..\docs\arcade.wav" LogicalName="arcade.wav"/>
     <EmbeddedResource Include="phone.html" LogicalName="phone.html"/>
   </ItemGroup>
 </Project>

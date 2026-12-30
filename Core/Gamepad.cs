@@ -17,7 +17,7 @@ internal sealed class Gamepad
     }
     [DllImport("xinput1_4.dll",EntryPoint="XInputGetState")]
     private static extern uint Read(uint index,out State state);
-    public const int Menu=512,Restart=1024,Next=2048,Bomb=4096;
+    public const int Menu=512,Restart=1024,Next=2048,Bomb=4096,Attract=8192;
     private const int Dead=14500;
     internal static int Decode(State s)
     {
@@ -27,7 +27,7 @@ internal sealed class Gamepad
             ((b&0x1000)!=0||s.RightTrigger>75?16:0)|
             (s.RightX < -Dead?32:0)|(s.RightX>Dead?64:0)|(s.RightY>Dead?128:0)|(s.RightY < -Dead?256:0)|
             ((b&0x10)!=0?Menu:0)|((b&0x2000)!=0?Restart:0)|((b&0x8000)!=0?Next:0)|
-            ((b&0x4000)!=0||s.LeftTrigger>75?Bomb:0);
+            ((b&0x4000)!=0||s.LeftTrigger>75?Bomb:0)|((b&0x0020)!=0?Attract:0);
     }
     // Scan empty slots at a low rate. Once paired, poll only the chosen pad.
     internal static void Watch(Window host,Action<int,int,bool> update)

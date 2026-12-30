@@ -99,6 +99,42 @@ for(const info of Arcade.entries){
   g.step(0);g.step(4);assert.equal(g.detail,"Gear 4 / 4");
 }
 {
+  const game=()=>Arcade.create("pixwar");
+  const radar=g=>g.rows().slice(1,15).map(row=>row.slice(1,15)).join("");
+  const g=game(),map=radar(g);
+  for(let i=0;i<196;i++){
+    if(i<14||i>=182||i%14===0||i%14===13)assert.equal(map[i],"h");
+  }
+  const reached=new Set([map.indexOf("@")]);
+  for(const i of reached){
+    const exits=[i+1,i-1,i+14,i-14].filter(n=>".@!".includes(map[n]));
+    assert.ok(exits.length>=2,"Dead end on Pix War radar");
+    for(const n of exits)reached.add(n);
+  }
+  assert.equal(reached.size,93);
+  assert.equal(reached.size,map.replaceAll("h","").length);
+  assert.equal(map.match(/@/g).length,1);
+  assert.equal(map.match(/!/g).length,1);
+  assert.equal(map.indexOf("!")-map.indexOf("@"),8);
+  assert.equal(g.rows()[8][40],"a"); // Distant target beyond the wall segments.
+  g.step(16);assert.equal(g.score,100);
+  assert.notEqual(radar(g).indexOf("!"),map.indexOf("!"));
+
+  const turn=game();
+  turn.step(1);turn.step(4); // Face north, then try the outer wall.
+  assert.equal(radar(turn),map);
+  assert.equal(turn.rows()[0][2],"a");
+  assert.notEqual(turn.rows()[8][40],"a");
+  turn.step(16);assert.equal(turn.score,0);
+  turn.step(8);assert.equal(radar(turn).indexOf("@"),map.indexOf("@")+14);
+
+  const near=game();
+  for(let i=0;i<7;i++){if(i)near.step(0);near.step(4);}
+  assert.equal(near.rows()[2].slice(9,11),"@!"); // Both LEDs survive at contact range.
+  assert.equal(near.rows()[2][15],"a");
+  near.step(16);assert.equal(near.score,100);
+}
+{
   const g=Arcade.create("pixfight");
   assert.equal(g.rows()[8][32],"*");
   for(let n=0;n<26;n++)g.step(16);

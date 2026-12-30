@@ -42,6 +42,7 @@ function tab(id){
   $("applyLevel").textContent=id==="games"?"Apply":"Appliquer";
 }
 function stop(){
+  cabinetAudio.stop();demoSound=false;$("cabinet").hidden=true;
   generation++;clearTimeout(timer);game=null;arcade=null;queued=null;directPlayback=false;
   $("pad").hidden=$("goal").hidden=$("arcadeActions").hidden=true;$("detail").textContent="";
   for(const b of $("catalog").children)b.setAttribute("aria-pressed","false");
@@ -54,9 +55,17 @@ function paint(){
     led.fillStyle="rgb("+Math.max(22,data[n])+","+Math.max(28,data[n+1])+","+Math.max(39,data[n+2])+")";
     led.beginPath();led.arc(i%64*16+8,Math.floor(i/64)*16+8,6.6,0,Math.PI*2);led.fill();
   }
+  if(arcade&&look) bloom(data);
 }
-function drawRows(rows,colors={}){
+function drawRows(rows,colors={},tail=[]){
   rows.forEach((s,y)=>[...s].forEach((v,x)=>{ctx.fillStyle="#"+(colors[v]||Pixel.inks[Pixel.symbols.indexOf(v)]);ctx.fillRect(x,y,1,1)}));
+  for(let n=0;n<tail.length;n+=3){
+    const p=tail[n],v=String.fromCharCode(tail[n+1]);
+    ctx.globalAlpha=tail[n+2]/255;
+    ctx.fillStyle="#"+(colors[v]||Pixel.inks[Pixel.symbols.indexOf(v)]);
+    ctx.fillRect(p%64,p>>6,1,1);
+  }
+  ctx.globalAlpha=1;
 }
 function text(s,color){
   ctx.fillStyle="black";ctx.fillRect(0,0,64,16);
@@ -161,21 +170,144 @@ $("applyLevel").onclick=()=>{
   if(!transmitting)void drain();
 };
 let arcade=null,selected="speed";
+// The audio context is created only by a user gesture. One local sample bank
+// supplies the same effects and musical stings as the Windows console.
+const cabinetAudio=(()=>{
+  let ac,master,bank,loop,loopName,unlocking=false,load;
+  const clips={},players=new Set();
+  function unlock(){
+    if(!volume||!arcade||!window.AudioContext)return;
+    try{
+      if(!ac){
+        ac=new AudioContext({latencyHint:"interactive"});
+        master=ac.createGain();master.gain.value=volume/100;master.connect(ac.destination);
+      }
+      if(ac.state==="suspended")ac.resume().catch(()=>{});
+      if(!bank&&!unlocking){
+        unlocking=true;
+        load=fetch("arcade.wav?v=0.1.6").then(r=>{if(!r.ok)throw Error();return r.arrayBuffer();})
+          .then(data=>ac.decodeAudioData(data)).then(data=>{bank=data;return true;})
+          .catch(()=>{unlocking=false;$("sound").title="Audio unavailable. Click to retry.";return false;});
+      }
+    }catch{ $("sound").title="Audio unavailable"; }
+  }
+  function stop(){
+    for(const node of players)node.stop();
+    players.clear();loop=null;loopName="";
+  }
+  function start(name,repeat=false){
+    if(!clips[name]){
+      const [from,ms]=Arcade.samples[name],rate=bank.sampleRate;
+      const b=ac.createBuffer(1,Math.round(ms*rate/1000),rate);
+      bank.copyFromChannel(b.getChannelData(0),0,Math.round(from*rate/1000));clips[name]=b;
+    }
+    const node=ac.createBufferSource();
+    node.buffer=clips[name];node.loop=repeat;node.connect(master);
+    players.add(node);node.onended=()=>players.delete(node);node.start();
+    return node;
+  }
+  function play(frame){
+    if(!ac||!volume||!arcade||arcade.paused||arcade.ready||arcade.demo&&!demoSound||document.hidden)return;
+    if(!bank){
+      // Drop obsolete effects while the bank loads, but keep the opening cue.
+      const owner=arcade;
+      if(frame.ticks===1&&frame.run===1)load?.then(ok=>{
+        if(ok&&arcade===owner&&owner.run.ticks<12&&owner.run.run===1)play({...frame,motor:0});
+      });
+      return;
+    }
+    const name=frame.motor<0?"turbine":frame.motor>0?"engine":"";
+    if(name!==loopName){
+      if(loop)loop.stop();
+      loop=name?start(name,true):null;loopName=name;
+    }
+    if(loop)loop.playbackRate.setTargetAtTime(Math.abs(frame.motor),ac.currentTime,.075);
+    if(frame.music==="over")stop();
+    if(frame.music)start(frame.music);
+    if(frame.cue)start(frame.cue);
+  }
+  function level(){if(!volume)stop();else unlock();if(master)master.gain.value=volume/100;}
+  return {play,unlock,level,stop};
+})();
+function setting(key,fallback,max){
+  try{const x=localStorage.getItem("arcade."+key);if(x!==null&&Number.isInteger(+x)&&+x>=0&&+x<=max)return +x;}catch{}
+  return fallback;
+}
+function rememberOption(key,value){try{localStorage.setItem("arcade."+key,String(value));}catch{}}
+let demoSound=false,look=setting("look",2,3),volume=setting("volume",32,100),lastVolume=volume||32;
+$("look").value=String(look);
+$("look").onchange=()=>{
+  look=Number($("look").value);rememberOption("look",look);$("look").blur();
+  if(arcade)arcadeFrame(false);
+};
+function audioLabel(){
+  const audible=volume>0&&(!arcade?.demo||demoSound);
+  $("sound").textContent=audible?"Sound":"Muted";
+  $("sound").setAttribute("aria-pressed",String(audible));
+  $("volume").value=String(volume);
+}
+function setVolume(value){
+  if(volume)lastVolume=volume;
+  volume=value;rememberOption("volume",volume);audioLabel();cabinetAudio.level();
+}
+audioLabel();
+$("sound").onclick=()=>{
+  if(arcade?.demo){
+    demoSound=!demoSound;
+    if(!demoSound)cabinetAudio.stop();
+    else if(!volume)setVolume(lastVolume);
+    audioLabel();
+  }else setVolume(volume?0:lastVolume);
+};
+$("volume").onpointerup=()=>$("volume").blur();
+$("volume").oninput=()=>{if(arcade?.demo)demoSound=+$("volume").value>0;setVolume(Number($("volume").value));};
+for(const event of ["keydown","pointerdown","click"])document.addEventListener(event,cabinetAudio.unlock,true);
+
+// Radial sprites are cached per colour. Only the preview has sub-LED bloom.
+const halos=new Map();
+function bloom(data){
+  led.save();led.globalCompositeOperation="lighter";
+  for(let n=0;n<1024;n++){
+    const i=n*4,r=data[i],g=data[i+1],b=data[i+2];
+    if(Math.max(r,g,b)<40)continue;
+    const key=(r<<16)|(g<<8)|b;
+    let stamp=halos.get(key);
+    if(!stamp){
+      stamp=document.createElement("canvas");stamp.width=stamp.height=56;
+      const c=stamp.getContext("2d"),grad=c.createRadialGradient(28,28,0,28,28,28);
+      for(const [p,a] of [[0,.39],[.23,.32],[.36,.17],[.62,.06],[1,0]])
+        grad.addColorStop(p,"rgba("+r+","+g+","+b+","+a+")");
+      c.fillStyle=grad;c.fillRect(0,0,56,56);
+      if(halos.size>=512)halos.clear();halos.set(key,stamp);
+    }
+    led.drawImage(stamp,n%64*16-20,Math.floor(n/64)*16-20);
+  }
+  led.restore();
+}
+
 const arrows={bomb:"Bomb",left:"←",up:"↑",down:"↓",right:"→",aimLeft:"Aim ←",aimUp:"Aim ↑",aimRight:"Aim →",aimDown:"Aim ↓"};
 const keys={ArrowUp:"up",ArrowDown:"down",ArrowRight:"right",ArrowLeft:"left"," ":"action",x:"bomb",q:"aimLeft",a:"aimLeft",d:"aimRight",z:"aimUp",w:"aimUp",s:"aimDown"};
 const keyDir=e=>keys[e.key]||keys[e.key.toLowerCase()];
 function recordKey(){return "high."+arcade.run.info.id;}
 function saveBest(){
-  if(!arcade||arcade.run.score<=arcade.best)return;
+  if(!arcade||arcade.demo||arcade.run.score<=arcade.best)return;
   arcade.best=arcade.run.score;
   try{localStorage.setItem(recordKey(),String(arcade.best));}catch{}
 }
-function arcadeFrame(){
-  const {run,output,paused,ready}=arcade;
+function arcadeFrame(sound=true){
+  const {run,output,paused,ready,demo,deck}=arcade;
+  const frame=deck.capture(look,demoSound);
   saveBest();
-  drawRows(run.rows(),run.info.colors);show(output);
+  drawRows(frame.rows,run.info.colors,frame.tail);show(output);
+  if(sound)cabinetAudio.play(frame);
   $("score").textContent="Score "+run.score+"   ·   Best "+arcade.best+"   ·   Lives "+run.lives+"   ·   Level "+run.stage;
-  $("detail").textContent=run.detail;
+  $("detail").textContent=frame.detail;
+  if(demo){
+    $("score").textContent="Attract · "+run.info.name;
+    $("pause").textContent="Start";
+    note((output?"Panel":"Preview")+" · Demo · Press Start to play");
+    return;
+  }
   $("pause").textContent=ready?"Start":paused?"Resume":"Pause";
   const where=output?"Panel":"Preview";
   note(ready?where+" · Press a control to start":paused?"Paused · P to resume":run.state==="lost"?"Game over · Restarting automatically":where+" · Playing");
@@ -183,11 +315,21 @@ function arcadeFrame(){
 function arcadeTick(){
   if(!arcade||arcade.paused||arcade.ready)return;
   const a=arcade;
-  a.run.step(a.held|a.taps|a.pad);a.taps=0;
+  if(a.demo){
+    if(!a.deck.stepDemo()){
+      const next=(Arcade.entries.indexOf(a.run.info)+1)%Arcade.entries.length;
+      playArcade(Arcade.entries[next].id,a.output,true);return;
+    }
+  }else a.run.step(a.held|a.taps|a.pad);
+  a.taps=0;
   arcadeFrame();
   timer=setTimeout(arcadeTick,a.run.info.ms);
 }
+function takeOver(){
+  if(arcade?.demo)playArcade(selected,arcade.output);
+}
 function arcadeKey(dir,held){
+  if(arcade?.demo&&held){takeOver();togglePause();return;}
   const a=arcade;
   if(!a||!a.run.info.controls.includes(dir)||(held&&a.run.state!=="playing"))return;
   const bit=Arcade.buttons[dir];
@@ -198,24 +340,35 @@ function arcadeKey(dir,held){
 }
 function togglePause(){
   if(!arcade)return;
+  takeOver();
   const a=arcade;
   clearTimeout(timer);
   if(a.ready||a.paused){a.ready=a.paused=false;a.held=a.taps=0;arcadeTick();}
-  else{a.paused=true;a.held=a.taps=0;for(const b of Object.values(a.buttons))b.classList.remove("down");arcadeFrame();}
+  else{cabinetAudio.stop();a.paused=true;a.held=a.taps=0;for(const b of Object.values(a.buttons))b.classList.remove("down");arcadeFrame();}
 }
-function pauseBlur(){if(arcade&&!arcade.paused&&!arcade.ready)togglePause();}
+function pauseBlur(){
+  if(arcade?.demo){if(document.hidden)cabinetAudio.stop();}
+  else if(arcade&&!arcade.paused&&!arcade.ready)togglePause();
+}
 window.addEventListener("blur",pauseBlur);
 document.addEventListener("visibilitychange",()=>{if(document.hidden)pauseBlur();});
 $("pause").onclick=togglePause;
 $("restart").onclick=safe(()=>{if(arcade)return play({type:"arcade",name:selected},arcade.output&&!!writer);});
-function playArcade(id,output){
+$("attract").onclick=()=>{if(arcade)playArcade(selected,arcade.output,!arcade.demo);};
+function playArcade(id,output,demo=false){
+  clearTimeout(timer);cabinetAudio.stop();
+  if(id==="attract"){demo=true;id=selected;}
+  if(!demo)demoSound=false;
   const run=Arcade.create(id);
   selected=id;
-  arcade={run,output,ready:true,paused:false,held:0,taps:0,pad:0,best:0,buttons:{}};
+  arcade={run,output,demo,deck:Arcade.cabinet(run),ready:!demo,paused:false,held:0,taps:0,pad:0,best:0,buttons:{}};
   try{arcade.best=Number(localStorage.getItem(recordKey()))||0;}catch{}
   $("caption").textContent=run.info.name+" · PixelH";
   $("pad").hidden=$("goal").hidden=$("arcadeActions").hidden=false;
-  $("goal").textContent=run.info.goal;
+  audioLabel();$("cabinet").hidden=false;
+  $("attract").setAttribute("aria-pressed",String(demo));
+  $("attract").textContent=demo?"Exit demo":"Attract";
+  $("goal").textContent=demo?"Automatic tour · Start or press a control to play this game.":run.info.goal;
   const area=document.querySelector(".keys");area.replaceChildren();area.classList.add("arcade");
   for(const dir of ["left","up","down","right","action","bomb","aimLeft","aimUp","aimDown","aimRight"]){
     if(!run.info.controls.includes(dir))continue;
@@ -230,7 +383,7 @@ function playArcade(id,output){
     arcade.buttons[dir]=b;area.append(b);
   }
   for(const b of $("catalog").children)b.setAttribute("aria-pressed",String(b.dataset.id===id));
-  $("data").blur();arcadeFrame();
+  $("data").blur();if(demo)arcadeTick();else arcadeFrame();
 }
 for(const info of Arcade.entries){
   const b=document.createElement("button"),thumb=document.createElement("canvas"),year=document.createElement("small");
@@ -247,9 +400,9 @@ document.addEventListener("keyup",e=>{if(arcade&&keyDir(e))arcadeKey(keyDir(e),f
 document.addEventListener("keydown",e=>{
   if(!arcade||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.altKey||e.ctrlKey||e.metaKey)return;
   const dir=keyDir(e),k=e.key.toLowerCase();
-  if(!dir&&k!=="p"&&k!=="r"&&k!=="escape")return;
+  if(!dir&&k!=="p"&&k!=="r"&&k!=="escape"&&!(arcade.demo&&k==="enter"))return;
   e.preventDefault();if(e.repeat)return;
-  if(k==="p"||k==="escape")togglePause();
+  if(k==="p"||k==="escape"||k==="enter")togglePause();
   else if(k==="r")$("restart").click();
   else arcadeKey(dir,true);
 });
@@ -270,12 +423,13 @@ function pollPad(){
       $("gamepad").classList.toggle("connected",!!pad);
       $("gamepad").textContent=pad?"Gamepad connected · Press A to fire or flip, Start to pause, B to restart and Y to switch games. X drops bombs in Pixramble.":"Gamepad · Press a button to connect.";
     }
+    if(down&8192){$("attract").click();return;}
     if(down&2048){
       const next=(Arcade.entries.indexOf(arcade.run.info)+1)%Arcade.entries.length;
       safe(()=>play({type:"arcade",name:Arcade.entries[next].id},arcade.output&&!!writer))();return;
     }
     if(down&1024){$("restart").click();return;}
-    if(down&512){togglePause();return;}
+    if(down&512||arcade.demo&&(down&4127)){togglePause();return;}
     const allowed=arcade.run.info.controls.reduce((m,d)=>m|Arcade.buttons[d],0);
     arcade.pad=mask&allowed;
     if(!arcade.paused)arcade.taps|=down&allowed;
@@ -466,7 +620,7 @@ $("stop").onclick=()=>{const freeze=directPlayback&&writer;stop();if(freeze)show
 $("paste").onclick=safe(async()=>{$("data").value=await navigator.clipboard.readText();await play(Pixel.parse($("data").value),false);});
 function start(output){
   if(activeTab==="clip")return play(Pixel.parse($("data").value),output);
-  if(activeTab==="games")return play({type:"arcade",name:selected},output);
+  if(activeTab==="games")return play({type:"arcade",name:arcade?.demo?"attract":selected},output);
   if(activeTab==="pick"&&current?.type!=="image")throw Error("Choisis un fichier.");
   if(!current)throw Error("Choisis un fichier.");
   return play(current,output);
@@ -501,7 +655,7 @@ if(query.has("text")){
   $("data").value=query.get("text").slice(0,120);
   if(/^[0-9a-f]{6}$/i.test(query.get("color")))$("ink").value="#"+query.get("color");
   safe(()=>start(false))();
-}else if(Arcade.entries.some(e=>e.id===query.get("game"))){
+}else if(query.get("game")==="attract"||Arcade.entries.some(e=>e.id===query.get("game"))){
   safe(()=>play({type:"arcade",name:query.get("game")},false))();
 }
 else{

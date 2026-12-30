@@ -46,6 +46,8 @@ Le navigateur ou le PC exécute le jeu. Le panneau reçoit les images. Pour essa
 
 ## PixelH Arcade
 
+[**Lancer le mode Attract**](https://nelfe80.github.io/iPixelDMD/?v=0.1.6#game=attract) pour voir les 18 jeux défiler en boucle. Appuyez sur **Start** pour jouer au titre en cours. Les démonstrations démarrent en silence. **Muted** active le son et **Trails+** prolonge les traînées sur les LED. [Réglages et commandes](docs/arcade.md#mode-attract).
+
 [Manette, téléphone et luminosité](docs/arcade.md#manette-et-téléphone) · [Jouer directement sur mobile](docs/arcade.md#jouer-directement-sur-mobile) · [Utiliser le téléphone comme manette du PC](docs/arcade.md#utiliser-le-téléphone-comme-manette-du-pc)
 
 ![Les dix-huit jeux PixelH dans iPixel Arcade](docs/img/arcade.png)
@@ -55,6 +57,8 @@ Les trois derniers jeux sont [Pix Fight](https://nelfe80.github.io/iPixelDMD/#ga
 Sous Windows, lancez **iPixel Arcade** depuis le menu Démarrer. Dans [iPixel Web](https://nelfe80.github.io/iPixelDMD/#game=pixman) ou dans l’extension, ouvrez **Arcade**. Choisissez un jeu, puis **Play on panel** pour l’afficher aussi sur le panneau connecté. La première touche ou **Start** lance la partie. **P** suspend ou reprend le jeu. Après les trois vies, la partie suivante démarre toute seule. [Catalogue, commandes et automatisation](docs/arcade.md).
 
 ## Compatibilité et références
+
+Arcade utilise [NAudio](https://github.com/naudio/NAudio) sous Windows ([licence MIT](https://github.com/Nelfe80/iPixelDMD/blob/main/arcade/NAudio-LICENSE.txt)) et Web Audio dans le navigateur. Les bruitages et les courts thèmes musicaux ont été créés pour ces jeux avec Sound.
 
 La version 0.1 cible le type BLE `0x83`. Les autres tailles reconnues dans le moteur Windows restent à valider sur matériel. Le débit dépend des images et de la liaison radio. Le protocole ne garantit pas la cadence d’un DMD câblé.
 

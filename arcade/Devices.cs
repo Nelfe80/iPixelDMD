@@ -26,6 +26,8 @@ internal sealed partial class ArcadeWindow
         if(!phone)_padLabel.Text=connected?"Gamepad":"";
         if(phone)_mobile=mask;else _gamepad=mask;
         if(!connected)return;
+        if((pressed&Gamepad.Attract)!=0){Choose(_game.Id,!_demo);return;}
+        if(_demo&&(pressed&(_valid|16|Gamepad.Menu))!=0){StartDemoGame();return;}
         if((pressed&Gamepad.Next)!=0){
             int i=Array.IndexOf(_engine.Titles,_game);
             Choose(_engine.Titles[(i+1)%_engine.Titles.Length].Id);return;
@@ -53,7 +55,7 @@ internal sealed partial class ArcadeWindow
         _phone.Display=JsonSerializer.Serialize(new{
             name=_game.Name,goal=_game.Goal,score=_view.Score,lives=_view.Lives,detail=_view.Detail,
             aim=_game.Id=="pixotron",bomb=_game.Controls.Contains("bomb"),action=_game.Action,
-            palette=colors,rows=_view.Rows,menu=_ready?"Start":_timer.IsEnabled?"Pause":"Resume"
+            palette=colors,rows=_view.Rows,tail=_view.Tail,glow=_look>0,demo=_demo,menu=_ready||_demo?"Start":_timer.IsEnabled?"Pause":"Resume"
         });
     }
     private async Task PhoneOff()

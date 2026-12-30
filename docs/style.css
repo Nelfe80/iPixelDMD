@@ -10,6 +10,15 @@ button:hover{filter:brightness(1.16)}button:active{transform:translateY(1px)}but
 #light{height:9px;width:9px;border-radius:50%;background:#939dae}.on #light{background:var(--mint);box-shadow:0 0 9px #67f2c157}
 section,#pad{border-radius:18px;border:1px solid #2c3240;background:#1a1e28;padding:20px;margin:14px 0}
 #caption{font-weight:600}#size,code{font:14px Consolas,monospace;color:var(--muted)}
+#cabinet{display:flex;align-items:center;margin-top:12px;gap:8px;flex-wrap:wrap}
+#cabinet select,#cabinet button{color:#e9f2fe;background:#2c3546;border:1px solid #455169;border-radius:9px;padding:7px 12px;font:600 14px "Segoe UI",sans-serif;min-height:36px}
+#cabinet button[aria-pressed=true]{color:var(--mint);border-color:#437a6e;background:#173c37}
+#volume{width:90px;min-width:40px;accent-color:var(--mint);margin:0}
+#attract{margin-left:auto}
+@media(max-width:500px){
+  #cabinet{gap:5px}#cabinet select,#cabinet button{font-size:13px;padding:6px}
+  #volume{width:0;flex:1}
+}
 #matrix{display:block;width:100%;margin:16px 0 10px;background:#070a10;border-radius:10px;padding:8px;aspect-ratio:4;object-fit:contain}
 .bottom,footer,.help p,label,#choices p{color:var(--muted);font-size:14px}
 .ghost,.tabs button{background:transparent;color:var(--muted);padding:7px 10px}

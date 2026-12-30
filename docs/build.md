@@ -21,7 +21,11 @@ L’option `-SkipInstaller` génère les archives sans Inno Setup. La constructi
 .\artifacts\standalone\iPixelArcade.exe test-phone
 node tests\web.cjs
 node tests\arcade.cjs
+node tests\cabinet.cjs
+node tests\gif.cjs
 ```
+
+Le test `cabinet.cjs` vérifie la rotation des 18 démos, le passage à une partie neuve, la préservation des records, les traînées et les 16 sons. Le test Windows `iPixelArcade.exe selftest` vérifie aussi le mixage sans envoyer de son aux haut-parleurs.
 
 Le déplacement à droite fait passer le joueur de (32,8) à (33,8). Le test Arcade vérifie les dimensions, les couleurs, la reprise automatique et les collisions des deux jeux de raquette. Le test du moteur couvre le CRC32, le PNG RVB, les GIF, l’entête des paquets, les sources locales, les rotations du mur et le passage de 200 trames par la DLL native. Il n’ouvre pas le Bluetooth. Pour tester la communication interprocessus, lancez `iPixelDMD serve --simulate` puis dans un autre terminal `iPixelDMD test`, `iPixelDMD status` et `iPixelDMD stop`.
 
@@ -31,4 +35,4 @@ Pour tester les sources publiques, `iPixelLive.exe --probe resultats.txt` vérif
 
 La page statique se publie avec GitHub Pages depuis `main /docs`. Pour la développer localement, servez ce dossier sur localhost. Les navigateurs exigent un contexte sécurisé et une action humaine pour autoriser le Bluetooth.
 
-Arcade incorpore le module `docs/arcade.js` à la compilation et utilise [Jint](https://github.com/sebastienros/jint) et [Acornima](https://github.com/adams85/acornima). Les projets JSON restent des données sans accès à cet interpréteur. Relancez la compilation après avoir modifié les jeux. Les archives Windows incluent le runtime .NET et les notices disponibles dans ses paquets. [Licence SDK Windows](https://aka.ms/WinSDKLicenseURL). L’installateur n’est pas signé. Vérifiez l’origine et les empreintes des fichiers depuis la release avant de l’utiliser.
+Arcade incorpore le module `docs/arcade.js` et la banque sonore `docs/arcade.wav` à la compilation et utilise [Jint](https://github.com/sebastienros/jint) et [Acornima](https://github.com/adams85/acornima). [NAudio.WinMM](https://github.com/naudio/NAudio) assure la sortie audio sous Windows. Les projets JSON restent des données sans accès à cet interpréteur. Relancez la compilation après avoir modifié les jeux. Les archives Windows incluent le runtime .NET et les notices disponibles dans ses paquets. [Licence SDK Windows](https://aka.ms/WinSDKLicenseURL). L’installateur n’est pas signé. Vérifiez l’origine et les empreintes des fichiers depuis la release avant de l’utiliser.

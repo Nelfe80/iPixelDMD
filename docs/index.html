@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>iPixel Web · Console LED</title>
-<link rel="stylesheet" href="style.css?v=0.1.4-2">
-<script defer src="arcade.js?v=0.1.5"></script><script defer src="pixel.js?v=0.1.4-2"></script><script defer src="app.js?v=0.1.4-2"></script>
+<link rel="stylesheet" href="style.css?v=0.1.6">
+<script defer src="arcade.js?v=0.1.6"></script><script defer src="pixel.js?v=0.1.6"></script><script defer src="app.js?v=0.1.6"></script>
 </head>
 <body>
 <main>
@@ -14,6 +14,14 @@
 </header>
 <section class="screen">
 <div class="row"><span id="caption">Aperçu LED</span><span id="size">64 × 16</span></div>
+<div id="cabinet" hidden>
+  <select id="look" aria-label="Display effect" title="LED, glow or fading trails">
+    <option value="0">LED</option><option value="1">Glow</option><option value="2">Trails</option><option value="3">Trails+</option>
+  </select>
+  <button id="sound" aria-pressed="true" title="Toggle sound">Sound</button>
+  <input id="volume" aria-label="Game volume" type="range" min="0" max="100" value="32">
+  <button id="attract" aria-pressed="false">Attract</button>
+</div>
 <canvas id="matrix" width="1024" height="256" aria-label="Aperçu de la matrice"></canvas>
 <div class="row bottom"><span id="state" role="status">Mode aperçu · Bluetooth déconnecté</span><button id="stop" class="ghost">Arrêter</button></div>
 <div class="row brightness" id="brightness" hidden><label><span id="lightLabel">Luminosité</span><input id="level" type="range" min="1" max="100" value="20"><output id="percent" for="level">20%</output></label><button id="applyLevel">Appliquer</button></div>

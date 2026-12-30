@@ -165,7 +165,7 @@ const Pixel = (() => {
       return {type:"text",text:v.text,color:/^#?[a-f0-9]{6}$/i.test(v.color||"")?"#"+v.color.replace("#",""):"#67f2c1"};
     }
     if(v.type==="demo" && v.name==="demo")return {type:"demo",name:"demo"};
-    if(v.type==="arcade" && Arcade.entries.some(e=>e.id===v.name))return {type:"arcade",name:v.name};
+    if(v.type==="arcade" && (v.name==="attract"||Arcade.entries.some(e=>e.id===v.name)))return {type:"arcade",name:v.name};
     return {type:"project",project:validate(v.project||v)};
   }
   function controller(pad){
@@ -174,7 +174,7 @@ const Pixel = (() => {
     const [x,y,rx,ry]=pad.axes;
     return (b(14)||x<-.45?1:0)|(b(15)||x>.45?2:0)|(b(12)||y<-.45?4:0)|(b(13)||y>.45?8:0)|
       (b(0)||b(7)?16:0)|(rx<-.45?32:0)|(rx>.45?64:0)|(ry<-.45?128:0)|(ry>.45?256:0)|
-      (b(9)?512:0)|(b(1)?1024:0)|(b(3)?2048:0)|(b(2)||b(6)?4096:0);
+      (b(9)?512:0)|(b(1)?1024:0)|(b(3)?2048:0)|(b(2)||b(6)?4096:0)|(b(8)?8192:0);
   }
   return {symbols,inks,validate,game,packet,compactGif,rgbPng,parse,controller};
 })();

@@ -11,6 +11,24 @@
 - **Start** ou une commande de jeu lance la boucle. Utilisez les flèches ou les touches à l’écran, **Espace** pour tirer, **P** pour suspendre ou reprendre et **R** pour revenir au départ. En quittant la fenêtre active, la partie se met en pause. Revenez et appuyez sur **P**.
 - Le texte des jeux est en anglais. Le joueur dispose de trois vies. Chaque jeu enchaîne les niveaux ou augmente la difficulté. Après **GAME OVER**, le panneau montre le score environ 2,5 secondes puis une nouvelle partie commence sur le même affichage. La meilleure marque **Best** reste dans le profil du navigateur, de l’extension ou dans `%LOCALAPPDATA%\iPixelDMD\scores` sous Windows. Ces trois espaces sont indépendants.
 
+## Mode Attract
+
+[**Lancer les démos dans le navigateur**](https://nelfe80.github.io/iPixelDMD/?v=0.1.6#game=attract)
+
+1. Dans **Arcade**, choisissez le premier jeu puis **Attract**. Sur la manette, utilisez **Back / View**. La télécommande du téléphone propose également **Attract**.
+2. Pour diffuser sur les LED, connectez le panneau puis activez **Play on panel**. Chaque jeu affiche son titre et **PRESS START** pendant environ 1,6 seconde. La machine joue ensuite toute seule. Elle change de jeu au bout de 14,5 secondes au maximum et recommence après les 18 jeux. Les démos ne modifient aucun record.
+3. Quand un jeu vous plaît, appuyez sur **Start**, **Entrée** ou une commande de jeu. Vous commencez une nouvelle partie avec trois vies et un score à zéro. **Exit demo** revient à l’écran de départ. Pour relancer le défilement, choisissez **Attract**.
+
+![Lancement de Speed Pix en mode Attract](img/attract.png)
+
+## Traînées et son
+
+**LED** affiche les pixels bruts. **Glow** ajoute un halo dans les aperçus sur PC et téléphone. **Trails**, sélectionné par défaut, ajoute aussi des traînées sur le panneau. **Trails+** les laisse visibles plus longtemps. Les points du radar de Pix War restent nets. Ces effets ne changent ni les collisions ni le réglage de luminosité du panneau.
+
+Les démos commencent en silence. Cliquez sur **Muted** pour les écouter et sur **Sound** pour couper le son. En partie, le volume initial est de 32 %. Le curseur règle uniquement Arcade. Le son sort de l’appareil qui exécute le jeu. Si le téléphone sert de manette au PC, c’est le PC qui joue les sons. Le panneau reçoit les images par Bluetooth.
+
+Les 16 sons originaux comprennent le sonar de Sea Pix, le radar de Pix War, le moteur de Speed Pix qui suit l’accélération, les turbines, les tirs et les explosions. Douze jeux ont aussi un court thème de départ et de fin de partie. Le thème de départ ne se répète pas à chaque redémarrage automatique.
+
 ## Manette et téléphone
 
 Avec une manette XInput sous Windows ou une [manette standard reconnue par le navigateur](https://developer.mozilla.org/en-US/docs/Web/API/Gamepad_API/Using_the_Gamepad_API), appuyez sur une touche pour l’activer. Utilisez la première manette détectée. La croix et le stick gauche donnent les directions. **A** ou la gâchette droite déclenche l’action principale. Dans Pixramble, utilisez **X** ou la gâchette gauche pour les bombes. Les deux armes peuvent servir en même temps. **Start** lance la partie, la suspend ou la reprend. **B** revient au début, **Y** choisit le jeu suivant. Dans Pixotron, le stick droit vise indépendamment de la marche. Les projets à blocs acceptent les directions de la manette pendant la lecture.
@@ -42,7 +60,7 @@ Pour régler les LED dans Arcade, activez **Play on panel**, déplacez le curseu
 | [Pixong](https://nelfe80.github.io/iPixelDMD/#game=pixong) | Défendez le côté gauche avec ↑ ↓. La balle accélère à chaque renvoi. L’angle dépend de l’arrivée de la balle, du point de contact et du déplacement de la raquette. |
 | [Pixout](https://nelfe80.github.io/iPixelDMD/#game=pixout) | Déplacez la raquette avec ↑ ↓. Le mur de droite compte neuf colonnes de trois briques verticales de 2 × 4 LED, soit 27 briques. La dernière brique cassée déclenche le mur suivant. |
 | [Pixteroids](https://nelfe80.github.io/iPixelDMD/#game=pixteroids) | Tournez avec ← → et poussez avec ↑. Tirez sur les roches puis sur les fragments. Les bords communiquent. |
-| [Pix War](https://nelfe80.github.io/iPixelDMD/#game=pixwar) | Le radar de gauche complète la vue du couloir. Tournez avec ← →, avancez ou reculez avec ↑ ↓ et tirez dans l’axe. |
+| [Pix War](https://nelfe80.github.io/iPixelDMD/#game=pixwar) | Sur le plan de 14 × 14 cases à gauche, vous êtes le point vert et votre adversaire le point rouge. Tournez avec ← →, avancez ou reculez avec ↑ ↓ et tirez avec Espace. |
 | [Pix Invaders](https://nelfe80.github.io/iPixelDMD/#game=invaders) | Déplacez-vous avec ↑ ↓ et tirez avec Espace. Les abris verts bloquent vos tirs et ceux de la flotte. Chaque abri disparaît au troisième impact. Visez entre les abris pour les préserver. |
 | [Lunar Pixer](https://nelfe80.github.io/iPixelDMD/#game=lunar) | Inclinez le module avec ← →. Poussez avec ↑ et redressez-le avec ↓. Posez-vous à la verticale sur la zone verte. |
 | [Pix-Man](https://nelfe80.github.io/iPixelDMD/#game=pixman) | Un seul appui lance le pilote jaune dans les couloirs. Anticipez les virages et ramassez tous les points blancs. Une batterie permet de renverser la poursuite pendant quatre secondes. |
@@ -73,6 +91,14 @@ Dans **Pixramble**, la jauge en haut à gauche devient rouge sous 20 % de carbur
 ### Le mur de Pixout
 
 ![Les neuf colonnes de briques de Pixout](img/pixout.png)
+
+### Se repérer dans Pix War
+
+Chaque LED du plan représente une case. Le point blanc sur le bord indique la direction de votre regard. Les 93 cases praticables communiquent et les 18 intersections permettent de contourner l’adversaire.
+
+![Pix War avec le labyrinthe de 14 × 14 cases et la vue en perspective](img/pixwar.png)
+
+La vue de droite montre le couloir devant vous. Vous pouvez atteindre la cible même au bout d’un long couloir. Un mur bloque le tir. Quand la séparation verticale devient rouge, tirez ou quittez la ligne de vue de votre adversaire.
 
 ### Diriger le pilote de Pix-Man
 
@@ -124,6 +150,8 @@ Depuis le dossier où se trouvent `bin` et `docs`, essayez les commandes suivant
 $a = ".\bin\iPixelArcade.exe"
 & $a list
 & $a play pixout
+& $a play attract
+& $a simulate pixout "tick*14" Trails
 & $a simulate pixix "up*15,right*16,down*15,tick*10"
 & $a simulate pixile "right*3,action,tick*5"
 & $a simulate pixfight "action*48"
@@ -136,10 +164,14 @@ $a = ".\bin\iPixelArcade.exe"
 
 `list` indique le nom court `id`, le pas en millisecondes `ms` et les commandes disponibles. `play` ouvre la console. `simulate` renvoie les lignes du plateau, l’état, le score, les vies, le niveau et le numéro de partie. `send` envoie une seule image du résultat à la cible Windows active. Les commandes acceptent `left`, `right`, `up`, `down`, `action` et `tick` pour un pas sans touche. Dans Pixcus, `action` retourne la bascule. Dans Pixramble, `action` tire et `bomb` largue une bombe. Dans Pixotron, ajoutez `aimLeft`, `aimRight`, `aimUp` ou `aimDown`. Le signe `+` combine deux commandes, `*` répète la combinaison.
 
+Après la séquence de commandes, `simulate` et `send` acceptent en option `LED`, `Glow`, `Trails` ou `Trails+`. Avec cette option, `simulate` ajoute les champs `cue`, `music`, `motor` et `tail`. Cette dernière liste contient des triplets consécutifs donnant la position `y * 64 + x`, le code du caractère de la palette et l’intensité de 0 à 255. Les lignes `rows` restent celles du jeu. Sans option, le format JSON habituel est conservé.
+
 Dans la console Web ou via le mode Auto de l’extension, faites produire à ChatGPT un seul bloc JSON comme celui-ci. Le nom est la valeur placée après `#game=` dans les liens du tableau.
 
 ```json
 {"ipixel":1,"type":"arcade","name":"pixlaga"}
 ```
 
-Le jeu s’ouvre prêt à jouer. Une première touche lance la partie. Le mode Auto exige une autorisation dans une conversation déterminée. Pour programmer un autre jeu, utilisez le [format de projets à blocs](maker.md) et ses contrôles personnalisés.
+Pour lancer la rotation automatique des démos, envoyez à la place `{"ipixel":1,"type":"arcade","name":"attract"}`.
+
+Avec un nom de jeu, le jeu s’ouvre prêt à jouer. Une première touche lance la partie. Le mode Auto exige une autorisation dans une conversation déterminée. Pour programmer un autre jeu, utilisez le [format de projets à blocs](maker.md) et ses contrôles personnalisés.

@@ -14,11 +14,21 @@ namespace IPixelDmd;
 internal sealed record Title(string Id,int Year,string Name,string Goal,int Ms,string Action,string[] Controls,Dictionary<string,string> Colors);
 internal sealed record Playfield(string[] Rows,long Score,string State,string Detail,long Ticks,int Lives,int Stage,int Run)
 {
+    public int[]? Tail {get;init;}
+    public string? Cue {get;init;}
+    public string? Music {get;init;}
+    public double Motor {get;init;}
     internal Frame Draw(Title title)
     {
         var ink=(int[])Project.Inks.Clone();
         foreach(var pair in title.Colors)ink[Project.Symbols.IndexOf(pair.Key[0])]=Convert.ToInt32(pair.Value,16);
-        return new Cel{Rows=Rows}.Draw(ink);
+        var frame=new Cel{Rows=Rows}.Draw(ink);
+        if(Tail!=null)for(int n=0;n<Tail.Length;n+=3){
+            int offset=Tail[n]*3,colour=ink[Project.Symbols.IndexOf((char)Tail[n+1])];
+            for(int c=0;c<3;c++)
+                frame.Rgb[offset+c]=(byte)((((colour>>(16-c*8))&255)*Tail[n+2]+127)/255);
+        }
+        return frame;
     }
 }
 
@@ -29,18 +39,23 @@ internal sealed class ArcadeRuntime:IDisposable
     private readonly Jint.Engine _js=new();
     private static readonly JsonSerializerOptions Json=new(JsonSerializerDefaults.Web);
     public Title[] Titles {get;}
+    public Dictionary<string,int[]> Samples {get;}
+    public string[] Looks {get;}
     public ArcadeRuntime()
     {
         using var stream=Assembly.GetExecutingAssembly().GetManifestResourceStream("arcade.js")!;
         using var reader=new StreamReader(stream);
         _js.Execute(reader.ReadToEnd());
         _js.Execute("""
-            let active;
-            function selectGame(id){active=Arcade.create(id);}
+            let active,deck;
+            function selectGame(id){active=Arcade.create(id);deck=Arcade.cabinet(active);}
             function advance(mask){active.step(mask);}
-            function picture(){return JSON.stringify(active.snapshot());}
+            function advanceDemo(){return deck.stepDemo();}
+            function picture(mode,sound){return JSON.stringify(mode<0?active.snapshot():deck.capture(mode,sound));}
             """);
         Titles=JsonSerializer.Deserialize<Title[]>(_js.Evaluate("JSON.stringify(Arcade.entries)").AsString(),Json)!;
+        Looks=JsonSerializer.Deserialize<string[]>(_js.Evaluate("JSON.stringify(Arcade.looks)").AsString())!;
+        Samples=JsonSerializer.Deserialize<Dictionary<string,int[]>>(_js.Evaluate("JSON.stringify(Arcade.samples)").AsString())!;
     }
     public Title Select(string id)
     {
@@ -49,7 +64,8 @@ internal sealed class ArcadeRuntime:IDisposable
         return title;
     }
     public void Step(int mask)=>_js.Invoke("advance",mask);
-    public Playfield Snapshot()=>JsonSerializer.Deserialize<Playfield>(_js.Invoke("picture").AsString(),Json)!;
+    public bool DemoStep()=>_js.Invoke("advanceDemo").AsBoolean();
+    public Playfield Snapshot(int mode=-1,bool demoSound=false)=>JsonSerializer.Deserialize<Playfield>(_js.Invoke("picture",mode,demoSound).AsString(),Json)!;
     public void Dispose()=>_js.Dispose();
 }
 
@@ -80,8 +96,8 @@ internal static class ArcadeApp
             {
                 var app=new Application();
                 app.Resources.MergedDictionaries.Add(new ResourceDictionary{Source=new Uri("/iPixelArcade;component/Theme.xaml",UriKind.Relative)});
-                var window=new ArcadeWindow(engine,args.ElementAtOrDefault(desktop?1:2)??"speed");
-                if(!desktop){window.Snapshot(Arg(1));return 0;}
+                var window=new ArcadeWindow(engine,args.ElementAtOrDefault(desktop?1:2)??"speed",!desktop);
+                if(!desktop){window.Snapshot(Arg(1),args.Length>3?int.Parse(args[3]):0);return 0;}
                 return app.Run(window);
             }
             switch(args[0])
@@ -91,7 +107,9 @@ internal static class ArcadeApp
                     PhonePad.Test().GetAwaiter().GetResult();
                     Result(new{ok=true,phone="loopback"});break;
                 case "selftest":
+                    using(var audio=new ArcadeAudio(engine.Samples))audio.Test();
                     if(Gamepad.Decode(new Gamepad.State{X=-20000,RightY=18000,Buttons=0x1001})!=(1|4|16|128) ||
+                        Gamepad.Decode(new Gamepad.State{Buttons=0x0020})!=Gamepad.Attract ||
                         Gamepad.Decode(new Gamepad.State{Buttons=0x5000})!=(16|Gamepad.Bomb) ||
                         Gamepad.Decode(new Gamepad.State{LeftTrigger=100})!=Gamepad.Bomb ||
                         Gamepad.Decode(new Gamepad.State{X=400,Y=500})!=0)throw new IOException("Gamepad mapping");
@@ -113,17 +131,26 @@ internal static class ArcadeApp
                             last.Ticks!=60||last.Draw(title).Rgb.Length!=3072||first.Rows.SequenceEqual(last.Rows))
                             throw new InvalidDataException(title.Name);
                     }
-                    Result(new{ok=true,games=engine.Titles.Length});break;
+                    engine.Select("pixong");
+                    engine.Snapshot(2);engine.Step(0);
+                    if(engine.Snapshot(2).Tail?.Length is null or 0)throw new InvalidDataException("Trails");
+                    Result(new{ok=true,games=engine.Titles.Length,sounds=engine.Samples.Count});break;
                 case "simulate":case "send":
                     var selected=engine.Select(Arg(1));
+                    int look=args.Length<=3?-1:Array.FindIndex(engine.Looks,v=>v.Equals(args[3],StringComparison.OrdinalIgnoreCase));
+                    if(args.Length>3&&look<0)throw new ArgumentException("Expected LED, Glow, Trails or Trails+.");
+                    Playfield? visual=look<0?null:engine.Snapshot(look);
                     if(args.Length>2)
                     foreach(string item in args[2].Split(',',StringSplitOptions.RemoveEmptyEntries|StringSplitOptions.TrimEntries))
                     {
                         var words=item.Split('*');int count=words.Length==1?1:int.Parse(words[1]);
                         if(words.Length>2||count<1||count>10000)throw new ArgumentException("Use 1 to 10000 ticks.");
-                        int mask=Mask(words[0]);for(int i=0;i<count;i++)engine.Step(mask);
+                        int mask=Mask(words[0]);for(int i=0;i<count;i++){
+                            engine.Step(mask);
+                            if(look>=0)visual=engine.Snapshot(look);
+                        }
                     }
-                    var result=engine.Snapshot();
+                    var result=visual??engine.Snapshot();
                     if(args[0]=="send")
                     {
                         var target=Control.AskAsync(new("connect")).GetAwaiter().GetResult();
@@ -131,13 +158,14 @@ internal static class ArcadeApp
                             Expected:target.Device!.Address)).GetAwaiter().GetResult();
                         Result(new{ok=sent.Ok,sent.Source,result.Score,result.Lives,result.Stage});
                     }
-                    else Result(result);
+                    else if(visual!=null)Result(visual);
+                    else Result(new{result.Rows,result.Score,result.State,result.Detail,result.Ticks,result.Lives,result.Stage,result.Run});
                     break;
                 case "help":case "--help":case "-h":
                     Console.WriteLine("""
                         iPixelArcade list
-                        iPixelArcade play [game]
-                        iPixelArcade simulate game [left,right,up,down,action,bomb,tick]
+                        iPixelArcade play [game|attract]
+                        iPixelArcade simulate game [left,right,up,down,action,bomb,tick] [LED|Glow|Trails|Trails+]
                         iPixelArcade send game [up+action*5,tick*10]
                         Pixramble accepts bomb or action+bomb for both weapons.
                         Pixotron also accepts aimLeft, aimRight, aimUp and aimDown.
