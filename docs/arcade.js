@@ -7,16 +7,18 @@ const Arcade=(()=>{
     ["speed",1979,"Speed Pix","Dodge traffic and collect diamonds. Steer with ← → and shift gears with ↑ ↓.","lrud","",95,traffic],
     ["pixteroids",1979,"Pixteroids","Break the rocks. Turn with ← →, thrust with ↑ and hold Space to fire.","lrua","Fire",100,space],
     ["night",1976,"Night Pixer","Follow the roadside posts. Steer with ← →, hold ↑ to accelerate or ↓ to brake.","lrud","",90,night],
-    ["pixong",1972,"Pixong","Defend the left side with ↑ ↓. Use the paddle tips to change the angle. Shoot through the bright gate for a bonus.","ud","",85,pixong],
-    ["pixout",1976,"Pixout","Clear three columns of vertical bricks. Move with ↑ ↓. The paddle tips give sharper angles.","ud","",85,pixout],
+    ["pixong",1972,"Pixong","Move with ↑ ↓. Each return speeds up the ball. Aim with the tips or swing as you hit. Pass the gate for a bonus.","ud","",85,pixong],
+    ["pixout",1976,"Pixout","Clear six columns of vertical bricks. Move with ↑ ↓. The paddle tips give sharper angles.","ud","",85,pixout],
     ["pixwar",1973,"Pix War","Turn with ← → and move with ↑ ↓. Find the dot on the radar and fire down the corridor before the divider lights up.","lruda","Fire",130,corridor],
     ["invaders",1978,"Pix Invaders","Move with ↑ ↓ and fire with Space. Each green bunker blocks three shots from either side.","uda","Fire",100,invaders],
     ["lunar",1979,"Lunar Pixer","Tilt with ← →, thrust with ↑ and level out with ↓. Land upright and gently on the green pad when the light turns green.","lrud","",105,lunar],
-    ["pixman",1980,"Pix-Man","Tap to move. Queue turns early. Clear all white dots. Batteries let you chase bots for 4 s.","lrud","",100,maze],
+    ["pixman",1980,"Pix-Man","Collect white dots. Use the side tunnel to escape. Grab a flashing cross to chase blue bots for 4 s.","lrud","",100,maze],
     ["seapix",1976,"Sea Pix","Lead the convoy with ← →. Fire with Space. Avoid the mines. Four tubes, then reload. Each escaped ship costs one life.","lra","Fire",100,sea],
     ["pixade",1976,"Pixade","Steer the bright green trail with the arrows. Trap your rival without crossing a wall or either trail.","lrud","",135,trails],
     ["pixlaga",1981,"Pixlaga","Dodge diving squadrons with ↑ ↓. Hit the green carrier twice and catch the blue wing for twin fire.","uda","Fire",100,squad],
-    ["pixotron",1982,"Pixotron","Save the pink crew. Move with the arrows. Aim with ZQSD or WASD, or let auto-fire target the nearest robot.","lrud","",105,arena]
+    ["pixotron",1982,"Pixotron","Save the pink crew. Move with the arrows. Aim with ZQSD or WASD, or let auto-fire target the nearest robot.","lrud","",105,arena],
+    ["pixix",1981,"Pixix","Use the arrows to draw from safe ground and back. Claim 75%. Dodge the spinner and the red rim spark.","lrud","",90,territory],
+    ["pixile",1980,"Pixile Command","Aim with the arrows. Fire with Space ahead of the white tips. Chain bursts to save the six blue cities.","lruda","Fire",95,command]
   ];
   // PixelH display tints, applied only to these games. Maker files always
   // use the standard palette, regardless of the previous game.
@@ -24,14 +26,16 @@ const Arcade=(()=>{
   const vector={"@":white,"#":ice,"*":white,b:white,c:white,d:ice,e:white,f:white,h:"252a34",i:dim,j:dim,k:white};
   const tints={
     pixong:{"@":white,f:white,h:dim,e:ice,"*":white},
-    pixout:{"@":"2a8ad8",a:ice,d:"e2d63c",c:"2fa84a",b:"e0322a",e:ice,"*":"e8912a"},
+    pixout:{"@":"2a8ad8",a:ice,h:"3777ff",i:"26d4e4",c:"2fa84a",d:"e2d63c",f:"ff8724",b:"e0322a",e:ice,"*":"e8912a"},
     speed:{...vector,"#":white,j:ice,"!":white},night:vector,pixteroids:vector,
     lunar:{...vector,e:"80ffab",b:"ffae4a",k:"bdc9db",j:"656e7d"},
     pixwar:{"@":green,"#":green,c:"32a962",h:"176538",f:green,j:green,i:"55da80","*":green},
     invaders:{b:white,f:white,c:white,"@":"3dff5a",i:"3dff5a",e:"3dff5a","*":white},
     pixman:{"#":"53d8ff","*":"ffff00",a:"ffff00",d:white,h:"2038ff",j:"0c1866",c:"ffc0a8",f:"ff83bc",k:white,"!":"ff4040"},
     seapix:{d:blue,i:"3975c9"},pixade:{e:"4dff5a",i:"1c9a35",h:"19642c"},
-    pixlaga:{f:"ff9ad0","#":"4080ff","!":"ff4040"},pixotron:{f:"ff40ff","!":"ff3030",e:"40ff40",d:"40ffff","*":"ffff40"}
+    pixlaga:{f:"ff9ad0","#":"4080ff","!":"ff4040"},pixotron:{f:"ff40ff","!":"ff3030",e:"40ff40",d:"40ffff","*":"ffff40"},
+    pixix:{k:"c8d6e0",i:"108080",j:"a02818","!":"ff4040","*":"ffff40",e:"40ff40","#":"40ffff",f:"ff60ff",b:"ff8020"},
+    pixile:{d:"e0c020",h:"2040ff","#":"2060ff",i:"40a0ff","@":"40ffff","!":"ff2020","*":"ffff40",b:"ff8218",j:"8a7010",g:"902044",e:"40ff40",f:"ff40ff"}
   };
   const entries=titles.map(([id,year,name,goal,keys,action,ms])=>({
     id,year,name,goal,ms,action,colors:tints[id],
@@ -114,7 +118,10 @@ const Arcade=(()=>{
         text("GAME OVER",2,"a");
         text(String(g.score),9,"*");
       }else if(g.shield>0&&g.shield%4<2&&id!=="pixong"&&id!=="pixout"){
-        for(const x of [0,63])bar(x,4,1,8,"!");
+        for(const x of [0,63]){
+          if(id==="pixman"){bar(x,4,1,2,"!");bar(x,9,1,3,"!");}
+          else bar(x,4,1,8,"!");
+        }
       }
       return board.map(r=>r.join(""));
     }
@@ -218,37 +225,54 @@ const Arcade=(()=>{
     }};
   }
 
-  // Longitudinal rally. Bounce against y = 0/14 and the planes of the
-  // paddles, including when a high-speed ball crosses a plane mid-tick.
+  // Use the time of contact, so corners and fast rallies never skip a
+  // paddle. The speed is the length of the velocity, independent of aim.
   function pixong(g,d){
-    let left=5,right=5,x=31,y=7,vx=-1,vy=.36,gate=4,flash=0,returns=0,goals=0,serve=0;
+    const base=1.55;
+    let left=5,right=5,x=31,y=7,vx=-Math.cos(.34),vy=Math.sin(.34),speed=100;
+    let gate=4,flash=0,returns=0,goals=0,serve=0;
     function reset(){
-      x=31;y=7;vx=-1;vy=(g.rand(2)?1:-1)*.36;serve=9;
+      x=31;y=7;vx=-Math.cos(.34);vy=(g.rand(2)?1:-1)*Math.sin(.34);serve=9;
+      speed=Math.min(160,100+4*(g.stage-1));
     }
-    function stats(){g.detail="Returns "+returns+" · Goals "+goals;}
+    function stats(){
+      g.detail="Returns "+returns+" · Goals "+goals+" · Speed "+speed+"%";
+    }
+    function bounce(player,offset,stroke){
+      // A central hit carries some of the incoming slope. A hit near a
+      // tip sends the ball up or down, with extra lift from a moving bat.
+      const angle=clamp(.89*clamp(offset/3,-1,1)+.26*Math.asin(vy)+.18*stroke,-1.08,1.08);
+      const aim=abs(angle)<.095?(angle<0?-.095:.095):angle;
+      vx=(player?1:-1)*Math.cos(aim);
+      vy=Math.sin(aim);
+      speed=Math.min(220,speed+6);
+    }
     stats();
     return {tick(k){
+      const oldLeft=left,oldRight=right;
       left=clamp(left+k.y,0,10);
       if(flash)flash--;
       if(serve){serve--;return;}
       if(g.t%3!==0&&x>39&&vx>0)right=clamp(right+sign(round(y-2)-right),0,10);
-      const speed=Math.min(3.2,1.4+g.stage*.16);
-      const steps=Math.ceil(speed);
-      for(let i=0;i<steps;i++){
-        const old=x;
-        x+=vx*speed/steps;y+=vy*speed/steps;
-        if(y<0||y>14){y=y<0?-y:28-y;vy=-vy;}
-        if(vx>0&&old<32&&x>=32&&abs(y+.5-gate)<=2){g.score+=40;gate=gate<8?10+g.rand(4):2+g.rand(4);flash=5;}
-        if(x>2&&x<60)continue;
-        const player=x<=2,impact=y-((player?left:right)+2);
-        if(abs(round(y)-(player?left:right)-2)>3){
+      let remaining=base*speed/100;
+      while(remaining>1e-8){
+        const player=vx<0,plane=player?2:60,edge=vy<0?0:14;
+        const bat=(plane-x)/vx,wall=(edge-y)/vy;
+        const travel=Math.min(remaining,bat,wall);
+        if(vx>0&&x<32&&x+vx*travel>=32&&abs(y+vy*(32-x)/vx+.5-gate)<=2){
+          g.score+=40;gate=gate<8?10+g.rand(4):2+g.rand(4);flash=5;
+        }
+        x+=vx*travel;y+=vy*travel;remaining-=travel;
+        if(travel===wall){y=edge;vy=-vy;}
+        if(travel!==bat)continue;
+        x=plane;
+        const top=player?left:right;
+        if(abs(round(y)-top-2)>3){
           if(player)g.crash();else{goals++;g.score+=100;}
           reset();break;
         }
         if(player){returns++;g.score+=10;g.stage=1+Math.floor(returns/3);}
-        x=player?4-x:120-x;vx=-vx;
-        vy=clamp(impact*.28+(player?k.y*.11:(g.rand(9)-4)*.06),-.9,.9);
-        if(abs(vy)<.12)vy=vy<0?-.12:.12;
+        bounce(player,y-top-2,top-(player?oldLeft:oldRight));
       }
       stats();
     },draw(){
@@ -263,7 +287,7 @@ const Arcade=(()=>{
   // Three layers of vertical bricks. The 2 × 2 ball advances less than one
   // pixel per axis per substep, including after the speed has reached its cap.
   function pixout(g,d){
-    const w=2,h=4,colors=["d","c","b"],rows=3,total=rows*colors.length;
+    const w=2,h=4,colors=["h","i","c","d","f","b"],rows=3,total=rows*colors.length;
     let left=5,x=3,y=7,vx=1,vy=.31,bricks=[],serve=0,chain=0,hit=null;
     function build(){
       bricks=seq(total).map(i=>{
@@ -790,6 +814,194 @@ const Arcade=(()=>{
     }};
   }
 
+  // Pixix: an unfinished line divides the field only once it reconnects
+  // with safe ground. Flood from the spinner to find the side to keep open.
+  function territory(g,d){
+    const border=[],colors=["!","*","e","#","f"],area=62*14;
+    for(let x=0;x<64;x++)border.push(x);
+    for(let y=1;y<16;y++)border.push(y*64+63);
+    for(let x=62;x>=0;x--)border.push(960+x);
+    for(let y=14;y>0;y--)border.push(y*64);
+    const index=(x,y)=>round(y)*64+round(x);
+    let grid,p,anchor,trace,captured,tint,spark,wait=0,stuck=0;
+    let x,y,vx,vy,spin,arm,echo;
+    function segment(){
+      const dx=3*Math.cos(spin),dy=3*Math.sin(spin),points=[];
+      for(let j=-4;j<=4;j++){
+        const a=round(x+dx*j/4),b=round(y+dy*j/4),i=index(a,b);
+        if(a>0&&a<63&&b>0&&b<15&&grid[i]<2)points.push(i);
+      }
+      return points;
+    }
+    function field(){
+      grid=Array(1024).fill(0);
+      for(const i of border)grid[i]=2;
+      p=anchor=index(31,15);trace=[];captured=stuck=0;tint=3;spark=16;
+      x=g.stage%2?48:15;y=7;vx=g.stage%2?.54:-.54;vy=.37;spin=-.8;echo=[];arm=segment();
+      stats();
+    }
+    function stats(){
+      g.detail=wait?"Field clear":"Area "+Math.floor(100*captured/area)+"% / 75%";
+    }
+    function close(){
+      const seed=index(x,y),q=[seed],seen=new Set(q);
+      for(let j=0;j<q.length;j++)for(const delta of [-1,1,-64,64]){
+        const n=q[j]+delta;
+        if(!grid[n]&&!seen.has(n)){q.push(n);seen.add(n);}
+      }
+      for(let n=65;n<959;n++)if(grid[n]<2&&!seen.has(n)){
+        grid[n]=tint;captured++;g.score++;
+      }
+      trace=[];echo=[];tint=7-tint;
+      if(captured*4>=area*3){g.score+=250;wait=10;}
+      stats();
+    }
+    function cut(){
+      if(!g.crash())return;
+      for(const i of trace)grid[i]=0;
+      trace=[];p=anchor;stuck=0;
+    }
+    field();
+    return {tick(k){
+      if(wait){if(--wait===0){g.stage++;field();}return;}
+      const horizontal=k.x&&(!k.y||k.pressed&3);
+      const u=p%64+(horizontal?k.x:0),v=Math.floor(p/64)+(horizontal?0:k.y);
+      const next=index(u,v);
+      if(u>=0&&u<64&&v>=0&&v<16&&next!==p&&grid[next]!==1){
+        stuck=0;
+        if(grid[next]===0){
+          if(!trace.length)anchor=p;
+          trace.push(next);grid[next]=1;p=next;
+          if(arm.includes(p))cut();
+        }else{
+          p=anchor=next;
+          if(trace.length)close();
+        }
+      }else if(trace.length&&++stuck>20)cut();
+      if(wait)return;
+
+      // A perimeter spark keeps moving even while the pen rests on a rail.
+      if(g.t%Math.max(1,3-Math.floor(g.stage/3))===0)spark=(spark+1)%border.length;
+      if(p===border[spark]||p===border[mod(spark-1,border.length)])cut();
+      const pace=Math.min(1.65,1+(g.stage-1)*.08);
+      if(grid[index(x+vx*pace,y)]>=2)vx=-vx;
+      if(grid[index(x+vx*pace,y)]<2)x+=vx*pace;
+      if(grid[index(x,y+vy*pace)]>=2)vy=-vy;
+      if(grid[index(x,y+vy*pace)]<2)y+=vy*pace;
+      spin+=.23*pace;
+      echo.unshift(arm);if(echo.length>3)echo.pop();
+      arm=segment();
+      if(arm.some(i=>grid[i]===1))cut();
+    },draw(){
+      const point=(i,c)=>d.dot(i%64,Math.floor(i/64),c);
+      for(let n=0;n<1024;n++){
+        const k=grid[n];
+        if(!k)continue;
+        if(k===1||k===2)point(n,k===1?"a":"k");
+        else if(!grid[n-1]||!grid[n+1]||!grid[n-64]||!grid[n+64])point(n,"k");
+        else point(n,k===3?"i":"j");
+      }
+      for(let j=echo.length-1;j>=0;j--)for(const n of echo[j])if(!grid[n])point(n,colors[mod(Math.floor(g.t/3)-j-1,5)]);
+      for(const n of arm)if(!grid[n])point(n,colors[Math.floor(g.t/3)%5]);
+      d.dot(x,y,"a");
+      point(border[mod(spark-1,border.length)],"b");point(border[spark],"!");
+      point(p,"*");
+      if(!trace.length){
+        const px=p%64,py=Math.floor(p/64);
+        d.dot(px-1,py,"*");d.dot(px+1,py,"*");
+      }
+    }};
+  }
+
+  // Three independent launchers. Interceptors fly to the position
+  // selected at launch. A lingering burst can set off a chain of hits.
+  function command(g,d){
+    const cities=[10,17,24,39,46,53].map(x=>({x,alive:true}));
+    const bases=[3,32,60].map(x=>({x,ammo:0}));
+    let x=32,y=7,last=0,held=0,cool=0,wait=0,remaining,until,threats,shots,bursts;
+    const living=()=>cities.filter(c=>c.alive);
+    function stats(){
+      const ammo=bases.reduce((sum,b)=>sum+b.ammo,0);
+      g.detail=wait?"Sector clear":"Cities "+living().length+"/6 · Ammo "+ammo+" · Incoming "+(remaining+threats.length);
+    }
+    function incoming(){
+      const live=living();
+      if(!live.length){remaining=0;return;}
+      const candidates=live.filter(c=>!threats.some(t=>t.city===c));
+      const pool=candidates.length?candidates:live;
+      const city=pool[g.rand(pool.length)];
+      const start=clamp(city.x+g.rand(29)-14,1,62);
+      threats.push({start,x:start,y:0,city,step:1/Math.max(23,52-2*g.stage+g.rand(7))});
+      remaining--;
+    }
+    function wave(){
+      for(const b of bases)b.ammo=5;
+      for(const c of cities)c.alive=true;
+      threats=[];shots=[];bursts=[];remaining=Math.min(13,5+g.stage);
+      until=20;cool=held=last=0;
+      incoming();incoming();
+      for(const t of threats){t.y=1.5+g.rand(3);t.x=t.start+(t.city.x-t.start)*t.y/14;}
+      stats();
+    }
+    function launch(){
+      const ready=bases.filter(b=>b.ammo>0);
+      if(!ready.length)return;
+      const base=ready.reduce((a,b)=>abs(a.x-x)<=abs(b.x-x)?a:b);
+      base.ammo--;cool=5;
+      shots.push({start:base.x,x:base.x,y:13,tx:x,ty:y});
+    }
+    function burst(x,y,chain=false){bursts.push({x,y,age:chain?3:0,r:chain?2:1});}
+    wave();
+    return {tick(k){
+      if(wait){if(--wait===0){g.stage++;wave();}return;}
+      held=k.x&&last===k.x?held+1:0;last=k.x;
+      x=clamp(x+k.x*(held>=3?2:1),1,62);y=clamp(y+k.y,1,12);
+      if(cool)cool--;
+      if(k.a&&!cool)launch();
+      if(remaining&&--until===0){incoming();until=Math.max(11,25-g.stage);}
+      for(const b of bursts)b.r=1+3.1*Math.sin(Math.PI*++b.age/13);
+      bursts=bursts.filter(b=>b.age<13);
+      shots=shots.filter(s=>{
+        const dx=s.tx-s.x,dy=s.ty-s.y,length=Math.hypot(dx,dy);
+        if(length<=2.4){burst(s.tx,s.ty);return false;}
+        s.x+=2.4*dx/length;s.y+=2.4*dy/length;return true;
+      });
+      threats=threats.filter(t=>{
+        t.y+=14*t.step;t.x=t.start+(t.city.x-t.start)*t.y/14;
+        if(bursts.some(b=>Math.hypot(t.x-b.x,t.y-b.y)<=b.r+.4)){
+          g.score+=50;burst(t.x,t.y,true);return false;
+        }
+        if(t.y<13.7)return true;
+        if(t.city.alive){t.city.alive=false;g.crash();}
+        burst(t.city.x,14);return false;
+      });
+      if(!remaining&&!threats.length&&!bursts.length&&g.state==="playing"){
+        g.score+=25*living().length;wait=11;
+      }
+      stats();
+    },draw(){
+      d.bar(0,15,64,1,"d");
+      for(const b of bases){
+        d.bar(b.x-3,14,7,1,"d");d.bar(b.x-1,13,3,1,"d");
+        if(b.ammo)d.bar(b.x-2,14,b.ammo,1,"h");
+      }
+      for(const c of cities){
+        if(c.alive)d.sprite(c.x-2,12,"..#..",".i#i.","#i#i#");
+        else d.bar(c.x-2,14,5,1,"j");
+      }
+      for(const t of threats){d.line(t.start,0,t.x,t.y,"!");d.dot(t.x,t.y,"a");}
+      for(const s of shots){d.line(s.start,13,s.x,s.y,"#");d.dot(s.x,s.y,"a");d.dot(s.tx,s.ty,"f");}
+      for(const b of bursts){
+        const r=round(b.r),color=["a","*","b","!","f","@","e"][Math.floor(b.age/2)];
+        for(let i=-r;i<=r;i++)for(let j=-r;j<=r;j++){
+          const rr=i*i+j*j;
+          if(rr<=r*r&&round(b.y)+j<=14)d.dot(b.x+i,b.y+j,rr>(r-1)*(r-1)?color:"g");
+        }
+      }
+      d.bar(x-1,y,3,1,"@");d.bar(x,y-1,1,3,"@");
+    }};
+  }
+
   // Carve three-pixel-wide passages around a one-pixel centreline. Every
   // legal centre has a full 3 × 3 footprint, even at bends and junctions.
   function maze(g,d){
@@ -810,12 +1022,24 @@ const Arcade=(()=>{
       const length=(b-a)/step,gaps=Math.ceil(length/3);
       for(let i=0;i<=gaps;i++)dots.add(a+step*round(length*i/gaps));
     }
-    const gate=pos(5,0),bay=pos(5,1),inks=["!","b","f","@"];
-    let doorstep;
+    const gate=pos(5,0),bay=pos(5,1),tunnel=pos(0,1)-2;
+    const roles=[
+      {ink:"!",corner:pos(10,0)}, // Pursue directly.
+      {ink:"f",corner:pos(0,0)},  // Ambush ahead.
+      {ink:"@",corner:pos(10,2)}, // Intercept from the other side.
+      {ink:"b",corner:pos(0,2)}   // Retreat at close range.
+    ];
+    let doorstep,patrol,phaseLeft;
+    function nextTo(i,v){
+      if(i===tunnel&&v===-1)return tunnel+63;
+      if(i===tunnel+63&&v===1)return tunnel;
+      return i+v;
+    }
     function reset(){
-      p=start;dir=1;turn=0;stride=0;
-      const interval=Math.max(32,68-4*g.stage);
-      foes=inks.map((ink,j)=>({ink,at:j?null:bay,mode:j?"waiting":"home",ready:g.t+(j?j*interval:6)}));
+      p=start;dir=1;turn=0;stride=0;patrol=true;phaseLeft=40;
+      const interval=Math.max(26,48-3*g.stage);
+      foes=roles.map((role,j)=>({...role,at:j?null:bay,mode:j?"waiting":"home",
+        last:null,reverse:false,ready:g.t+(j?j*interval:6)}));
     }
     function lap(){
       open.clear();floor.clear();links.clear();dots.clear();walls.length=0;
@@ -827,7 +1051,12 @@ const Arcade=(()=>{
         for(const col of [0,3,4,6,7,10,gap,gap+1,extra])carve(pos(col,first),pos(col,last));
       }
       for(const col of [0,1,2,3,6,7,8,9])carve(pos(col,1),pos(col+1,1));
-      for(const i of open)links.set(i,directions.filter(v=>open.has(i+v)).map(v=>i+v));
+      // The centre line continues through both edges. The three-pixel
+      // opening is shared by movement, route finding, rendering and hits.
+      for(const x of [0,1,62,63])open.add(tunnel+x);
+      for(const x of [0,63])for(const dy of [-64,0,64])floor.add(tunnel+x+dy);
+      dots.add(tunnel);
+      for(const i of open)links.set(i,directions.map(v=>nextTo(i,v)).filter(n=>open.has(n)));
       for(let i=0;i<1024;i++){
         if(floor.has(i))continue;
         const x=i%64,y=Math.floor(i/64);
@@ -838,14 +1067,14 @@ const Arcade=(()=>{
       }
       reset();power=0;
       doorstep=distances(gate);
-      cells=new Set([pos(0,0),pos(10,2)]);
+      cells=new Set(roles.map(role=>role.corner));
       dots.delete(start);
       for(const cell of cells)dots.delete(cell);
       stats();
     }
     function stats(){
       g.detail=dots.size+" dot"+(dots.size===1?"":"s")+
-        (power?" · Power "+Math.ceil(4*power/powerSteps)+" s":"");
+        (power?" · Power "+Math.ceil(4*power/powerSteps)+" s":patrol?" · Patrol":" · Chase");
     }
     function distances(from){
       const dist=new Map([[from,0]]),q=[from];
@@ -854,9 +1083,61 @@ const Arcade=(()=>{
       }
       return dist;
     }
+    // Each bot commits to a corridor. Only a phase change or a battery
+    // can reverse its direction before the next junction.
+    function reverseHunters(){
+      for(const f of foes)if(f.mode==="hunt")f.reverse=true;
+    }
+    function ahead(steps){
+      let point=p;
+      for(let j=0;j<steps;j++){
+        const next=nextTo(point,dir);
+        if(!open.has(next))break;
+        point=next;
+      }
+      return point;
+    }
+    function target(f){
+      if(patrol)return f.corner;
+      if(f.ink==="!")return p;
+      if(f.ink==="f")return ahead(6);
+      if(f.ink==="b")return distances(p).get(f.at)<=12?f.corner:p;
+
+      // Aim past the player's projected path, away from the red bot.
+      // Snap the target to an actual passage on this wide, shallow board.
+      const pivot=ahead(3),red=foes[0].mode==="hunt"?foes[0].at:gate;
+      const x=pivot%64,y=Math.floor(pivot/64);
+      const tx=x+clamp(x-red%64,-10,10),ty=y+clamp(y-Math.floor(red/64),-6,6);
+      let best=pivot,nearest=Infinity;
+      for(const n of open){
+        const dx=n%64-tx,dy=Math.floor(n/64)-ty,cost=dx*dx+dy*dy;
+        if(cost<nearest){best=n;nearest=cost;}
+      }
+      return best;
+    }
+    function advanceBot(f){
+      const available=links.get(f.at).filter(n=>!foes.some(b=>b.mode==="hunt"&&b.at===n));
+      if(!available.length)return;
+      const forward=available.filter(n=>n!==f.last);
+      let next;
+      if(f.reverse&&available.includes(f.last))next=f.last;
+      else if(!forward.length)next=available[0];
+      else if(forward.length===1)next=forward[0];
+      else if(power)next=forward[g.rand(forward.length)];
+      else{
+        const dist=distances(target(f));
+        next=forward.reduce((a,b)=>dist.get(a)<=dist.get(b)?a:b);
+      }
+      f.last=f.at;f.at=next;f.reverse=false;
+    }
     // The single bay and its hatch are reserved from entry to departure.
     // Captured bots take priority over new arrivals at the next vacancy.
     function moveBots(){
+      if(!power&&--phaseLeft===0){
+        patrol=!patrol;
+        phaseLeft=patrol?Math.max(24,46-3*g.stage):140+10*g.stage;
+        reverseHunters();
+      }
       if(!foes.some(f=>f.mode==="home"||f.mode==="out"||f.mode==="dock")){
         const back=foes.find(f=>f.mode==="return"&&f.at===gate);
         if(back)back.mode="dock";
@@ -865,9 +1146,7 @@ const Arcade=(()=>{
           if(next){next.at=bay;next.mode="home";next.ready=g.t+6;}
         }
       }
-      let dist;
-      const pace=Math.max(2,4-Math.floor(g.stage/3));
-      const signOfTarget=power?-1:1;
+      const pace=Math.max(2,4-Math.floor(g.stage/3))+(power?1:0);
       for(let j=0;j<foes.length;j++){
         const f=foes[j];
         if(f.mode==="waiting")continue;
@@ -877,7 +1156,7 @@ const Arcade=(()=>{
         }
         if(f.mode==="out"){
           f.at-=64;
-          if(f.at===gate)f.mode="hunt";
+          if(f.at===gate){f.mode="hunt";f.last=null;f.reverse=false;}
         }else if(f.mode==="return"){
           for(let n=0;n<2&&f.at!==gate;n++){
             f.at=links.get(f.at).find(i=>doorstep.get(i)<doorstep.get(f.at));
@@ -886,18 +1165,15 @@ const Arcade=(()=>{
           f.at+=64;
           if(f.at===bay){f.mode="home";f.ready=g.t+25;}
         }else if((g.t+j)%pace===0){
-          if(!dist)dist=distances(p);
-          const moves=links.get(f.at).filter(i=>!foes.some(b=>b.mode==="hunt"&&b.at===i));
-          if(!moves.length)continue;
-          moves.sort((a,b)=>(dist.get(a)-dist.get(b))*signOfTarget);
-          f.at=!power&&moves.length>2&&g.rand(5)===0?moves[g.rand(moves.length)]:moves[0];
+          advanceBot(f);
         }
       }
     }
     function encounter(){
       for(const f of foes){
         if(f.mode!=="hunt")continue;
-        if(abs(f.at%64-p%64)+abs(Math.floor(f.at/64)-Math.floor(p/64))>2)continue;
+        const dx=abs(f.at%64-p%64),dy=abs(Math.floor(f.at/64)-Math.floor(p/64));
+        if(Math.min(dx,64-dx)+dy>2)continue;
         if(power){g.score+=75;f.mode="return";}
         else if(g.crash()){reset();return true;}
       }
@@ -914,17 +1190,22 @@ const Arcade=(()=>{
         const requested=directions.filter((v,i)=>input&(1<<i));
         turn=requested.find(v=>abs(v)!==abs(dir))||requested[0];
       }
-      if(turn&&open.has(p+turn)){dir=turn;turn=0;stride=0;}
-      if(open.has(p+dir)){p+=dir;stride=stride%4+1;}
+      if(turn&&open.has(nextTo(p,turn))){dir=turn;turn=0;stride=0;}
+      const next=nextTo(p,dir);
+      if(open.has(next)){p=next;stride=stride%4+1;}
       else stride=0;
       if(dots.delete(p))g.score+=10;
-      if(cells.delete(p)){power=powerSteps;g.score+=20;}
+      if(cells.delete(p)){power=powerSteps;g.score+=20;reverseHunters();}
       if(!dots.size){g.score+=200;pending=10;g.detail="New maze";return;}
       if(encounter()){stats();return;}
       moveBots();encounter();
       stats();
     },draw(){
-      const draw=(i,...shape)=>d.sprite(i%64-1,Math.floor(i/64)-1,...shape);
+      const draw=(i,...shape)=>{
+        const x=i%64,y=Math.floor(i/64);
+        d.sprite(x-1,y-1,...shape);
+        if(x===0||x===63)d.sprite(x===0?63:-2,y-1,...shape);
+      };
       for(const wall of walls)d.dot(wall.x,wall.y,pending?"i":wall.color);
       for(const i of dots)d.dot(i%64,Math.floor(i/64),"d");
       for(const i of cells)draw(i,".c.",g.t%6<3?"ckc":"ccc",".c.");
@@ -937,15 +1218,15 @@ const Arcade=(()=>{
           draw(f.at,"...","k.k","...");
         }else{
           const c=power&&f.mode==="hunt"?(power<10&&g.t%4<2?"k":"#"):f.ink;
-          draw(f.at,c+"."+c,"."+c+".",c+c+c);
+          draw(f.at,c+c+c,"."+c+".",c+"."+c);
         }
       }
       if(power)d.bar(0,0,Math.ceil(64*power/powerSteps),1,"c");
       // The centre marker keeps its CLI identity but shares the same
       // yellow as its eight neighbours. Only the leading pixel blinks.
-      d.bar(p%64-1,Math.floor(p/64)-1,3,3,"*");
-      d.dot(p%64,Math.floor(p/64),"a");
-      if(stride<3)d.dot((p+dir)%64,Math.floor((p+dir)/64),".");
+      draw(p,"***","*a*","***");
+      const front=nextTo(p,dir);
+      if(stride<3)d.dot(front%64,Math.floor(front/64),".");
     }};
   }
   return {entries,create,buttons};

@@ -12,6 +12,15 @@
 
 L’ordinateur du parent n’est pas requis comme relais. Le navigateur dialogue avec le panneau. Le panneau ne télécharge pas les programmes de jeu. Comme Chrome peut ralentir un onglet en arrière-plan, gardez la console au premier plan pendant les jeux.
 
+## Envoyer un GIF
+
+Choisissez **Image ou GIF**, ouvrez le fichier puis cliquez sur **Envoyer au panneau**. L’aperçu local permet de vérifier l’animation avant l’envoi. Un message de confirmation indique que le panneau a répondu. L’original reste sur votre appareil.
+
+- **GIF compact** regroupe les animations de 2 à 9 images en un seul GIF de 64 × 16. Le navigateur conserve les délais de lecture et utilise une palette commune de 256 couleurs au maximum. Certaines nuances peuvent changer. Le panneau peut lire la boucle de façon autonome. **Télécharger le GIF compact** permet de conserver cette version.
+- **Image par image · RVB** envoie chaque image en PNG sans transparence. Le navigateur attend la réponse du panneau avant d’envoyer la suivante. Laissez l’onglet ouvert. Si le Bluetooth est lent, la lecture peut ralentir. Ce mode est automatique au-delà de neuf images et en cas de refus explicite du GIF compact.
+
+Si l’aperçu bouge et que le panneau reste figé, sélectionnez **Image par image · RVB** puis cliquez à nouveau sur **Envoyer au panneau**. En cas de perte de connexion, reconnectez le panneau avant de réessayer.
+
 ## Passer du chat au panneau
 
 **Sans extension**, ouvrez le volet **Créer avec ChatGPT ou Codex**. Copiez la consigne animation ou jeu, ajoutez votre idée et envoyez-la dans le chat. Copiez le bloc JSON de la réponse dans **Texte ou JSON**, puis cliquez sur **Aperçu**. Vous pouvez aussi télécharger le fichier et le déposer sur la page. Pour un message court, un [lien prérempli](https://nelfe80.github.io/iPixelDMD/#text=Bonjour&color=63F0C0) suffit. Ne mettez pas d’information privée dans un lien.

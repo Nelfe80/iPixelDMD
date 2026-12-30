@@ -27,7 +27,7 @@ $("forget").onclick=safe(()=>{
   localStorage.setItem("panels",JSON.stringify(known));localStorage.removeItem("target");profiles("");
 });
 let device,writer,notify,waiter,transmitting=false,queued=null,connection=0,pendingLight=null;
-let activeTab="clip",generation=0,game=null,timer=0,current=null,controls=[];
+let directPlayback=false,activeTab="clip",generation=0,game=null,timer=0,current=null,controls=[];
 const note=(s,err=false)=>{$("state").textContent=s;$("state").classList.toggle("error",err)};
 function safe(fn){return async(...args)=>{try{await fn(...args);}catch(e){note(e.message||"Action impossible.",true)}}}
 function tab(id){
@@ -42,7 +42,7 @@ function tab(id){
   $("applyLevel").textContent=id==="games"?"Apply":"Appliquer";
 }
 function stop(){
-  generation++;clearTimeout(timer);game=null;arcade=null;queued=null;
+  generation++;clearTimeout(timer);game=null;arcade=null;queued=null;directPlayback=false;
   $("pad").hidden=$("goal").hidden=$("arcadeActions").hidden=true;$("detail").textContent="";
   for(const b of $("catalog").children)b.setAttribute("aria-pressed","false");
 }
@@ -83,29 +83,43 @@ async function drain(){
         continue;
       }
       const job=queued;queued=null;
-      const bytes=Uint8Array.from(atob(job.url.split(",")[1]),c=>c.charCodeAt(0));
-      if(job.epoch===connection && job.id===generation)await exchange(Pixel.packet(bytes));
+      const valid=()=>job.epoch===connection&&job.id===generation;
+      const bytes=job.gif||(job.frame?await Pixel.rgbPng(job.frame.image.data):
+        Uint8Array.from(atob(job.url.split(",")[1]),c=>c.charCodeAt(0)));
+      if(!valid())continue;
+      try{
+        await exchange(Pixel.packet(bytes,!!job.gif),!!(job.gif||job.frame));
+        if(valid())job.done?.();
+      }catch(e){
+        if(!valid())continue;
+        if(job.refused&&e.refused){job.refused();continue;}
+        if(job.gif){$("gifMode").value="frames";throw Error(e.message+" Réessaie en mode image par image.");}
+        throw e;
+      }
     }
   }catch(e){stop();note(e.message+" Reconnecte le panneau.",true);device?.gatt.disconnect();}
   finally{transmitting=false;}
 }
-function exchange(data){
+function exchange(data,reliable=false){
   return new Promise((ok,fail)=>{
     if(waiter || !writer){fail(Error("Connexion Bluetooth indisponible."));return;}
     const write=writer;
-    const timeout=setTimeout(()=>abort("Le panneau ne répond pas."),4000);
-    function abort(s){if(waiter?.abort!==abort)return;clearTimeout(timeout);waiter=null;fail(Error(s));}
+    const timeout=setTimeout(()=>abort("Le panneau ne répond pas."),reliable?12000:4000);
+    function abort(s,refused=false){if(waiter?.abort!==abort)return;clearTimeout(timeout);waiter=null;fail(Object.assign(Error(s),{refused}));}
     waiter={abort,accept(reply){
       if(reply.length<5 || data[2]!==reply[2] || data[3]!==reply[3])return;
-      if(reply[4]===0){abort("Envoi refusé.");return;}
+      if(reply[4]===0){abort("Envoi refusé.",true);return;}
       clearTimeout(timeout);waiter=null;ok(reply);
     }};
     (async()=>{
       for(let pos=0;pos<data.length;pos+=180){
+        if(waiter?.abort!==abort)return;
         if(write!==writer)throw Error("Bluetooth déconnecté.");
         let chunk=data.slice(pos,pos+180);
-        if(write.properties.writeWithoutResponse)await write.writeValueWithoutResponse(chunk);
-        else await write.writeValueWithResponse(chunk);
+        if(write.properties.writeWithoutResponse&&!(reliable&&write.properties.write)){
+          await write.writeValueWithoutResponse(chunk);
+          if(reliable&&pos+180<data.length)await new Promise(resolve=>setTimeout(resolve,7));
+        }else await write.writeValueWithResponse(chunk);
       }
     })().catch(e=>abort(e.message));
   });
@@ -311,10 +325,54 @@ function repeat(id,fn,ms){
   const delay=fn();
   if(generation===id && (!game||game.state==="playing"))timer=setTimeout(()=>repeat(id,fn,ms),delay||ms);
 }
+function playImages(item,output,id){
+  const frames=item.frames;
+  let index=0;
+  function paintNext(){
+    const f=frames[index];
+    index=(index+1)%frames.length;
+    ctx.putImageData(f.image,0,0);paint();
+    return f.ms;
+  }
+  function preview(){
+    if(frames.length>1)repeat(id,paintNext);else paintNext();
+  }
+  if(!output){preview();return;}
+  const epoch=connection;
+  const valid=()=>generation===id&&epoch===connection&&writer;
+  function send(job){
+    if(!valid())return;
+    queued={...job,epoch,id};
+    if(!transmitting)void drain();
+  }
+  // An image sequence is not a game. Never skip a frame while a previous
+  // Bluetooth write is pending, even for animations with variable delays.
+  function stream(){
+    if(!valid())return;
+    const frame=frames[index],n=index+1,start=performance.now(),delay=paintNext();
+    send({frame,done(){
+      if(n===1||n===frames.length)note("Panneau · Image "+n+" / "+frames.length+" confirmée");
+      if(frames.length>1)timer=setTimeout(stream,Math.max(0,delay-(performance.now()-start)));
+    }});
+  }
+  if(item.compact&&$("gifMode").value==="direct"){
+    preview();directPlayback=true;
+    note("Envoi du GIF compact · "+frames.length+" images");
+    send({gif:item.compact,done(){
+      note("GIF confirmé par le panneau · "+frames.length+" images");
+    },refused(){
+      clearTimeout(timer);directPlayback=false;index=0;$("gifMode").value="frames";
+      note("GIF direct refusé · Essai image par image");stream();
+    }});
+  }else{
+    note("Envoi image par image · En attente du panneau");stream();
+  }
+}
 async function play(item,output){
   stop();const id=generation;
   if(output&&!writer)throw Error(item.type==="arcade"?"Connect a panel or choose Preview.":"Connecte le panneau, ou choisis Aperçu pour jouer sur cet appareil.");
   current=item;
+  $("gifOptions").hidden=!item.compact;
   if(item.type==="arcade"){tab("games");playArcade(item.name,output);return;}
   if(item.type==="demo"){
     const url="samples/"+item.name+".json";
@@ -334,9 +392,7 @@ async function play(item,output){
     let n=0;
     repeat(id,()=>{const f=p.frames[n++%p.frames.length];drawRows(f.rows);show(output);return f.ms;});
   }else if(item.type==="image"){
-    let n=0;
-    const apply=()=>{const f=item.frames[n++%item.frames.length];ctx.putImageData(f.image,0,0);show(output);return f.ms;};
-    if(item.frames.length>1)repeat(id,apply);else apply();
+    playImages(item,output,id);
   }else{
     const msg=item.text.replace(/\s+/g," "),color=item.color||$("ink").value;
     ctx.font="bold 14px sans-serif";
@@ -354,8 +410,9 @@ async function play(item,output){
 async function load(file){
   if(!file)return;
   if(file.size>16000000)throw Error("Fichier trop grand (16 Mo maximum).");
-  stop();
-  if(/\.(json|txt)$/i.test(file.name)){const raw=await file.text();$("data").value=raw;tab("clip");return play(Pixel.parse(raw),false);}
+  stop();const id=generation;
+  current=null;$("gifOptions").hidden=true;
+  if(/\.(json|txt)$/i.test(file.name)){const raw=await file.text();if(id!==generation)return;$("data").value=raw;tab("clip");return play(Pixel.parse(raw),false);}
   tab("pick");
   const frames=[];
   function grab(img,ms){
@@ -371,21 +428,41 @@ async function load(file){
       await decoder.tracks.ready;
       const total=decoder.tracks.selectedTrack.frameCount;
       if(total<1||total>600)throw Error("GIF de 1 à 600 images attendu.");
-      for(let i=0;i<total;i++){const {image}=await decoder.decode({frameIndex:i});grab(image,Math.max(25,image.duration/1000||100));}
+      for(let i=0;i<total;i++){
+        const {image}=await decoder.decode({frameIndex:i});
+        if(generation!==id){image.close();return;}
+        grab(image,Math.max(25,image.duration/1000||100));
+      }
     }finally{decoder.close();}
-  }else grab(await createImageBitmap(file),100);
-  await play({type:"image",frames,name:file.name},false);
+  }else{
+    const image=await createImageBitmap(file);
+    if(generation!==id){image.close();return;}
+    grab(image,100);
+  }
+  if(generation!==id)return;
+  const compact=Pixel.compactGif(frames);
+  $("gifMode").value=compact?"direct":"frames";
+  await play({type:"image",frames,name:file.name,compact},false);
+  if(compact)note("Aperçu local · GIF compact disponible. Si le panneau reste figé, choisis Image par image.");
+  else if(frames.length>1)note("Aperçu local · Envoi image par image, garde cet onglet ouvert.");
 }
 for(const id of ["games","pick","clip"])$(id).onclick=safe(()=>{
   if(id==="games"&&!arcade)return play({type:"arcade",name:selected},false);
   if(id!=="games"&&arcade)stop();
   tab(id);
 });
-$("file").onchange=safe(e=>load(e.target.files[0]));
+$("file").onchange=safe(e=>{const file=e.target.files[0];e.target.value="";return load(file);});
+$("saveGif").onclick=safe(()=>{
+  if(!current?.compact)return;
+  const url=URL.createObjectURL(new Blob([current.compact],{type:"image/gif"}));
+  const link=document.createElement("a");link.href=url;
+  link.download=current.name.replace(/\.gif$/i,"")+"-ipixel.gif";link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
 $("loadGame").onclick=()=>$("file").click();
 document.ondragover=e=>e.preventDefault();
 document.ondrop=safe(e=>{e.preventDefault();return load(e.dataTransfer.files[0])});
-$("stop").onclick=()=>{stop();note(activeTab==="games"?"Stopped · Last frame kept":"Lecture arrêtée · Dernière image conservée.");};
+$("stop").onclick=()=>{const freeze=directPlayback&&writer;stop();if(freeze)show(true);note(activeTab==="games"?"Stopped · Last frame kept":"Lecture arrêtée · Dernière image conservée.");};
 $("paste").onclick=safe(async()=>{$("data").value=await navigator.clipboard.readText();await play(Pixel.parse($("data").value),false);});
 function start(output){
   if(activeTab==="clip")return play(Pixel.parse($("data").value),output);

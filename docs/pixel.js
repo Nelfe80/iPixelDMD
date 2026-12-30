@@ -50,13 +50,109 @@ const Pixel = (() => {
       const b=board.map(l=>l.slice());b[y][x]=state==="lost"?"!":"@";return b.map(l=>l.join(""));
     }};
   }
-  function packet(bytes){
-    if(!bytes.length || bytes.length>12288)fail("Image trop volumineuse.");
-    const out=new Uint8Array(15+bytes.length), dv=new DataView(out.buffer);
-    dv.setUint16(0,out.length,true);out[2]=2;dv.setUint32(5,bytes.length,true);
+  // Build a fresh 64 × 16 animation from the decoded, composited frames.
+  // Never send file bytes or metadata directly to the display.
+  function compactGif(frames){
+    if(frames.length<2||frames.length>9)return null;
+    const histogram=new Map();
+    const color=(data,i)=>(data[i]<<16)|(data[i+1]<<8)|data[i+2];
+    for(const f of frames){
+      const data=f.image.data;
+      if(data.length!==4096||!Number.isFinite(f.ms))return null;
+      for(let i=0;i<4096;i+=4){
+        const c=color(data,i);
+        histogram.set(c,(histogram.get(c)||0)+1);
+      }
+    }
+    // A single colour table for the entire loop prevents palette flicker.
+    // Split the broadest populated box until the display palette is full.
+    function box(colors){
+      let axis=0,range=0;
+      for(const shift of [8,16,0]){
+        let lo=255,hi=0;
+        for(const c of colors){const n=(c>>shift)&255;lo=Math.min(n,lo);hi=Math.max(n,hi);}
+        if(hi-lo>range){axis=shift;range=hi-lo;}
+      }
+      return {colors,axis,weight:range*Math.sqrt(colors.length)};
+    }
+    const boxes=[box([...histogram.keys()])];
+    while(boxes.length<256){
+      let k=0;
+      for(let j=1;j<boxes.length;j++)if(boxes[j].weight>boxes[k].weight)k=j;
+      const {colors,axis,weight}=boxes[k];
+      if(!weight)break;
+      colors.sort((a,b)=>((a>>axis)&255)-((b>>axis)&255));
+      const split=colors.length>>1;
+      boxes[k]=box(colors.slice(0,split));boxes.push(box(colors.slice(split)));
+    }
+    const out=[],lookup=new Map();
+    const ascii=s=>{for(const c of s)out.push(c.charCodeAt(0));};
+    ascii("GIF89a");out.push(64,0,16,0,0xf7,0,0);
+    for(const [j,{colors}] of boxes.entries()){
+      let r=0,g=0,b=0,sum=0;
+      for(const c of colors){
+        const n=histogram.get(c);
+        lookup.set(c,j);sum+=n;
+        r+=n*(c>>16);g+=n*((c>>8)&255);b+=n*(c&255);
+      }
+      out.push(Math.round(r/sum),Math.round(g/sum),Math.round(b/sum));
+    }
+    while(out.length<781)out.push(0);
+    out.push(33,255,11);ascii("NETSCAPE2.0");out.push(3,1,0,0,0);
+    for(const f of frames){
+      const cs=Math.min(65535,Math.max(2,Math.round(f.ms/10)));
+      out.push(33,249,4,4,cs&255,cs>>8,0,0,44,0,0,0,0,64,0,16,0,0,8);
+      // Reset before the GIF LZW dictionary needs a tenth bit.
+      const bytes=[];let bits=0,left=0;
+      function emit(value){
+        bits|=value<<left;left+=9;
+        while(left>=8){bytes.push(bits&255);bits>>>=8;left-=8;}
+      }
+      for(let i=0;i<1024;i++){
+        if(i%253===0)emit(256);
+        emit(lookup.get(color(f.image.data,4*i)));
+      }
+      emit(257);if(left)bytes.push(bits);
+      for(let i=0;i<bytes.length;i+=255){
+        const block=bytes.slice(i,i+255);out.push(block.length,...block);
+      }
+      out.push(0);
+    }
+    out.push(59);
+    return out.length<=12288?Uint8Array.from(out):null;
+  }
+  function crc32(bytes){
     let crc=0xffffffff;
     for(const b of bytes){crc^=b;for(let i=0;i<8;i++)crc=(crc>>>1)^((crc&1)?0xedb88320:0);}
-    dv.setUint32(9,(~crc)>>>0,true);out.set(bytes,15);return out;
+    return (~crc)>>>0;
+  }
+  // Same minimal truecolour PNG as the Windows renderer. No alpha or profiles.
+  async function rgbPng(rgba){
+    if(rgba.length!==4096)fail("Image 64 × 16 attendue.");
+    const raw=new Uint8Array(16*193);
+    let at=0;
+    for(let i=0;i<rgba.length;i+=4){
+      if(i%256===0)at++;
+      raw[at++]=rgba[i];raw[at++]=rgba[i+1];raw[at++]=rgba[i+2];
+    }
+    const stream=new Blob([raw]).stream().pipeThrough(new CompressionStream("deflate"));
+    const data=new Uint8Array(await new Response(stream).arrayBuffer());
+    const png=new Uint8Array(57+data.length),dv=new DataView(png.buffer);
+    png.set([137,80,78,71,13,10,26,10]);at=8;
+    function chunk(tag,body){
+      dv.setUint32(at,body.length);at+=4;
+      for(const c of tag)png[at++]=c.charCodeAt(0);
+      png.set(body,at);at+=body.length;
+      dv.setUint32(at,crc32(png.subarray(at-body.length-4,at)));at+=4;
+    }
+    chunk("IHDR",[0,0,0,64,0,0,0,16,8,2,0,0,0]);chunk("IDAT",data);chunk("IEND",[]);
+    return png;
+  }
+  function packet(bytes,gif=false){
+    if(!bytes.length || bytes.length>12288)fail("Image trop volumineuse.");
+    const out=new Uint8Array(15+bytes.length),dv=new DataView(out.buffer);
+    dv.setUint16(0,out.length,true);out[2]=gif?3:2;dv.setUint32(5,bytes.length,true);
+    dv.setUint32(9,crc32(bytes),true);out[13]=gif?2:0;out.set(bytes,15);return out;
   }
   function parse(raw,auto=false){
     const s=raw.trim().replace(/^\x60{3}(?:json)?\s*/i,"").replace(/\s*\x60{3}$/,"");
@@ -80,6 +176,6 @@ const Pixel = (() => {
       (b(0)||b(7)?16:0)|(rx<-.45?32:0)|(rx>.45?64:0)|(ry<-.45?128:0)|(ry>.45?256:0)|
       (b(9)?512:0)|(b(1)?1024:0)|(b(3)?2048:0);
   }
-  return {symbols,inks,validate,game,packet,parse,controller};
+  return {symbols,inks,validate,game,packet,compactGif,rgbPng,parse,controller};
 })();
 if(typeof module!=="undefined")module.exports=Pixel;

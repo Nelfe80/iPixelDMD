@@ -39,8 +39,8 @@ Pour régler les LED dans Arcade, activez **Play on panel**, déplacez le curseu
 | --- | --- |
 | [Speed Pix](https://nelfe80.github.io/iPixelDMD/#game=speed) | Évitez les voitures avec ← → et changez de rapport avec ↑ ↓. Visez les losanges. |
 | [Night Pixer](https://nelfe80.github.io/iPixelDMD/#game=night) | Suivez les poteaux en perspective. Maintenez ↑ pour accélérer et ↓ pour freiner dans les courbes. |
-| [Pixong](https://nelfe80.github.io/iPixelDMD/#game=pixong) | Défendez le côté gauche avec ↑ ↓ face au robot. Les extrémités de la raquette accentuent l’angle du renvoi. |
-| [Pixout](https://nelfe80.github.io/iPixelDMD/#game=pixout) | Déplacez la raquette avec ↑ ↓. À droite, trois colonnes de trois briques verticales de 2 × 4 LED forment le mur. La dernière brique cassée déclenche le mur suivant. |
+| [Pixong](https://nelfe80.github.io/iPixelDMD/#game=pixong) | Défendez le côté gauche avec ↑ ↓. La balle accélère à chaque renvoi. L’angle dépend de l’arrivée de la balle, du point de contact et du déplacement de la raquette. |
+| [Pixout](https://nelfe80.github.io/iPixelDMD/#game=pixout) | Déplacez la raquette avec ↑ ↓. À droite, six colonnes de trois briques verticales de 2 × 4 LED forment le mur. La dernière brique cassée déclenche le mur suivant. |
 | [Pixteroids](https://nelfe80.github.io/iPixelDMD/#game=pixteroids) | Tournez avec ← → et poussez avec ↑. Tirez sur les roches puis sur les fragments. Les bords communiquent. |
 | [Pix War](https://nelfe80.github.io/iPixelDMD/#game=pixwar) | Le radar de gauche complète la vue du couloir. Tournez avec ← →, avancez ou reculez avec ↑ ↓ et tirez dans l’axe. |
 | [Pix Invaders](https://nelfe80.github.io/iPixelDMD/#game=invaders) | Déplacez-vous avec ↑ ↓ et tirez avec Espace. Les abris verts bloquent vos tirs et ceux de la flotte. Chaque abri disparaît au troisième impact. Visez entre les abris pour les préserver. |
@@ -50,16 +50,38 @@ Pour régler les LED dans Arcade, activez **Play on panel**, déplacez le curseu
 | [Pixade](https://nelfe80.github.io/iPixelDMD/#game=pixade) | Pilotez la trace vert clair avec les flèches pour enfermer le rival sans toucher un mur. |
 | [Pixlaga](https://nelfe80.github.io/iPixelDMD/#game=pixlaga) | Esquivez les piqués avec ↑ ↓, touchez deux fois le chef vert et récupérez l’allié bleu pour doubler le tir. |
 | [Pixotron](https://nelfe80.github.io/iPixelDMD/#game=pixotron) | Marchez avec les flèches, visez avec ZQSD ou WASD et sauvez les silhouettes roses. Sans visée manuelle, le tir cible le robot le plus proche. |
+| [Pixix](https://nelfe80.github.io/iPixelDMD/#game=pixix) | Partez du bord avec les flèches. Refermez le trait blanc pour prendre la zone sans tourbillon. Atteignez 75 % pour passer au terrain suivant. |
+| [Pixile Command](https://nelfe80.github.io/iPixelDMD/#game=pixile) | Déplacez le viseur turquoise avec les flèches. Tirez avec Espace ou le bouton **Fire** en anticipant les trajectoires rouges. Défendez les six villes bleues. |
 
 ### Diriger le pilote de Pix-Man
 
 Le pilote est un carré jaune de 3 × 3 LED. Une seule LED s’éteint au milieu du côté où il se dirige. Elle se rallume pour fermer la bouche, puis s’éteint à nouveau tant qu’il avance. Après avoir relâché la touche, il continue jusqu’au mur. Appuyez sur la direction voulue avant un carrefour pour tourner dès le prochain passage disponible. Une nouvelle consigne remplace celle en attente. La direction opposée permet de faire immédiatement demi-tour.
 
-Les points blancs jalonnent tous les couloirs, y compris les passages verticaux. Le premier niveau en compte 79. Le score augmente de 10 à chaque ramassage. Ramassez le dernier pour gagner un bonus de 200 points et passer au labyrinthe suivant. Les deux batteries en forme de croix sont facultatives.
+Les points blancs jalonnent tous les couloirs, y compris les passages verticaux. Le premier niveau en compte 78. Le score augmente de 10 à chaque ramassage. Ramassez le dernier pour gagner un bonus de 200 points et passer au labyrinthe suivant. Le tunnel du couloir médian relie les bords gauche et droit dans les deux sens. Les poursuivants peuvent aussi l’emprunter.
 
-La case centrale de 3 × 3 LED accueille un seul poursuivant. Les quatre poursuivants sortent à tour de rôle par la porte du haut. Seuls les poursuivants peuvent la franchir. Après avoir pris une batterie, touchez un poursuivant bleu pour gagner 75 points. Deux points blancs signalent son retour jusqu’à la porte. Il entre dès que la case se libère et y reste au moins 2,5 secondes avant de repartir.
+Les quatre croix clignotantes, une par coin, sont facultatives. Chacune donne quatre secondes pour capturer les poursuivants bleus. Ils ralentissent puis clignotent avant de retrouver leur couleur.
+
+Pendant **Patrol**, chacun vise son coin. Pendant **Chase**, le rouge vous suit, le rose anticipe votre progression, le turquoise essaie de couper votre route selon la position du rouge et l’orange s’éloigne quand vous êtes proche.
+
+La case centrale de 3 × 3 LED accueille un seul poursuivant. Les quatre poursuivants sortent à tour de rôle par la porte du haut. Seuls les poursuivants peuvent la franchir. Touchez un poursuivant bleu pour gagner 75 points. Deux points blancs signalent son retour jusqu’à la porte. Il entre dès que la case se libère et y reste au moins 2,5 secondes avant de repartir.
 
 ![Pix-Man sur une grille de 64 × 16 LED avec les points blancs et la case centrale](img/pixman.png)
+
+### Renvoyer la balle dans Pixong
+
+L’indicateur **Speed** passe de 100 % à 106 % au premier renvoi, puis augmente de six points par contact, jusqu’à 220 %. Après un point, le service repart à une vitesse adaptée au niveau. Pour un renvoi tendu, visez le centre de la raquette. Pour fermer l’angle, touchez la balle avec une extrémité et déplacez la raquette au moment du contact.
+
+### Prendre le terrain dans Pixix
+
+La pointe jaune se déplace sur les bords et les zones conquises. Le tourbillon coupe les tracés encore ouverts. Évitez de vous arrêter près de deux secondes pendant un tracé et surveillez l’étincelle rouge qui suit le périmètre. Une coupure efface le trait en cours et coûte une vie. Les zones déjà prises restent acquises. Il n’y a pas de limite de temps pour le niveau.
+
+![Pixix sur la matrice de 64 × 16 LED](img/pixix.png)
+
+### Protéger les villes dans Pixile Command
+
+Les trois silos disposent chacun de cinq tirs par vague. Le silo chargé le plus proche répond automatiquement. Visez quelques LED devant la pointe blanche du tir ennemi. L’explosion reste active un instant et peut déclencher une réaction en chaîne. Les villes et le stock de tirs sont rétablis au début de la vague suivante.
+
+![Pixile Command avec ses trois silos et six villes](img/pixile.png)
 
 ### Piloter Lunar Pixer
 
@@ -79,6 +101,8 @@ Depuis le dossier où se trouvent `bin` et `docs`, essayez les commandes suivant
 $a = ".\bin\iPixelArcade.exe"
 & $a list
 & $a play pixout
+& $a simulate pixix "up*15,right*16,down*15,tick*10"
+& $a simulate pixile "right*3,action,tick*5"
 & $a simulate pixong "up*3,tick*12,down*4"
 & $a simulate pixotron "left+aimRight*20,up*3"
 & $a send speed "right*2,up,tick*4"

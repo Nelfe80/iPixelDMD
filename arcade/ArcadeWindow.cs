@@ -55,7 +55,11 @@ internal sealed partial class ArcadeWindow:Window
             var shot=_engine.Snapshot().Draw(title);
             var b=Btn("",()=>Choose(title.Id));b.Height=60;b.Padding=new Thickness(3);
             var mini=new Image{Source=Leds.Draw(shot,4),Width=106,Height=25};
-            b.Content=Col(mini,Label(title.Name,13,0xE2ECFA,true));b.ToolTip=title.Goal;
+            var caption=Label(title.Name,13,0xE2ECFA,true);
+            caption.Margin=new Thickness(2,3,2,3);
+            var legend=new Viewbox{Child=caption,Stretch=Stretch.Uniform,StretchDirection=StretchDirection.DownOnly,
+                HorizontalAlignment=HorizontalAlignment.Left};
+            b.Content=Col(mini,legend);b.ToolTip=title.Goal;
             _games[title.Id]=b;shelf.Children.Add(b);
         }
         Ui.Dock(root,shelf);
