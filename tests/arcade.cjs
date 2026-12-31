@@ -203,7 +203,7 @@ for(const info of Arcade.entries){
   assert.equal(g.score,0);assert.match(g.detail,/Pieces 1/);
   const pieces=()=>board().replace(/[.j]/g,"").length/4;
   assert.equal(pieces(),6);
-  assert.equal(board().split("b").length-1,9); // one dim corner per locked block
+  assert.equal(board().split("b").length-1,12); // all four LEDs stay lit after locking
   assert.equal(board().split("e").length-1,12);
   const bot=Arcade.create("pixtris");
   const opening=["X./XX","XXX","XX","XXXXX","XX/X./XX","X./XX","X../XX./.XX","XXX","XX","XXXXX"];
@@ -219,8 +219,13 @@ for(const info of Arcade.entries){
   let seen=0;
   for(let i=0;i<125;i++){
     const count=Number(/Pieces (\d+)/.exec(bot.detail)[1]);
+    const r=bot.rows();
+    // Both moving and stacked blocks stay solid, including after column clears.
+    for(let y=1;y<15;y+=2)for(let x=11;x<53;x+=2){
+      const ink=r[y][x];
+      if(ink!==".")assert.equal(r[y].slice(x,x+2)+r[y+1].slice(x,x+2),ink.repeat(4));
+    }
     if(count===seen&&seen<opening.length){
-      const r=bot.rows();
       assert.equal(cells(r,11,1,5,7,inks[seen]),opening[seen]);
       const index=(seen+1)%opening.length,next=opening[index].split("/");
       assert.equal(cells(r,5-next[0].length,5-next.length,next[0].length,next.length,inks[index]),next.join("/"));

@@ -431,7 +431,7 @@ const Arcade=(()=>{
       d.bar(53,0,1,16,flash?"a":"i");
       for(let j=0;j<H;j++)for(let i=0;i<W;i++){
         const color=board[j][i];
-        if(color!==".")d.sprite(11+2*i,1+2*j,color+color,color+"h");
+        if(color!==".")d.bar(11+2*i,1+2*j,2,2,color);
       }
       const landing=reach(piece,x,y);
       for(const [i,j] of piece)d.dot(12+2*(landing+i),2+2*(y+j),"j");

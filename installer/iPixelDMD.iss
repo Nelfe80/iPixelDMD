@@ -1,4 +1,4 @@
-#define AppVersion "0.1.10"
+#define AppVersion "0.1.11"
 [Setup]
 AppId={{76679458-605A-4033-AB00-419A8F7575BB}
 AppName=iPixelDMD

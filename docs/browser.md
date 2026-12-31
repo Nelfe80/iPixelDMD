@@ -1,13 +1,13 @@
 # iPixel Web, ChatGPT and Chrome
 
-[Open iPixel Web](https://nelfe80.github.io/iPixelDMD/?v=0.1.10) · [Watch Attract](https://nelfe80.github.io/iPixelDMD/?v=0.1.10#game=attract) · [Download the Chrome extension](https://github.com/Nelfe80/iPixelDMD/releases/latest/download/iPixel-Chrome.zip)
+[Open iPixel Web](https://nelfe80.github.io/iPixelDMD/?v=0.1.11) · [Watch Attract](https://nelfe80.github.io/iPixelDMD/?v=0.1.11#game=attract) · [Download the Chrome extension](https://github.com/Nelfe80/iPixelDMD/releases/latest/download/iPixel-Chrome.zip)
 
 ## Send a game directly from GitHub Pages
 
 1. Power the panel over USB. Close the mobile app and disconnect any other Bluetooth client. In Studio, use **Disconnect** or run `iPixelDMD stop` on the PC that last used the display.
-2. Open [the HTTPS console](https://nelfe80.github.io/iPixelDMD/?v=0.1.10) in a Web Bluetooth browser such as Chrome on Windows, macOS or Android. Choose **EN** or **FR** in the header. Games remain in English.
+2. Open [the HTTPS console](https://nelfe80.github.io/iPixelDMD/?v=0.1.11) in a Web Bluetooth browser such as Chrome on Windows, macOS or Android. Choose **EN** or **FR** in the header. Games remain in English.
 3. Choose **Connect** and select the correct `LED_BLE_…` in the browser prompt. This console addresses one 64 × 16 panel reporting `0x83`. For a multi-panel wall, use [Windows](windows.md#panels-and-walls).
-4. Choose **Attract → panel** to start the rotation immediately. If you already opened [Attract](https://nelfe80.github.io/iPixelDMD/?v=0.1.10#game=attract), press **Play on panel** to send the demo in progress. For a specific [game](arcade.md#games), open **Arcade**, pick the game and choose **Play on panel**, then **Start**.
+4. Choose **Attract → panel** to start the rotation immediately. If you already opened [Attract](https://nelfe80.github.io/iPixelDMD/?v=0.1.11#game=attract), press **Play on panel** to send the demo in progress. For a specific [game](arcade.md#games), open **Arcade**, pick the game and choose **Play on panel**, then **Start**.
 5. Keep the tab open. **Stop** ends playback and leaves the last frame in place. **Disconnect** releases Bluetooth.
 
 The device running the page handles controls, audio and game logic. Only images travel to the panel. No parent PC, extension or account is required. Local preview and touch controls also work without hardware. For iPhone or iPad, try [phone controller mode](arcade.md#use-a-phone-as-a-pc-controller).
@@ -27,7 +27,7 @@ If the preview moves but the panel stays still, select **Frame streaming · RGB*
 
 ## From chat to the display
 
-Under **Create with ChatGPT or Codex**, copy the animation or game prompt. Paste it into the chat, add your idea, then paste the JSON reply into **Text or JSON**. Choose **Preview**. You can also drop a saved JSON file on the page. A [text link](https://nelfe80.github.io/iPixelDMD/?v=0.1.10#text=HELLO&color=63F0C0) or [sample animation](https://nelfe80.github.io/iPixelDMD/?v=0.1.10#sample=comet) works without a chat. Keep private information out of URLs.
+Under **Create with ChatGPT or Codex**, copy the animation or game prompt. Paste it into the chat, add your idea, then paste the JSON reply into **Text or JSON**. Choose **Preview**. You can also drop a saved JSON file on the page. A [text link](https://nelfe80.github.io/iPixelDMD/?v=0.1.11#text=HELLO&color=63F0C0) or [sample animation](https://nelfe80.github.io/iPixelDMD/?v=0.1.11#sample=comet) works without a chat. Keep private information out of URLs.
 
 ## Chrome extension
 
