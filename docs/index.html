@@ -3,18 +3,23 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>iPixel Web · LED console</title>
-<link rel="stylesheet" href="style.css?v=0.1.11">
-<script defer src="arcade.js?v=0.1.11"></script><script defer src="pixel.js?v=0.1.11"></script><script defer src="app.js?v=0.1.11"></script>
+<link rel="stylesheet" href="style.css?v=0.1.12">
+<script defer src="arcade.js?v=0.1.12"></script><script defer src="pixel.js?v=0.1.12"></script><script defer src="editor.js?v=0.1.12"></script><script defer src="app.js?v=0.1.12"></script>
 </head>
 <body>
-<main>
+<main id="console">
 <header>
 <div class="brand"><svg viewBox="0 0 42 42" width="38" height="38" aria-hidden="true"><rect width="42" height="42" rx="11" fill="#204039"/><path stroke="#64efbc" stroke-width="5" stroke-dasharray="5 3" d="M11 10h22M11 18h22M11 26h22M11 34h14"/></svg> iPixel <span>Web</span></div>
 <div class="row"><select id="language" aria-label="Language / Langue"><option value="en">EN</option><option value="fr">FR</option></select>
 <button id="connect"><span id="light"></span><span id="device">Connect</span></button></div>
 </header>
 <section class="screen">
-<div class="row"><span id="caption">LED preview</span><div class="row"><span id="size">64 × 16</span><button id="attract" aria-pressed="false">Attract</button></div></div>
+<div class="row"><span id="caption">LED preview</span><div class="row"><span id="size" hidden>64 × 16</span>
+  <select id="orientation" aria-label="Panel orientation" data-fr-aria-label="Orientation du panneau">
+    <option value="landscape" data-fr="Paysage 64 × 16">Landscape 64 × 16</option>
+    <option value="cw" data-fr="Portrait 16 × 64 ↻">Portrait 16 × 64 ↻</option>
+    <option value="ccw" data-fr="Portrait 16 × 64 ↺">Portrait 16 × 64 ↺</option>
+  </select><button id="attract" aria-pressed="false">Attract</button></div></div>
 <div id="cabinet" hidden>
   <select id="look" aria-label="Display effect" data-fr-aria-label="Effet d’affichage" title="LED, glow or fading trails" data-fr-title="LED, halo ou traînées">
     <option value="0">LED</option><option value="1">Glow</option><option value="2">Trails</option><option value="3">Trails+</option>
@@ -34,16 +39,97 @@
   </div></div>
 </div>
 <section class="controls">
-<div class="row tabs"><button id="clip" class="active"><span data-fr="Texte ou JSON">Text or JSON</span></button><button id="pick"><span data-fr="Image ou GIF">Image or GIF</span></button><button id="games">Arcade</button></div>
+<div class="row tabs">
+  <button id="clip" class="active"><span data-fr="Texte ou JSON">Text or JSON</span></button>
+  <button id="pick"><span data-fr="Image ou GIF">Image or GIF</span></button>
+  <button id="draw"><span data-fr="Dessin">Draw</span></button>
+  <button id="ticker"><span data-fr="Texte défilant">Scrolling text</span></button>
+  <button id="counter"><span data-fr="Guichet">Counter</span></button>
+  <button id="games">Arcade</button>
+</div>
 <div id="inputPanel">
 <textarea id="data" rows="3" maxlength="2000000" spellcheck="false" placeholder="Type a message or paste JSON from ChatGPT" data-fr-placeholder="Écris un message ou colle ici le JSON de ChatGPT"></textarea>
 <div class="row"><label><span data-fr="Couleur">Color</span> <input type="color" id="ink" value="#67f2c1"></label><button class="ghost" id="paste"><span data-fr="Coller le presse-papiers">Paste from clipboard</span></button></div>
 </div>
-<div id="files" hidden><label class="drop" id="drop"><span data-fr="Choisir ou déposer un GIF, PNG, JPG ou JSON">Choose or drop a GIF, PNG, JPG or JSON file</span><input type="file" id="file" accept=".gif,.png,.jpg,.jpeg,.json,.txt"></label>
+<div id="tickerPanel" hidden>
+  <textarea id="tickerText" rows="2" maxlength="120" placeholder="Type a message to scroll across the display" data-fr-placeholder="Écris le message à faire défiler" aria-label="Scrolling text" data-fr-aria-label="Texte défilant"></textarea>
+  <div class="row tools">
+    <label><span data-fr="Couleur">Color</span><input type="color" id="tickerInk" value="#67f2c1"></label>
+    <label><span data-fr="Sens">Direction</span><select id="tickerDir"><option value="left" data-fr="← Gauche">← Left</option><option value="right" data-fr="Droite →">Right →</option></select></label>
+    <label class="speed"><span data-fr="Vitesse">Speed</span><input id="tickerRate" type="range" min="2" max="40" value="12"><output for="tickerRate" id="rateValue">12 px/s</output></label>
+  </div>
+</div>
+<div id="counterPanel" hidden>
+  <div class="row tools">
+    <strong data-fr="Guichet">Counter</strong>
+    <label><span data-fr="Langue du panneau">Panel language</span>
+      <select id="signLanguage"><option value="en">English</option><option value="fr">Français</option></select>
+    </label>
+  </div>
+  <div class="row signs"><button id="signOpen" aria-pressed="true">OPEN</button><button id="signClosed" aria-pressed="false">CLOSED</button></div>
+  <p class="hint" data-fr="Choisis un état, puis envoie-le au panneau. Ensuite, chaque changement est envoyé immédiatement jusqu’à Arrêter.">Choose a status and send it to the panel. Each change then goes live until you press Stop.</p>
+</div>
+<div id="files" hidden><label class="drop" id="drop"><span data-fr="Choisir ou déposer un GIF, PNG, JPG ou JSON">Choose or drop a GIF, PNG, JPG or JSON file</span><input type="file" id="file" accept="image/gif,image/png,image/jpeg,.gif,.png,.jpg,.jpeg,.json,.txt"></label>
+  <button id="editImage" hidden><span data-fr="Modifier dans Dessin">Edit in Draw</span></button>
   <div class="row links" id="gifOptions" hidden>
     <label><span data-fr="Envoi">Transfer</span> <select id="gifMode"><option value="direct" data-fr="GIF compact · lecture sur le panneau">Compact GIF · panel playback</option><option value="frames" data-fr="Image par image · RVB">Frame streaming · RGB</option></select></label>
     <button class="ghost" id="saveGif" type="button"><span data-fr="Télécharger le GIF compact">Download compact GIF</span></button>
   </div>
+</div>
+<div id="editor" hidden>
+  <div class="row tools">
+    <div id="swatches"></div>
+    <label class="customInk"><input type="color" id="paintColor" value="#63f0c0" aria-label="Custom color" data-fr-aria-label="Couleur personnalisée"></label>
+    <div class="row group">
+      <button id="pen" aria-pressed="true"><span data-fr="Crayon">Pencil</span></button>
+      <button id="eraser" aria-pressed="false"><span data-fr="Gomme">Eraser</span></button>
+      <button id="fill" aria-pressed="false"><span data-fr="Remplir">Fill</span></button>
+    </div>
+  </div>
+  <div class="row tools">
+    <div class="row group">
+      <button id="undo" disabled>↶ <span data-fr="Annuler">Undo</span></button>
+      <button id="redo" disabled>↷ <span data-fr="Rétablir">Redo</span></button>
+      <button id="clearFrame"><span data-fr="Effacer">Clear</span></button>
+    </div>
+    <label>Zoom<select id="zoom"><option value="1">1×</option><option value="2">2×</option><option value="3">3×</option><option value="4">4×</option></select></label>
+  </div>
+  <div id="viewport"><div id="sheet">
+    <canvas id="grid" width="64" height="16" tabindex="0" aria-label="Drawing grid. Arrow keys move, Space draws." data-fr-aria-label="Grille de dessin. Flèches pour déplacer, Espace pour dessiner."></canvas>
+    <span id="cursor" hidden></span>
+  </div></div>
+  <input id="pan" type="range" min="0" max="100" value="0" hidden aria-label="Scroll drawing" data-fr-aria-label="Déplacer la grille">
+  <div class="row tools frameHeader">
+    <strong><span data-fr="Image">Frame</span> <span id="frameCount">1 / 1</span></strong>
+    <label><span data-fr="Durée">Duration</span><input type="number" inputmode="numeric" id="duration" min="20" max="655350" step="10" value="150"> ms</label>
+    <div class="row group">
+      <button id="addFrame">＋ <span data-fr="Image">Frame</span></button>
+      <button id="duplicate"><span data-fr="Dupliquer">Duplicate</span></button>
+    </div>
+  </div>
+  <div class="row strip">
+    <button id="previous" aria-label="Previous frame" data-fr-aria-label="Image précédente">‹</button>
+    <div id="timeline"></div>
+    <button id="next" aria-label="Next frame" data-fr-aria-label="Image suivante">›</button>
+  </div>
+  <div class="row tools frameTools">
+    <div class="row group">
+      <button id="earlier" aria-label="Move frame earlier" data-fr-aria-label="Avancer cette image">←</button>
+      <button id="later" aria-label="Move frame later" data-fr-aria-label="Reculer cette image">→</button>
+      <button id="deleteFrame"><span data-fr="Supprimer l’image">Delete frame</span></button>
+    </div>
+    <label id="artModeLabel" hidden><span data-fr="Envoi">Transfer</span><select id="artMode">
+      <option value="direct" data-fr="GIF compact">Compact GIF</option>
+      <option value="frames" data-fr="Image par image">Frame streaming</option>
+    </select></label>
+  </div>
+  <div class="row tools downloads">
+    <input type="file" id="artFile" accept="image/gif,image/png,image/jpeg,.gif,.png,.jpg,.jpeg" hidden>
+    <button id="importArt"><span data-fr="Importer une image ou un GIF">Import image or GIF</span></button>
+    <button id="savePng"><span data-fr="Exporter PNG">Export PNG</span></button>
+    <button id="exportGif"><span data-fr="Exporter GIF">Export GIF</span></button>
+  </div>
+  <p class="hint" data-fr="Duplique une image pour l’animer. Le GIF contient toutes les images, le PNG seulement la sélection. Exporte avant de fermer l’onglet.">Duplicate a frame to animate it. GIF saves all frames and PNG saves the selected frame. Export before closing this tab.</p>
 </div>
 <div id="choices" hidden>
   <div class="row"><strong>PixelH Arcade</strong><button id="loadGame" class="ghost"><span data-fr="Importer un jeu Maker">Import Maker game</span></button></div>

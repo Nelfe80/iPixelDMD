@@ -1,13 +1,13 @@
 # iPixel Web, ChatGPT and Chrome
 
-[Open iPixel Web](https://nelfe80.github.io/iPixelDMD/?v=0.1.11) · [Watch Attract](https://nelfe80.github.io/iPixelDMD/?v=0.1.11#game=attract) · [Download the Chrome extension](https://github.com/Nelfe80/iPixelDMD/releases/latest/download/iPixel-Chrome.zip)
+[Open iPixel Web](https://nelfe80.github.io/iPixelDMD/?v=0.1.12) · [Watch Attract](https://nelfe80.github.io/iPixelDMD/?v=0.1.12#game=attract) · [Download the Chrome extension](https://github.com/Nelfe80/iPixelDMD/releases/latest/download/iPixel-Chrome.zip)
 
 ## Send a game directly from GitHub Pages
 
 1. Power the panel over USB. Close the mobile app and disconnect any other Bluetooth client. In Studio, use **Disconnect** or run `iPixelDMD stop` on the PC that last used the display.
-2. Open [the HTTPS console](https://nelfe80.github.io/iPixelDMD/?v=0.1.11) in a Web Bluetooth browser such as Chrome on Windows, macOS or Android. Choose **EN** or **FR** in the header. Games remain in English.
+2. Open [the HTTPS console](https://nelfe80.github.io/iPixelDMD/?v=0.1.12) in a Web Bluetooth browser such as Chrome on Windows, macOS or Android. Choose **EN** or **FR** in the header. Games remain in English.
 3. Choose **Connect** and select the correct `LED_BLE_…` in the browser prompt. This console addresses one 64 × 16 panel reporting `0x83`. For a multi-panel wall, use [Windows](windows.md#panels-and-walls).
-4. Choose **Attract → panel** to start the rotation immediately. If you already opened [Attract](https://nelfe80.github.io/iPixelDMD/?v=0.1.11#game=attract), press **Play on panel** to send the demo in progress. For a specific [game](arcade.md#games), open **Arcade**, pick the game and choose **Play on panel**, then **Start**.
+4. Choose **Attract → panel** to start the rotation immediately. If you already opened [Attract](https://nelfe80.github.io/iPixelDMD/?v=0.1.12#game=attract), press **Play on panel** to send the demo in progress. For a specific [game](arcade.md#games), open **Arcade**, pick the game and choose **Play on panel**, then **Start**.
 5. Keep the tab open. **Stop** ends playback and leaves the last frame in place. **Disconnect** releases Bluetooth.
 
 The device running the page handles controls, audio and game logic. Only images travel to the panel. No parent PC, extension or account is required. Local preview and touch controls also work without hardware. For iPhone or iPad, try [phone controller mode](arcade.md#use-a-phone-as-a-pc-controller).
@@ -16,18 +16,39 @@ The device running the page handles controls, audio and game logic. Only images 
 
 **If playback slows when you switch tabs**, keep the console visible or run Windows Arcade for an unattended display. The tour uses a separate clock and avoids repainting hidden previews. Browsers can still [slow background timers](https://developer.chrome.com/blog/timer-throttling-in-chrome-88) or [freeze a page](https://developer.chrome.com/docs/web-platform/page-lifecycle-api). A human-controlled game pauses when the browser loses focus. Press **P** to resume.
 
+## Draw and animate
+
+[Open Draw](https://nelfe80.github.io/iPixelDMD/?v=0.1.12#draw) · [Draw in portrait](https://nelfe80.github.io/iPixelDMD/?v=0.1.12#draw&portrait=cw) · [Import an image or GIF](https://nelfe80.github.io/iPixelDMD/?v=0.1.12#gif)
+
+1. Choose **Landscape 64 × 16** or **Portrait 16 × 64** next to the preview. For portrait, select **↻** if you turned the physical panel clockwise or **↺** if you turned it counterclockwise. If the panel shows an upside-down image, switch arrows and send it again. The page layout adapts to your phone or tablet independently.
+2. Open **Draw**. Pick a swatch or a custom color. Drag with a finger, pen or mouse to draw. **Eraser** turns LEDs off. **Fill** colors a connected area. Use **Zoom** and the scroll slider to reach individual pixels. With the grid focused, use the arrows to move, Space to paint and Delete to erase.
+3. For an animation, choose **Duplicate**, edit the copy and set **Duration** in milliseconds. Use **＋ Frame** for a blank frame. Select a thumbnail to edit it, use the arrows below the strip to reorder it or choose **Delete frame**. **Undo** and **Redo** cover both strokes and frame edits.
+4. Choose **Play animation** to see a loop. Select a frame to resume editing. **Export PNG** saves the selected frame. **Export GIF** saves the full loop in the displayed orientation, with up to 600 frames, a shared palette of up to 256 colors and delays in multiples of 10 ms (minimum 20 ms).
+5. Export before closing or reloading the tab. To continue later, select the same orientation and use **Import image or GIF**. You can also open an existing file in **Image or GIF** and choose **Edit in Draw**.
+
+Changing between landscape and portrait rotates the drawing without cropping it. Changing the portrait arrow keeps the drawing upright on screen and reverses the hardware rotation. The site converts finished portrait frames to the panel's native 64 × 16 format at send time. Arcade and JSON frame projects keep their original 64 × 16 playfield.
+
+**Safari on iPad** can preview, draw, import and export locally. The page can read GIFs even when the browser lacks `ImageDecoder`. For direct sending, open the exported file on a device with [Web Bluetooth support](https://caniuse.com/web-bluetooth), such as a PC or Android phone running Chrome. Safari on iPad lacks native Web Bluetooth.
+
+## Scrolling text and counter
+
+- [Scrolling text](https://nelfe80.github.io/iPixelDMD/?v=0.1.12#ticker=HELLO&speed=14&dir=left&color=63F0C0) loops even a short message. Enter up to 120 characters. Choose a color, direction and speed from 2 to 40 pixels per second. In [portrait](https://nelfe80.github.io/iPixelDMD/?v=0.1.12#ticker=HELLO&portrait=cw&dir=up), upright letters stack vertically and move up or down. Select **Send to panel** and keep the tab open. After editing the message or changing orientation, send again.
+- [Counter](https://nelfe80.github.io/iPixelDMD/?v=0.1.12#counter=open&lang=en) displays **OPEN** in green or **CLOSED** in red. Choose **Français** for [OUVERT or FERMÉ](https://nelfe80.github.io/iPixelDMD/?v=0.1.12#counter=closed&lang=fr&portrait=ccw). Choose a status, then **Send to panel** once. Each status or panel language change now updates the connected display. **Stop**, **Preview**, switching tabs in the console, changing orientation or disconnecting ends live updates.
+
+Links only set up the preview. Add `&portrait=cw` or `&portrait=ccw` to a drawing, file, text, scrolling text or counter link to choose a mounting direction. Keep private messages out of links.
+
 ## Images and GIFs
 
-Open **Image or GIF**, choose a file and check the preview. Click **Send to panel** and wait for confirmation. Your original stays on the device.
+Open **Image or GIF**, choose the orientation, select a GIF, PNG or JPEG up to 16 MB and check the preview. Files are fitted to the display with black padding. Click **Send to panel** and wait for confirmation. Your original stays on the device.
 
-- **Compact GIF** re-encodes 2–9 frames at 64 × 16, preserving delays and using one palette of up to 256 colors. Colors may change slightly. The panel can loop the compact file independently. Choose **Download compact GIF** to save it.
+- **Compact GIF** re-encodes 2–9 frames for independent playback on the panel, preserving delays and using one palette of up to 256 colors. Colors may change slightly. **Download compact GIF** saves a copy in the chosen orientation.
 - **Frame streaming · RGB** sends an opaque PNG for each frame and waits for acknowledgement. The browser selects this for longer animations and when a compact GIF is explicitly rejected. Keep the tab open. Bluetooth throughput can limit playback speed.
 
-If the preview moves but the panel stays still, select **Frame streaming · RGB** and send again. If the panel disconnects, reconnect first.
+If the preview moves but the panel stays still, select **Frame streaming** and send again. If the panel disconnects, reconnect first. The same transfer choices apply in **Draw**. The nine-frame limit only affects compact transfers.
 
 ## From chat to the display
 
-Under **Create with ChatGPT or Codex**, copy the animation or game prompt. Paste it into the chat, add your idea, then paste the JSON reply into **Text or JSON**. Choose **Preview**. You can also drop a saved JSON file on the page. A [text link](https://nelfe80.github.io/iPixelDMD/?v=0.1.11#text=HELLO&color=63F0C0) or [sample animation](https://nelfe80.github.io/iPixelDMD/?v=0.1.11#sample=comet) works without a chat. Keep private information out of URLs.
+Under **Create with ChatGPT or Codex**, copy the animation or game prompt. Paste it into the chat, add your idea, then paste the JSON reply into **Text or JSON**. Choose **Preview**. You can also drop a saved JSON file on the page. A [text link](https://nelfe80.github.io/iPixelDMD/?v=0.1.12#text=HELLO&color=63F0C0) or [sample animation](https://nelfe80.github.io/iPixelDMD/?v=0.1.12#sample=comet) works without a chat. Keep private information out of URLs.
 
 ## Chrome extension
 

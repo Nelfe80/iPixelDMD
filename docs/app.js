@@ -29,38 +29,55 @@ $("forget").onclick=safe(()=>{
 });
 let device,writer,notify,waiter,transmitting=false,queued=null,connection=0,pendingLight=null;
 let directPlayback=false,activeTab="clip",generation=0,game=null,timer=0,current=null,controls=[];
+const modes={clip:"inputPanel",pick:"files",draw:"editor",ticker:"tickerPanel",counter:"counterPanel",games:"choices"};
+let orientation="landscape",editor=null,lastFile=null,imported=null,signOpen=true,signLive=false,signCustom=false;
+const transferMode=() => $(activeTab==="draw"?"artMode":"gifMode");
+function layout(fixed=false){
+  const portrait=!fixed&&orientation!=="landscape",w=portrait?16:64,h=1024/w;
+  $("size").hidden=!fixed;$("orientation").hidden=fixed;
+  $("console").classList.toggle("portrait",portrait);
+  if(buf.width===w)return;
+  buf.width=w;buf.height=h;$("matrix").width=w*16;$("matrix").height=h*16;
+}
+// Files and editing use the orientation the person sees. Only the transport
+// rotates the finished image into the panel's native landscape coordinates.
+const panelImage=image=>image.width===16?Pixel.rotateImage(image,orientation==="ccw"):image;
+const panelFrame=f=>({image:panelImage(f.image),ms:f.ms});
+function compactForPanel(frames){
+  return frames.length>=2&&frames.length<=9?Pixel.compactGif(frames.map(panelFrame)):null;
+}
 const note=(s,err=false)=>{$("state").textContent=s;$("state").classList.toggle("error",err)};
 function safe(fn){return async(...args)=>{try{await fn(...args);}catch(e){note(e.message||tr("Could not complete the action.","Action impossible."),true)}}}
 function tab(id){
   activeTab=id;
-  for(const [b,p] of [["clip","inputPanel"],["pick","files"],["games","choices"]]){
-    $(p).hidden=id!==b;$(b).classList.toggle("active",b===id);
+  for(const [b,p] of Object.entries(modes)){
+    $(p).hidden=id!==b;$(b).classList.toggle("active",b===id);$(b).setAttribute("aria-pressed",String(b===id));
   }
   $("send").textContent=id==="games"||game?tr("Play on panel →","Jouer sur le panneau →"):tr("Send to panel →","Envoyer au panneau →");
-  $("preview").textContent=tr("Preview","Aperçu");
+  $("preview").textContent=id==="draw"&&editor?.frames.length>1?tr("Play animation","Lire l’animation"):tr("Preview","Aperçu");
   $("stop").textContent=tr("Stop","Arrêter");
   $("lightLabel").textContent=tr("Brightness","Luminosité");
   $("applyLevel").textContent=tr("Apply","Appliquer");
 }
 let demoClock=null;
 function cancelTick(){
-  clearTimeout(timer);
+  clearTimeout(timer);timer=0;
   if(demoClock){demoClock.terminate();demoClock=null;}
 }
 function stop(){
   cabinetAudio.stop();demoSound=false;$("cabinet").hidden=true;
-  generation++;cancelTick();game=null;arcade=null;queued=null;directPlayback=false;
+  generation++;cancelTick();game=null;arcade=null;queued=null;directPlayback=signLive=false;
   attractButtons();
   $("pad").hidden=$("goal").hidden=$("arcadeActions").hidden=true;$("detail").textContent="";
   for(const b of $("catalog").children)b.setAttribute("aria-pressed","false");
 }
 function paint(){
-  const data=ctx.getImageData(0,0,64,16).data;
-  led.fillStyle="#070a10";led.fillRect(0,0,1024,256);
+  const {width:w,height:h}=buf,data=ctx.getImageData(0,0,w,h).data;
+  led.fillStyle="#070a10";led.fillRect(0,0,w*16,h*16);
   for(let i=0;i<1024;i++){
     const n=i*4;
     led.fillStyle="rgb("+Math.max(22,data[n])+","+Math.max(28,data[n+1])+","+Math.max(39,data[n+2])+")";
-    led.beginPath();led.arc(i%64*16+8,Math.floor(i/64)*16+8,6.6,0,Math.PI*2);led.fill();
+    led.beginPath();led.arc(i%w*16+8,Math.floor(i/w)*16+8,6.6,0,Math.PI*2);led.fill();
   }
   if(arcade&&look) bloom(data);
 }
@@ -82,7 +99,8 @@ function text(s,color){
 function show(toPanel){
   if(!arcade?.demo||!document.hidden)paint();
   if(toPanel && writer){
-    queued={url:buf.toDataURL("image/png"),epoch:connection,id:generation};
+    const data=buf.width===16?{frame:panelFrame({image:ctx.getImageData(0,0,16,64)})}:{url:buf.toDataURL("image/png")};
+    queued={...data,epoch:connection,id:generation};
     if(!transmitting)void drain();
   }
 }
@@ -109,7 +127,7 @@ async function drain(){
       }catch(e){
         if(!valid())continue;
         if(job.refused&&e.refused){job.refused();continue;}
-        if(job.gif){$("gifMode").value="frames";throw Error(e.message+tr(" Try frame streaming."," Réessaie en mode image par image."));}
+        if(job.gif){transferMode().value="frames";throw Error(e.message+tr(" Try frame streaming."," Réessaie en mode image par image."));}
         throw e;
       }
     }
@@ -132,16 +150,17 @@ function exchange(data,reliable=false){
         if(waiter?.abort!==abort)return;
         if(write!==writer)throw Error(tr("Bluetooth disconnected.","Bluetooth déconnecté."));
         let chunk=data.slice(pos,pos+180);
-        if(write.properties.writeWithoutResponse&&!(reliable&&write.properties.write)){
+        if(write.properties?.writeWithoutResponse&&write.writeValueWithoutResponse&&!(reliable&&write.properties.write)){
           await write.writeValueWithoutResponse(chunk);
           if(reliable&&pos+180<data.length)await new Promise(resolve=>setTimeout(resolve,7));
-        }else await write.writeValueWithResponse(chunk);
+        }else if(write.writeValueWithResponse)await write.writeValueWithResponse(chunk);
+        else await write.writeValue(chunk);
       }
     })().catch(e=>abort(e.message));
   });
 }
 function disconnected(){
-  pendingLight=null;$("brightness").hidden=true;
+  signLive=false;pendingLight=null;$("brightness").hidden=true;
   connection++;writer=null;queued=null;if(arcade)arcade.output=false;waiter?.abort(tr("Panel disconnected.","Panneau déconnecté."));
   $("targets").disabled=false;attractButtons();
   $("device").textContent=tr("Connect","Connecter");$("connect").classList.remove("on");
@@ -149,7 +168,7 @@ function disconnected(){
 }
 $("connect").onclick=safe(async()=>{
   if(device?.gatt.connected){device.gatt.disconnect();return;}
-  if(!navigator.bluetooth)throw Error(tr("Open the HTTPS page in Chrome on Windows, macOS or Android.","Utilise Chrome sur Windows, macOS ou Android, dans une page HTTPS."));
+  if(!navigator.bluetooth?.requestDevice)throw Error(bluetoothHelp());
   $("connect").disabled=true;
   try{
     const wanted=known.find(p=>p.id===$("targets").value);
@@ -192,7 +211,7 @@ const cabinetAudio=(()=>{
       if(ac.state==="suspended")ac.resume().catch(()=>{});
       if(!bank&&!unlocking){
         unlocking=true;
-        load=fetch("arcade.wav?v=0.1.11").then(r=>{if(!r.ok)throw Error();return r.arrayBuffer();})
+        load=fetch("arcade.wav?v=0.1.12").then(r=>{if(!r.ok)throw Error();return r.arrayBuffer();})
           .then(data=>ac.decodeAudioData(data)).then(data=>{bank=data;return true;})
           .catch(()=>{unlocking=false;$("sound").title="Audio unavailable. Click to retry.";return false;});
       }
@@ -331,7 +350,7 @@ function stepTour(a,count){
 function startTourClock(a){
   if(typeof Worker==="undefined")return false;
   try{
-    const clock=new Worker("attract-clock.js?v=0.1.11");
+    const clock=new Worker("attract-clock.js?v=0.1.12");
     demoClock=clock;
     clock.onmessage=({data})=>{
       if(arcade!==a||demoClock!==clock)return;
@@ -547,27 +566,85 @@ function playImages(item,output,id){
   function stream(){
     if(!valid())return;
     const frame=frames[index],n=index+1,start=performance.now(),delay=paintNext();
-    send({frame,done(){
+    send({frame:panelFrame(frame),done(){
       if(n===1||n===frames.length)note(tr("Panel · Frame ","Panneau · Image ")+n+" / "+frames.length+tr(" confirmed"," confirmée"));
       if(frames.length>1)timer=setTimeout(stream,Math.max(0,delay-(performance.now()-start)));
     }});
   }
-  if(item.compact&&$("gifMode").value==="direct"){
+  if(item.compact&&transferMode().value==="direct"){
     preview();directPlayback=true;
     note(tr("Sending compact GIF · ","Envoi du GIF compact · ")+frames.length+tr(" frames"," images"));
     send({gif:item.compact,done(){
       note(tr("GIF confirmed by panel · ","GIF confirmé par le panneau · ")+frames.length+tr(" frames"," images"));
     },refused(){
-      clearTimeout(timer);directPlayback=false;index=0;$("gifMode").value="frames";
+      clearTimeout(timer);directPlayback=false;index=0;transferMode().value="frames";
       note(tr("Direct GIF rejected · Trying frame streaming","GIF direct refusé · Essai image par image"));stream();
     }});
   }else{
     note(tr("Streaming frames · Waiting for the panel","Envoi image par image · En attente du panneau"));stream();
   }
 }
+function bluetoothHelp(){
+  return tr("Local preview and export work here. Sending requires a browser with Web Bluetooth.",
+    "Aperçu et export disponibles ici. L’envoi demande un navigateur avec Web Bluetooth.");
+}
+function playText(item,output,id){
+  const ticker=item.type==="ticker",portrait=buf.width===16;
+  const msg=item.text.replace(/\s+/g," ").trim().normalize("NFC"),letters=Array.from(msg);
+  const color=item.color||$("ink").value;
+  ctx.font="bold 14px sans-serif";
+  const length=portrait?letters.length*16:Math.ceil(ctx.measureText(msg).width);
+  if(!portrait&&!ticker&&length<=64){text(msg,color);show(output);return;}
+  const scroll=ticker||length>64,period=Math.max(64,length)+14;
+  ctx.textAlign=portrait?"center":"left";ctx.textBaseline="middle";
+  const positive=()=>ticker&&$("tickerDir").value==="right";
+  let pos=length<=64?Math.floor((64-length)/2):positive()?64-length:0;
+  function render(){
+    ctx.fillStyle="#000";ctx.fillRect(0,0,buf.width,buf.height);
+    ctx.fillStyle=ticker?$("tickerInk").value:color;
+    for(const offset of [pos-period,pos,pos+period]){
+      if(offset>=64||offset+length<=0)continue;
+      if(!portrait)ctx.fillText(msg,offset,8);
+      else for(let j=0;j<letters.length;j++){
+        const top=offset+j*16;
+        if(top<64&&top> -16)ctx.fillText(letters[j],8,top+8,15);
+      }
+    }
+    show(output);
+    pos=(pos+(positive()?1:-1))%period;
+    return ticker?1000/Number($("tickerRate").value):90;
+  }
+  if(scroll)repeat(id,render);else render();
+}
+// Pixel lettering keeps the accent and the six-letter signs readable on either axis.
+const signs={
+  O:[6,9,9,9,9,9,6],P:[14,9,9,14,8,8,8],E:[15,8,8,14,8,8,15],N:[17,25,25,21,19,19,17],
+  C:[7,8,8,8,8,8,7],L:[8,8,8,8,8,8,15],S:[7,8,8,6,1,1,14],D:[14,9,9,9,9,9,14],
+  U:[9,9,9,9,9,9,6],V:[17,17,17,17,10,10,4],R:[14,9,9,14,10,9,9],T:[31,4,4,4,4,4,4],
+  F:[15,8,8,14,8,8,8],M:[17,27,21,21,17,17,17]
+};
+function drawSign(item,output){
+  const portrait=buf.width===16,sy=portrait?1:2;
+  const letters=[...item.text],width=c=>"NVMT".includes(c)?5:4;
+  const total=letters.reduce((n,c)=>n+2*width(c),0)+2*(letters.length-1);
+  let left=Math.floor((64-total)/2);
+  ctx.fillStyle="black";ctx.fillRect(0,0,buf.width,buf.height);
+  ctx.fillStyle=item.open?"#00ff40":"#ff1010";
+  for(const [i,c] of letters.entries()){
+    const w=width(c),glyph=signs[c==="É"?"E":c];
+    const x=portrait?8-w:left,y=portrait?Math.floor((64-letters.length*10)/2)+i*10+2:item.text.endsWith("É")?2:1;
+    for(let j=0;j<7;j++)for(let k=0;k<w;k++)
+      if(glyph[j]&(1<<(w-1-k)))ctx.fillRect(x+2*k,y+sy*j,2,sy);
+    if(c==="É"){ctx.fillRect(x+4,y-2,3,1);ctx.fillRect(x+3,y-1,2,1);}
+    left+=2*w+2;
+  }
+  signLive=output;show(output);
+  if(output)note(tr("Live · Tap a status to update the panel.","En direct · Touche un état pour actualiser le panneau."));
+}
 async function play(item,output){
+  if(output&&!writer)throw Error(!navigator.bluetooth?.requestDevice?bluetoothHelp():tr("Connect a panel or choose Preview to play locally.","Connecte le panneau, ou choisis Aperçu pour jouer sur cet appareil."));
   stop();const id=generation;
-  if(output&&!writer)throw Error(item.type==="arcade"?"Connect a panel or choose Preview.":tr("Connect a panel or choose Preview to play locally.","Connecte le panneau, ou choisis Aperçu pour jouer sur cet appareil."));
+  layout(["arcade","project","demo"].includes(item.type));
   current=item;
   $("gifOptions").hidden=!item.compact;
   if(item.type==="arcade"){
@@ -585,7 +662,7 @@ async function play(item,output){
   }
   const p=item.project;
   $("caption").textContent=String(p?.name||item.name||tr("LED preview","Aperçu LED")).slice(0,80);
-  note(output?tr("Playing on panel","Affichage sur le panneau"):tr("Local preview · 64 × 16","Aperçu local · 64 × 16"));
+  note(output?tr("Playing on panel","Affichage sur le panneau"):tr("Local preview · ","Aperçu local · ")+buf.width+" × "+buf.height);
   if(p?.mode==="game"){
     $("pad").hidden=false;
     game=Pixel.game(p);game.output=output;pad(p.controls);drawScore(output);
@@ -596,75 +673,172 @@ async function play(item,output){
     repeat(id,()=>{const f=p.frames[n++%p.frames.length];drawRows(f.rows);show(output);return f.ms;});
   }else if(item.type==="image"){
     playImages(item,output,id);
+  }else if(item.type==="counter"){
+    drawSign(item,output);
   }else{
-    const msg=item.text.replace(/\s+/g," "),color=item.color||$("ink").value;
-    ctx.font="bold 14px sans-serif";
-    const w=Math.ceil(ctx.measureText(msg).width);
-    if(w<=64){text(msg,color);show(output);}
-    else{
-      let x=0;
-      repeat(id,()=>{
-        ctx.fillStyle="#000";ctx.fillRect(0,0,64,16);ctx.textAlign="left";ctx.textBaseline="middle";ctx.fillStyle=color;
-        ctx.fillText(msg,x,8);ctx.fillText(msg,x+w+14,8);x=x<=-w-14?0:x-1;show(output);
-      },90);
-    }
+    playText(item,output,id);
   }
 }
-async function load(file){
+async function decodeGif(data,id,grab){
+  if(typeof window.ImageDecoder!=="function")return false;
+  let decoder;
+  try{
+    decoder=new window.ImageDecoder({data,type:"image/gif"});
+    await decoder.tracks.ready;
+    const total=decoder.tracks.selectedTrack?.frameCount;
+    if(!total||total>600)return false;
+    for(let i=0;i<total&&id===generation;i++){
+      const {image}=await decoder.decode({frameIndex:i});
+      try{if(id===generation)grab(image,Math.max(20,image.duration/1000||100));}
+      finally{image.close();}
+    }
+    return true;
+  }catch{
+    // Some browsers expose ImageDecoder but do not support animated GIFs.
+    return false;
+  }finally{decoder?.close();}
+}
+async function decodeGifPatches(data,id,grab){
+  const {width,height,frames}=Pixel.gifParts(new Uint8Array(data));
+  const canvas=document.createElement("canvas");
+  canvas.width=width;canvas.height=height;
+  try{
+    const layer=canvas.getContext("2d",{alpha:false,willReadFrequently:true});
+    if(!layer)throw Error(tr("Reduce the GIF dimensions first.","Réduis d’abord les dimensions du GIF."));
+    layer.fillStyle=frames[0].background;layer.fillRect(0,0,width,height);
+    for(const [i,f] of frames.entries()){
+      if(id!==generation)return;
+      if(i%10===0)note(tr("Reading GIF · ","Lecture du GIF · ")+(i+1)+" / "+frames.length);
+      const url=URL.createObjectURL(new Blob(f.parts,{type:"image/gif"}));
+      try{
+        const img=new Image();
+        await new Promise((resolve,reject)=>{
+          img.onload=resolve;
+          img.onerror=()=>reject(Error(tr("Unreadable GIF frame.","Image du GIF illisible.")));
+          img.src=url;
+        });
+        if(id!==generation)return;
+        const {left,top,w,h}=f;
+        const previous=f.disposal===3?layer.getImageData(left,top,w,h):null;
+        layer.drawImage(img,left,top);
+        grab(canvas,f.ms);
+        if(previous)layer.putImageData(previous,left,top);
+        else if(f.disposal===2){layer.fillStyle=f.background;layer.fillRect(left,top,w,h);}
+      }finally{URL.revokeObjectURL(url);}
+    }
+  }finally{canvas.width=canvas.height=1;}
+}
+async function load(file,toEditor=false){
   if(!file)return;
   if(file.size>16000000)throw Error(tr("File exceeds 16 MB.","Fichier trop grand (16 Mo maximum)."));
   stop();const id=generation;
   current=null;$("gifOptions").hidden=true;
   if(/\.(json|txt)$/i.test(file.name)){const raw=await file.text();if(id!==generation)return;$("data").value=raw;tab("clip");return play(Pixel.parse(raw),false);}
-  tab("pick");
+  tab(toEditor?"draw":"pick");layout();
+  if(toEditor)current={type:"loading"}; // Drawing again cancels an unfinished import.
+  else{lastFile=file;imported=null;$("editImage").hidden=true;}
   const frames=[];
   function grab(img,ms){
-    const w=img.displayWidth||img.width,h=img.displayHeight||img.height,f=Math.min(64/w,16/h);
-    ctx.fillStyle="black";ctx.fillRect(0,0,64,16);ctx.imageSmoothingEnabled=true;
-    ctx.drawImage(img,(64-w*f)/2,(16-h*f)/2,w*f,h*f);
-    frames.push({image:ctx.getImageData(0,0,64,16),ms});img.close();
+    const w=img.displayWidth||img.width,h=img.displayHeight||img.height,f=Math.min(buf.width/w,buf.height/h);
+    ctx.fillStyle="black";ctx.fillRect(0,0,buf.width,buf.height);ctx.imageSmoothingEnabled=true;
+    ctx.drawImage(img,(buf.width-w*f)/2,(buf.height-h*f)/2,w*f,h*f);
+    frames.push({image:ctx.getImageData(0,0,buf.width,buf.height),ms});
   }
-  if(/\.gif$/i.test(file.name)){
-    if(!window.ImageDecoder)throw Error(tr("Use a recent version of Chrome or Edge to decode GIFs.","Le décodage GIF demande une version récente de Chrome ou Edge."));
-    const decoder=new ImageDecoder({data:await file.arrayBuffer(),type:"image/gif"});
+  if(/\.gif$/i.test(file.name)||file.type==="image/gif"){
+    note(tr("Reading GIF…","Lecture du GIF…"));
     try{
-      await decoder.tracks.ready;
-      const total=decoder.tracks.selectedTrack.frameCount;
-      if(total<1||total>600)throw Error(tr("Choose a GIF with 1 to 600 frames.","GIF de 1 à 600 images attendu."));
-      for(let i=0;i<total;i++){
-        const {image}=await decoder.decode({frameIndex:i});
-        if(generation!==id){image.close();return;}
-        grab(image,Math.max(25,image.duration/1000||100));
+      const data=await file.arrayBuffer();
+      if(id!==generation)return;
+      if(!await decodeGif(data,id,grab)&&id===generation){
+        frames.length=0;
+        await decodeGifPatches(data,id,grab);
       }
-    }finally{decoder.close();}
+    }catch(error){if(id!==generation)return;throw error;}
   }else{
     const image=await createImageBitmap(file);
-    if(generation!==id){image.close();return;}
-    grab(image,100);
+    try{if(generation===id)grab(image,100);}
+    finally{image.close();}
   }
   if(generation!==id)return;
-  const compact=Pixel.compactGif(frames);
+  if(toEditor)return openDrawing(frames);
+  const compact=compactForPanel(frames);
   $("gifMode").value=compact?"direct":"frames";
-  await play({type:"image",frames,name:file.name,compact},false);
+  imported={type:"image",frames,name:file.name,compact,orientation};
+  $("editImage").hidden=false;
+  await play(imported,false);
   if(compact)note(tr("Local preview · Compact GIF available. If the panel freezes, select Frame streaming.","Aperçu local · GIF compact disponible. Si le panneau reste figé, choisis Image par image."));
   else if(frames.length>1)note(tr("Local preview · Frame streaming requires this tab to stay open.","Aperçu local · Envoi image par image, garde cet onglet ouvert."));
 }
-for(const id of ["games","pick","clip"])$(id).onclick=safe(()=>{
-  if(id==="games"&&!arcade)return play({type:"arcade",name:selected},false);
-  if(id!=="games"&&arcade)stop();
-  tab(id);
+function download(blob,name){
+  const url=URL.createObjectURL(blob),link=document.createElement("a");
+  link.href=url;link.download=name;
+  document.body.append(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+function openDrawing(frames){
+  stop();tab("draw");layout();current=null;
+  if(!editor)editor=PixelEditor.mount({width:buf.width,download,load,safe,preview(frame,i,n){
+    if(activeTab!=="draw")return;
+    if(current||timer){stop();current=null;timer=0;}
+    $("caption").textContent=tr("Drawing · ","Dessin · ")+(i+1)+" / "+n;
+    $("preview").textContent=n>1?tr("Play animation","Lire l’animation"):tr("Preview","Aperçu");
+    ctx.putImageData(frame.image,0,0);paint();
+    note(tr("Editing locally","Modification locale"));
+  }});
+  editor.open(buf.width,frames);
+}
+function setSigns(){
+  const fr=$("signLanguage").value==="fr";
+  $("signOpen").textContent=fr?"OUVERT":"OPEN";$("signClosed").textContent=fr?"FERMÉ":"CLOSED";
+  $("signOpen").setAttribute("aria-pressed",String(signOpen));
+  $("signClosed").setAttribute("aria-pressed",String(!signOpen));
+}
+function setDirections(){
+  const [a,b]=$("tickerDir").options||[];
+  if(!a)return;
+  a.textContent=buf.width===16?tr("↑ Up","↑ Haut"):tr("← Left","← Gauche");
+  b.textContent=buf.width===16?tr("↓ Down","↓ Bas"):tr("Right →","Droite →");
+}
+function openMode(id){
+  if(id==="games")return play({type:"arcade",name:selected},false);
+  if(id==="draw")return openDrawing();
+  stop();tab(id);layout();current=null;
+  if(id==="counter"){setSigns();return start(false);}
+  if(id==="ticker"){
+    setDirections();
+    if($("tickerText").value.trim())return start(false);
+  }
+  if(id==="pick"&&lastFile){
+    if(imported?.orientation!==orientation)return load(lastFile);
+    return play(imported,false);
+  }
+  if(id==="pick")$("gifOptions").hidden=$("editImage").hidden=true;
+  if(id==="clip"&&$("data").value.trim())return start(false);
+  $("caption").textContent=tr("LED preview","Aperçu LED");
+  ctx.fillStyle="#000";ctx.fillRect(0,0,buf.width,buf.height);paint();
+  note(tr("Local preview","Aperçu local"));
+}
+for(const id of Object.keys(modes))$(id).onclick=safe(()=>openMode(id));
+$("orientation").onchange=safe(()=>{
+  orientation=$("orientation").value;
+  return openMode(activeTab);
 });
+for(const open of [true,false])$(open?"signOpen":"signClosed").onclick=safe(()=>{
+  signOpen=open;setSigns();return start(signLive&&!!writer);
+});
+$("signLanguage").onchange=safe(()=>{signCustom=true;setSigns();return start(signLive&&!!writer);});
+$("tickerRate").oninput=()=>$("rateValue").textContent=$("tickerRate").value+" px/s";
+$("tickerText").oninput=safe(()=>openMode("ticker"));
+$("editImage").onclick=safe(()=>{if(imported)openDrawing(imported.frames);});
 $("file").onchange=safe(e=>{const file=e.target.files[0];e.target.value="";return load(file);});
 $("saveGif").onclick=safe(()=>{
   if(!current?.compact)return;
-  const url=URL.createObjectURL(new Blob([current.compact],{type:"image/gif"}));
-  const link=document.createElement("a");link.href=url;
-  link.download=current.name.replace(/\.gif$/i,"")+"-ipixel.gif";link.click();
-  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  const bytes=buf.width===16?Pixel.encodeGif(current.frames,16):current.compact;
+  download(new Blob([bytes],{type:"image/gif"}),current.name.replace(/\.gif$/i,"")+"-ipixel.gif");
 });
 $("loadGame").onclick=()=>$("file").click();
 document.ondragover=e=>e.preventDefault();
-document.ondrop=safe(e=>{e.preventDefault();return load(e.dataTransfer.files[0])});
+document.ondrop=safe(e=>{e.preventDefault();return load(e.dataTransfer.files[0],activeTab==="draw")});
 $("stop").onclick=()=>{const freeze=directPlayback&&writer;stop();if(freeze)show(true);note(activeTab==="games"?"Stopped · Last frame kept":tr("Stopped · Last frame kept","Lecture arrêtée · Dernière image conservée."));};
 $("paste").onclick=safe(async()=>{$("data").value=await navigator.clipboard.readText();await play(Pixel.parse($("data").value),false);});
 function start(output){
@@ -672,12 +846,33 @@ function start(output){
     arcade.output=output;attractButtons();arcadeFrame(false);return;
   }
   if(activeTab==="clip")return play(Pixel.parse($("data").value),output);
+  if(activeTab==="ticker"){
+    const msg=$("tickerText").value.trim();
+    if(!msg)throw Error(tr("Enter a message.","Saisis un message."));
+    return play({type:"ticker",text:msg,name:tr("Scrolling text","Texte défilant")},output);
+  }
+  if(activeTab==="counter"){
+    const text=$(signOpen?"signOpen":"signClosed").textContent;
+    return play({type:"counter",name:text,text,open:signOpen},output);
+  }
+  if(activeTab==="draw"){
+    const frames=editor.frames;
+    return play({type:"image",name:tr("Drawing","Dessin"),frames,compact:output?compactForPanel(frames):null},output);
+  }
   if(activeTab==="games")return play({type:"arcade",name:arcade?.demo?"attract":selected},output);
   if(activeTab==="pick"&&current?.type!=="image"&&current?.type!=="demo")throw Error(tr("Choose a file.","Choisis un fichier."));
   if(!current)throw Error(tr("Choose a file.","Choisis un fichier."));
   return play(current,output);
 }
-$("preview").onclick=safe(()=>start(false));$("send").onclick=safe(()=>start(true));
+for(const [id,output] of [["preview",false],["send",true]])$(id).onclick=safe(async()=>{
+  try{await start(output);}
+  finally{
+    if(activeTab!=="games"&&window.scrollY>0){
+      const screen=document.querySelector(".screen");
+      if(screen.getBoundingClientRect().top<0)screen.scrollIntoView({block:"start"});
+    }
+  }
+});
 const base="Réponds uniquement par un bloc de code JSON valide pour iPixel, avec ipixel:1 à la racine. Aucune instruction JavaScript. ";
 const format=" Chaque image est {ms:150,rows:[...]}, avec exactement 16 lignes de 64 caractères. Vérifie les longueurs avant de répondre. Symboles . noir, @ turquoise, # bleu, * jaune, ! rouge, a blanc, b orange, c violet, d cyan, e vert, f rose, g marron, h bleu foncé, i vert foncé, j gris, k gris clair. ";
 const gameSpec='Écris {"ipixel":1,"mode":"game","name":"Jeu","tickMs":300,"frames":[...],"blocks":[{"when":"left","do":"left"}],"controls":[{"dir":"left","label":"Gauche","key":"q","color":"#205090"}]}. Un seul plateau, un seul @ joueur, # mur, * étoile, ! piège. Les blocs sont évalués dans l’ordre à chaque touche ou tick. Valeurs when: left,right,up,down,tick,star,danger,empty. Valeurs do: left,right,up,down,fall,collect,score,win,lose,reset. Ajoute les déplacements, puis les collisions star→collect, danger→lose et empty→win. Boutons controls pour les directions utilisées, avec label, key et color. ';
@@ -730,7 +925,12 @@ function language(code){
     $("caption").textContent=tr("LED preview","Aperçu LED");
     note(writer?tr("Connected","Connecté"):tr("Preview · Bluetooth disconnected","Mode aperçu · Bluetooth déconnecté"));
   }
-  tab(activeTab);attractButtons();audioLabel();
+  tab(activeTab);attractButtons();audioLabel();setDirections();
+  if(!signCustom&&!signLive){
+    $("signLanguage").value=$("language").value;
+    if(activeTab==="counter"){setSigns();safe(()=>start(false))();}
+  }
+  if(activeTab==="draw")editor?.thumbnails();
   if(arcade?.demo)$("goal").textContent=tr("Automatic tour · Start or press a control to play this game.","Défilement automatique · Appuie sur Start ou une commande pour jouer.");
   if(extension)chrome.runtime.sendMessage({command:"language",language:$("language").value});
 }
@@ -743,7 +943,23 @@ try{initialLanguage=localStorage.getItem("ipixel-language")||"en";}catch{}
 language(initialLanguage);
 function openLink(){
   const query=new URLSearchParams(location.hash.slice(1));
-  if(query.get("sample")==="comet"){
+  if(query.has("portrait")){
+    orientation=query.get("portrait")==="ccw"?"ccw":"cw";$("orientation").value=orientation;
+  }
+  if(query.has("draw")||query.has("gif")){
+    safe(()=>openMode(query.has("draw")?"draw":"pick"))();
+  }else if(query.has("ticker")){
+    $("tickerText").value=query.get("ticker").slice(0,120);
+    if(query.has("speed"))$("tickerRate").value=String(Math.max(2,Math.min(40,Number(query.get("speed"))||12)));
+    $("tickerRate").oninput();
+    $("tickerDir").value=["right","down"].includes(query.get("dir"))?"right":"left";
+    if(/^[0-9a-f]{6}$/i.test(query.get("color")))$("tickerInk").value="#"+query.get("color");
+    safe(()=>openMode("ticker"))();
+  }else if(query.has("counter")){
+    signOpen=query.get("counter")!=="closed";
+    if(["en","fr"].includes(query.get("lang"))){signCustom=true;$("signLanguage").value=query.get("lang");}
+    safe(()=>openMode("counter"))();
+  }else if(query.get("sample")==="comet"){
     tab("pick");safe(()=>play({type:"demo",name:"demo"},false))();
   }else if(query.has("text")){
     stop();tab("clip");
@@ -754,7 +970,8 @@ function openLink(){
     safe(()=>play({type:"arcade",name:query.get("game")},false))();
   }
   else{
-    stop();tab("clip");
+    stop();tab("clip");layout();
+    if(buf.width===16){playText({text:"LED",color:"#63f0c0"},false,generation);return;}
     ctx.fillStyle="black";ctx.fillRect(0,0,64,16);
     const grad=ctx.createLinearGradient(9,0,55,0);
     ["#59edff","#61f3ab","#f7df51","#ff745f","#fe569a"].forEach((c,i)=>grad.addColorStop(i/4,c));

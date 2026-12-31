@@ -53,18 +53,102 @@ const Pixel = (() => {
       const b=board.map(l=>l.slice());b[y][x]=state==="lost"?"!":"@";return b.map(l=>l.join(""));
     }};
   }
+  // Browsers without WebCodecs still decode single GIF images. Split out each
+  // patch for that decoder, keeping palette and interlace data intact. The
+  // caller composites the patches in order before fitting them to the panel.
+  function gifParts(bytes){
+    const invalid=()=>fail(tr("Invalid or incomplete GIF.","GIF invalide ou incomplet."));
+    let pos=0;
+    function take(n){
+      const start=pos;
+      if((pos+=n)>bytes.length)invalid();
+      return bytes.subarray(start,pos);
+    }
+    const byte=()=>take(1)[0],word=()=>byte()|(byte()<<8);
+    function blocks(){for(let n=byte();n;n=byte())take(n);}
+    function palette(flags){return take(flags&128?6<<(flags&7):0);}
+    if(!/^GIF8[79]a$/.test(String.fromCharCode(...take(6))))invalid();
+    const width=word(),height=word(),flags=byte(),bg=byte();
+    if(!width||!height)invalid();
+    if(width*height>16777216)fail(tr("Reduce the GIF dimensions first.","Réduis d’abord les dimensions du GIF."));
+    byte(); // Pixel aspect ratio
+    const global=palette(flags),frames=[];
+    const background=bg*3+2<global.length?"rgb("+global.subarray(bg*3,bg*3+3).join(",")+")":"black";
+    let control=0,delay=0,transparent=0;
+    while(true){
+      const tag=byte();
+      if(tag===0x3b)break;
+      if(tag===0x21){
+        const label=byte();
+        if(label===0xf9){
+          if(byte()!==4)invalid();
+          control=byte();delay=word();transparent=byte();
+          if(byte()!==0)invalid();
+        }else{
+          blocks(); // Comments, application data and plain text
+          if(label===1)control=delay=0;
+        }
+        continue;
+      }
+      if(tag!==0x2c)invalid();
+      if(frames.length>=600)fail(tr("Choose a GIF with 1 to 600 frames.","GIF de 1 à 600 images attendu."));
+      const left=word(),top=word(),start=pos,w=word(),h=word();
+      if(!w||!h||left+w>width||top+h>height)invalid();
+      const local=palette(byte());
+      if(!local.length&&!global.length)invalid();
+      const codeSize=byte();
+      if(codeSize<1||codeSize>8||!bytes[pos])invalid();
+      blocks();
+      // Rebase the rectangle to (0,0) in a standalone GIF. Keep transparency
+      // but apply delay and disposal on the composite, never on this patch.
+      const header=Uint8Array.from(bytes.subarray(0,13));
+      header[4]=57;header.set(bytes.subarray(start,start+4),6);
+      const image=Uint8Array.of(0x21,0xf9,4,control&1,0,0,transparent,0,0x2c,0,0,0,0);
+      frames.push({left,top,w,h,ms:Math.max(20,delay*10||100),disposal:(control>>2)&7,
+        background:control&1?"black":background,
+        parts:[header,global,image,bytes.subarray(start,pos),Uint8Array.of(0x3b)]});
+      control=delay=transparent=0;
+    }
+    if(!frames.length)invalid();
+    return {width,height,frames};
+  }
+  // Rotate a logical grid without interpolation. The BLE panel always receives 64 × 16.
+  function rotateImage(image,clockwise){
+    const {width:w,height:h,data}=image;
+    const out=new ImageData(h,w);
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+      const src=4*(y*w+x),dst=4*(clockwise?x*h+h-1-y:(w-1-x)*h+y);
+      out.data.set(data.subarray(src,src+4),dst);
+    }
+    return out;
+  }
   // Build a fresh 64 × 16 animation from the decoded, composited frames.
   // Never send file bytes or metadata directly to the display.
   function compactGif(frames){
     if(frames.length<2||frames.length>9)return null;
+    const bytes=encodeGif(frames);
+    return bytes&&bytes.length<=12288?bytes:null;
+  }
+  // File export uses the full timeline, independently of the panel's packet limit.
+  function encodeGif(frames,width=64){
+    if(!frames.length||frames.length>600)return null;
+    if(width!==64&&width!==16)return null;
+    const height=1024/width;
     const histogram=new Map();
-    const color=(data,i)=>(data[i]<<16)|(data[i+1]<<8)|data[i+2];
+    let mask=0xffffff;
+    const color=(data,i)=>((data[i]<<16)|(data[i+1]<<8)|data[i+2])&mask;
     for(const f of frames){
       const data=f.image.data;
       if(data.length!==4096||!Number.isFinite(f.ms))return null;
       for(let i=0;i<4096;i+=4){
         const c=color(data,i);
         histogram.set(c,(histogram.get(c)||0)+1);
+        if(histogram.size>32768&&mask===0xffffff){
+          // Keep memory bounded for long photo animations. Small palettes stay exact.
+          mask=0xf8f8f8;
+          const colors=[...histogram];histogram.clear();
+          for(const [rgb,count] of colors)histogram.set(rgb&mask,count+(histogram.get(rgb&mask)||0));
+        }
       }
     }
     // A single colour table for the entire loop prevents palette flicker.
@@ -90,7 +174,7 @@ const Pixel = (() => {
     }
     const out=[],lookup=new Map();
     const ascii=s=>{for(const c of s)out.push(c.charCodeAt(0));};
-    ascii("GIF89a");out.push(64,0,16,0,0xf7,0,0);
+    ascii("GIF89a");out.push(width,0,height,0,0xf7,0,0);
     for(const [j,{colors}] of boxes.entries()){
       let r=0,g=0,b=0,sum=0;
       for(const c of colors){
@@ -104,7 +188,7 @@ const Pixel = (() => {
     out.push(33,255,11);ascii("NETSCAPE2.0");out.push(3,1,0,0,0);
     for(const f of frames){
       const cs=Math.min(65535,Math.max(2,Math.round(f.ms/10)));
-      out.push(33,249,4,4,cs&255,cs>>8,0,0,44,0,0,0,0,64,0,16,0,0,8);
+      out.push(33,249,4,4,cs&255,cs>>8,0,0,44,0,0,0,0,width,0,height,0,0,8);
       // Reset before the GIF LZW dictionary needs a tenth bit.
       const bytes=[];let bits=0,left=0;
       function emit(value){
@@ -122,7 +206,7 @@ const Pixel = (() => {
       out.push(0);
     }
     out.push(59);
-    return out.length<=12288?Uint8Array.from(out):null;
+    return Uint8Array.from(out);
   }
   function crc32(bytes){
     let crc=0xffffffff;
@@ -179,6 +263,6 @@ const Pixel = (() => {
       (b(0)||b(7)?16:0)|(rx<-.45?32:0)|(rx>.45?64:0)|(ry<-.45?128:0)|(ry>.45?256:0)|
       (b(9)?512:0)|(b(1)?1024:0)|(b(3)?2048:0)|(b(2)||b(6)?4096:0)|(b(8)?8192:0);
   }
-  return {tr,setLanguage,symbols,inks,validate,game,packet,compactGif,rgbPng,parse,controller};
+  return {tr,setLanguage,symbols,inks,validate,game,packet,rotateImage,gifParts,encodeGif,compactGif,rgbPng,parse,controller};
 })();
 if(typeof module!=="undefined")module.exports=Pixel;

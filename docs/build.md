@@ -23,6 +23,7 @@ node tests\web.cjs
 node tests\arcade.cjs
 node tests\cabinet.cjs
 node tests\gif.cjs
+node tests\editor.cjs
 ```
 
 Maker moves the starter player from (32,8) to (33,8). Arcade tests dimensions, colors, restart logic and collisions. It also checks the PixelH shape order and previews, maze connectivity after gate changes, lap times, overtaking, steering through bends and the four-torpedo reload. The cabinet test exercises all 21 demos, records, trails, 16 samples, direct launch, language changes and the hidden-tab clock. Windows also checks mixing without speaker output. The engine tests CRC32, RGB PNG, GIF, packet headers, file sources, wall rotation and 200 native frames without Bluetooth.
@@ -30,6 +31,20 @@ Maker moves the starter player from (32,8) to (33,8). Arcade tests dimensions, c
 To test interprocess communication, run `iPixelDMD serve --simulate`. In another terminal run `iPixelDMD test`, `iPixelDMD status` and `iPixelDMD stop`. The `test-phone` command checks the phone page, code exchange and combined button press and release on loopback. Phone pairing uses [QRCoder](https://github.com/Shane32/QRCoder) and ASP.NET Core.
 
 Use `iPixelLive.exe --probe results.txt` for an online check of the four default feeds. For interface previews, set `$env:IPIXEL_LANG = "en"` or `"fr"` in a test shell and run a GUI executable with `--preview capture.png`. This override leaves the saved language untouched.
+
+## Optional WebKit checks
+
+Run these commands from the repository root in PowerShell. The browser and its test driver stay under `artifacts`. The console itself has no Playwright dependency.
+
+```powershell
+$env:PLAYWRIGHT_BROWSERS_PATH = Join-Path $PWD 'artifacts\webkit\browsers'
+$env:NODE_PATH = Join-Path $PWD 'artifacts\webkit\node_modules'
+npm install --prefix .\artifacts\webkit --ignore-scripts --no-save --no-audit --no-fund playwright@1.57.0
+node .\artifacts\webkit\node_modules\playwright\cli.js install webkit
+node .\tests\webkit.cjs
+```
+
+The suite loads local files in WebKit. It checks touch drawing, frame editing, portrait and landscape layouts, PNG and GIF downloads, reimport, transparency and GIF disposal with missing or failing `ImageDecoder`. A simulated panel checks both mounting directions and live sign changes. Screenshots go to `artifacts/webkit`. Physical iPad and radio tests are separate.
 
 ## Web and media
 

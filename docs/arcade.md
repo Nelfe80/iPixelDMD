@@ -1,6 +1,6 @@
 # PixelH Arcade
 
-[Home](../README.md) · [Play online](https://nelfe80.github.io/iPixelDMD/?v=0.1.11#game=speed) · [Start Attract](https://nelfe80.github.io/iPixelDMD/?v=0.1.11#game=attract) · [Windows](https://github.com/Nelfe80/iPixelDMD/releases/latest) · [Chrome and ChatGPT](browser.md)
+[Home](../README.md) · [Play online](https://nelfe80.github.io/iPixelDMD/?v=0.1.12#game=speed) · [Start Attract](https://nelfe80.github.io/iPixelDMD/?v=0.1.12#game=attract) · [Windows](https://github.com/Nelfe80/iPixelDMD/releases/latest) · [Chrome and ChatGPT](browser.md)
 
 ![Speed Pix in the Windows arcade](img/arcade.png)
 
@@ -13,7 +13,7 @@
 
 ## Attract mode
 
-[Watch the tour](https://nelfe80.github.io/iPixelDMD/?v=0.1.11#game=attract) or press **Attract** on the console. No game needs to be running. Use **Back / View** on a gamepad or **Attract** on the phone controller.
+[Watch the tour](https://nelfe80.github.io/iPixelDMD/?v=0.1.12#game=attract) or press **Attract** on the console. No game needs to be running. Use **Back / View** on a gamepad or **Attract** on the phone controller.
 
 ![Speed Pix title and Press Start](img/attract.png)
 
@@ -39,7 +39,7 @@ Press a button on an XInput controller on Windows or a [standard browser gamepad
 
 ### Play directly on mobile
 
-Open [Pixong](https://nelfe80.github.io/iPixelDMD/?v=0.1.11#game=pixong) in Chrome on Android and hold the touch controls. For hardware, release the previous Bluetooth connection, choose **Connect**, select the panel and choose **Play on panel**. See [Web Bluetooth in Chrome](https://developer.chrome.com/docs/capabilities/bluetooth). On devices [without Web Bluetooth](https://caniuse.com/web-bluetooth), including Safari on iPhone and iPad, use local preview or the PC controller below.
+Open [Pixong](https://nelfe80.github.io/iPixelDMD/?v=0.1.12#game=pixong) in Chrome on Android and hold the touch controls. For hardware, release the previous Bluetooth connection, choose **Connect**, select the panel and choose **Play on panel**. See [Web Bluetooth in Chrome](https://developer.chrome.com/docs/capabilities/bluetooth). On devices [without Web Bluetooth](https://caniuse.com/web-bluetooth), including Safari on iPhone and iPad, use local preview or the PC controller below.
 
 ### Use a phone as a PC controller
 
@@ -59,27 +59,27 @@ In Arcade choose **Play on panel**, adjust the slider and select **Set brightnes
 
 | Open a game | How to play |
 | --- | --- |
-| [Speed Pix](https://nelfe80.github.io/iPixelDMD/?v=0.1.11#game=speed) | Wait for a gap in oncoming traffic. Hold ← to pass and → to return. ↑ accelerates and ↓ brakes. |
-| [Night Pixer](https://nelfe80.github.io/iPixelDMD/?v=0.1.11#game=night) | Use ← → to follow the distant posts. Hold ↑ to accelerate and ↓ to brake before a bend. |
-| [Pixong](https://nelfe80.github.io/iPixelDMD/?v=0.1.11#game=pixong) | Defend the left with ↑ ↓. The point of contact and paddle motion change the outgoing angle. |
-| [Pixout](https://nelfe80.github.io/iPixelDMD/?v=0.1.11#game=pixout) | Move with ↑ ↓ and clear all 27 bricks on the right. Breaking the last one builds a new wall. |
-| [Pixteroids](https://nelfe80.github.io/iPixelDMD/?v=0.1.11#game=pixteroids) | Turn with ← → and thrust with ↑. Shoot the rocks and fragments. The edges wrap. |
-| [Pix War](https://nelfe80.github.io/iPixelDMD/?v=0.1.11#game=pixwar) | Move with ↑ ↓ and turn with ← →. Find your red opponent on the map and fire with Space. |
-| [Pix Invaders](https://nelfe80.github.io/iPixelDMD/?v=0.1.11#game=invaders) | Move with ↑ ↓ and shoot with Space. Green bunkers block both sides and collapse on the third impact. |
-| [Lunar Pixer](https://nelfe80.github.io/iPixelDMD/?v=0.1.11#game=lunar) | Tilt with ← →, thrust with ↑ and straighten with ↓. Land upright on green. |
-| [Pix-Man](https://nelfe80.github.io/iPixelDMD/?v=0.1.11#game=pixman) | Start with one arrow press. Queue turns and collect all the white dots. A battery reverses the chase for four seconds. |
-| [Sea Pix](https://nelfe80.github.io/iPixelDMD/?v=0.1.11#game=seapix) | Lead the ships with ← →. Tap Space to fire. Red bars show how many shots you have left. |
-| [Pixade](https://nelfe80.github.io/iPixelDMD/?v=0.1.11#game=pixade) | Use arrows to steer the bright green line. Trap your opponent without hitting a wall. |
-| [Pixlaga](https://nelfe80.github.io/iPixelDMD/?v=0.1.11#game=pixlaga) | Dodge diving ships with ↑ ↓. Hit the green leader twice and recover the blue wing for twin fire. |
-| [Pixotron](https://nelfe80.github.io/iPixelDMD/?v=0.1.11#game=pixotron) | Move with arrows. Fire independently with WASD, ZQSD or the right stick. Rescue the pink crew. |
-| [Pixix](https://nelfe80.github.io/iPixelDMD/?v=0.1.11#game=pixix) | Leave the edge, draw a white line and close it to capture the area without the vortex. Reach 75% to advance. |
-| [Pixile Command](https://nelfe80.github.io/iPixelDMD/?v=0.1.11#game=pixile) | Aim the turquoise sight with arrows. Fire ahead of the red missiles with Space to protect six blue cities. |
-| [Pix Fight](https://nelfe80.github.io/iPixelDMD/?v=0.1.11#game=pixfight) | Dodge with ↑ ↓. Set the angle with ← → and shoot with Space. |
-| [Pixcus](https://nelfe80.github.io/iPixelDMD/?v=0.1.11#game=pixcus) | Move the seesaw with ← →, flip with Space and pop 16 balloons per level. |
-| [Pixramble](https://nelfe80.github.io/iPixelDMD/?v=0.1.11#game=pixramble) | Fly with arrows. Space fires ahead and X drops a bomb. Destroy yellow tanks to refuel. |
-| [Pixtris](https://nelfe80.github.io/iPixelDMD/?v=0.1.11#game=pixtris) | Move ↑ ↓. Rotate with Space or ← and drop with → to fill vertical columns. |
-| [Pixtcha](https://nelfe80.github.io/iPixelDMD/?v=0.1.11#game=pixtcha) | Chase the amber runner with the arrows before the clock runs out. Watch the flashing gates. |
-| [Pixtrack](https://nelfe80.github.io/iPixelDMD/?v=0.1.11#game=pixtrack) | Steer with ← →. Brake before a bend with ↓ or Space. Beat the lap clock. |
+| [Speed Pix](https://nelfe80.github.io/iPixelDMD/?v=0.1.12#game=speed) | Wait for a gap in oncoming traffic. Hold ← to pass and → to return. ↑ accelerates and ↓ brakes. |
+| [Night Pixer](https://nelfe80.github.io/iPixelDMD/?v=0.1.12#game=night) | Use ← → to follow the distant posts. Hold ↑ to accelerate and ↓ to brake before a bend. |
+| [Pixong](https://nelfe80.github.io/iPixelDMD/?v=0.1.12#game=pixong) | Defend the left with ↑ ↓. The point of contact and paddle motion change the outgoing angle. |
+| [Pixout](https://nelfe80.github.io/iPixelDMD/?v=0.1.12#game=pixout) | Move with ↑ ↓ and clear all 27 bricks on the right. Breaking the last one builds a new wall. |
+| [Pixteroids](https://nelfe80.github.io/iPixelDMD/?v=0.1.12#game=pixteroids) | Turn with ← → and thrust with ↑. Shoot the rocks and fragments. The edges wrap. |
+| [Pix War](https://nelfe80.github.io/iPixelDMD/?v=0.1.12#game=pixwar) | Move with ↑ ↓ and turn with ← →. Find your red opponent on the map and fire with Space. |
+| [Pix Invaders](https://nelfe80.github.io/iPixelDMD/?v=0.1.12#game=invaders) | Move with ↑ ↓ and shoot with Space. Green bunkers block both sides and collapse on the third impact. |
+| [Lunar Pixer](https://nelfe80.github.io/iPixelDMD/?v=0.1.12#game=lunar) | Tilt with ← →, thrust with ↑ and straighten with ↓. Land upright on green. |
+| [Pix-Man](https://nelfe80.github.io/iPixelDMD/?v=0.1.12#game=pixman) | Start with one arrow press. Queue turns and collect all the white dots. A battery reverses the chase for four seconds. |
+| [Sea Pix](https://nelfe80.github.io/iPixelDMD/?v=0.1.12#game=seapix) | Lead the ships with ← →. Tap Space to fire. Red bars show how many shots you have left. |
+| [Pixade](https://nelfe80.github.io/iPixelDMD/?v=0.1.12#game=pixade) | Use arrows to steer the bright green line. Trap your opponent without hitting a wall. |
+| [Pixlaga](https://nelfe80.github.io/iPixelDMD/?v=0.1.12#game=pixlaga) | Dodge diving ships with ↑ ↓. Hit the green leader twice and recover the blue wing for twin fire. |
+| [Pixotron](https://nelfe80.github.io/iPixelDMD/?v=0.1.12#game=pixotron) | Move with arrows. Fire independently with WASD, ZQSD or the right stick. Rescue the pink crew. |
+| [Pixix](https://nelfe80.github.io/iPixelDMD/?v=0.1.12#game=pixix) | Leave the edge, draw a white line and close it to capture the area without the vortex. Reach 75% to advance. |
+| [Pixile Command](https://nelfe80.github.io/iPixelDMD/?v=0.1.12#game=pixile) | Aim the turquoise sight with arrows. Fire ahead of the red missiles with Space to protect six blue cities. |
+| [Pix Fight](https://nelfe80.github.io/iPixelDMD/?v=0.1.12#game=pixfight) | Dodge with ↑ ↓. Set the angle with ← → and shoot with Space. |
+| [Pixcus](https://nelfe80.github.io/iPixelDMD/?v=0.1.12#game=pixcus) | Move the seesaw with ← →, flip with Space and pop 16 balloons per level. |
+| [Pixramble](https://nelfe80.github.io/iPixelDMD/?v=0.1.12#game=pixramble) | Fly with arrows. Space fires ahead and X drops a bomb. Destroy yellow tanks to refuel. |
+| [Pixtris](https://nelfe80.github.io/iPixelDMD/?v=0.1.12#game=pixtris) | Move ↑ ↓. Rotate with Space or ← and drop with → to fill vertical columns. |
+| [Pixtcha](https://nelfe80.github.io/iPixelDMD/?v=0.1.12#game=pixtcha) | Chase the amber runner with the arrows before the clock runs out. Watch the flashing gates. |
+| [Pixtrack](https://nelfe80.github.io/iPixelDMD/?v=0.1.12#game=pixtrack) | Steer with ← →. Brake before a bend with ↓ or Space. Beat the lap clock. |
 
 ### Pixtris
 
