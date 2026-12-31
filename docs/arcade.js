@@ -13,7 +13,7 @@ const Arcade=(()=>{
     ["invaders",1978,"Pix Invaders","Move with ↑ ↓ and fire with Space. Each green bunker blocks three shots from either side.","uda","Fire",100,invaders],
     ["lunar",1979,"Lunar Pixer","Tilt with ← →, thrust with ↑ and level out with ↓. Land upright and gently on the green pad when the light turns green.","lrud","",105,lunar],
     ["pixman",1980,"Pix-Man","Collect white dots. Use the side tunnel to escape. Grab a flashing cross to chase blue bots for 4 s.","lrud","",100,maze],
-    ["seapix",1976,"Sea Pix","Pan ← → and lead the ships. Tap Space once per torpedo. Four tubes, then a 2.2 s reload. Fast boats earn 300.","lra","Fire",100,sea],
+    ["seapix",1976,"Sea Pix","Pan ← → and lead the ships. Tap Space once per torpedo. Red bars show shots left. After four shots, wait for READY. Fast boats earn 300.","lra","Fire",100,sea],
     ["pixade",1976,"Pixade","Steer the bright green trail with the arrows. Trap your rival without crossing a wall or either trail.","lrud","",135,trails],
     ["pixlaga",1981,"Pixlaga","Dodge diving squadrons with ↑ ↓. Hit the green carrier twice and catch the blue wing for twin fire.","uda","Fire",100,squad],
     ["pixotron",1982,"Pixotron","Save the pink crew. Move with the arrows. Fire with WASD, ZQSD or the right stick. Release to stop shooting.","lrud","",105,arena],
@@ -38,7 +38,7 @@ const Arcade=(()=>{
     pixwar:{"@":green,"#":green,c:"32a962",h:"176538",f:green,j:green,i:"55da80","*":green},
     invaders:{b:white,f:white,c:white,"@":"3dff5a",i:"3dff5a",e:"3dff5a","*":white},
     pixman:{"#":"53d8ff","*":"ffff00",a:"ffff00",d:white,h:"2038ff",j:"0c1866",c:"ffc0a8",f:"ff83bc",k:white,"!":"ff4040"},
-    seapix:{d:blue,h:"273350",b:"ffae4a",i:"3975c9","!":"ff2727",k:"a6e6ff"},pixade:{e:"4dff5a",i:"1c9a35",h:"19642c"},
+    seapix:{d:blue,b:"591116",i:"3975c9","!":"ff2727",k:"a6e6ff"},pixade:{e:"4dff5a",i:"1c9a35",h:"19642c"},
     pixlaga:{f:"ff9ad0","#":"4080ff","!":"ff4040"},pixotron:{f:"ff40ff","!":"ff3030",e:"40ff40",d:"40ffff","*":"ffff40"},
     pixix:{k:"c8d6e0",i:"108080",j:"a02818","!":"ff4040","*":"ffff40",e:"40ff40","#":"40ffff",f:"ff60ff",b:"ff8020"},
     pixile:{d:"e0c020",h:"2040ff","#":"2060ff",i:"40a0ff","@":"40ffff","!":"ff2020","*":"ffff40",b:"ff8218",j:"8a7010",g:"902044",e:"40ff40",f:"ff40ff"},
@@ -58,7 +58,7 @@ const Arcade=(()=>{
   const clamp=(a,b,c)=>Math.max(b,Math.min(c,a)),abs=Math.abs,round=Math.round,sign=Math.sign;
   const mod=(x,w)=>(x%w+w)%w, seq=n=>Array.from({length:n},(_,i)=>i);
   const font={
-    G:"74557",A:"25755",M:"57755",E:"74647",O:"75557",V:"55552",R:"65655",
+    G:"74557",A:"25755",M:"57755",E:"74647",O:"75557",V:"55552",R:"65655",D:"65556",L:"44447",Y:"55222",
     0:"75557",1:"26227",2:"71747",3:"71717",4:"55711",5:"74717",6:"74757",7:"71111",8:"75757",9:"75717"
   };
   // A short scoreboard separates consecutive runs. The hosts keep the
@@ -109,15 +109,14 @@ const Arcade=(()=>{
       pattern.forEach((s,j)=>{for(let i=0;i<s.length;i++)if(s[i]!==".")dot(x+i,y+j,s[i]);});
     }
     function stars(){for(let i=0;i<20;i++)dot((17*i+9)%64,(i*i*3+i+1)%16,i%7?"h":"j");}
-    function text(s,y,c){
-      let x=32-s.length*2;
+    function text(s,y,c,x=32-s.length*2){
       for(const ch of s){
         const glyph=font[ch];
         if(glyph)for(let j=0;j<5;j++)for(let i=0;i<3;i++)if(glyph[j]&(4>>i))dot(x+i,y+j,c);
         x+=4;
       }
     }
-    const scene=titles[index][7](g,{dot,bar,line,sprite,stars});
+    const scene=titles[index][7](g,{dot,bar,line,sprite,stars,text});
     let last=0;
     function step(mask){
       if(g.state!=="playing")return;
@@ -137,6 +136,7 @@ const Arcade=(()=>{
       }else if(g.shield>0&&g.shield%4<2&&id!=="pixong"&&id!=="pixout"){
         for(const x of [0,63]){
           if(id==="pixman"){bar(x,4,1,2,"!");bar(x,9,1,3,"!");}
+          else if(id==="seapix"){if(board[7][x]!=="!")bar(x,4,1,7,"k");}
           else if(id!=="pixwar"||x!==0)bar(x,4,1,8,"!");
         }
       }
@@ -1055,6 +1055,7 @@ const Arcade=(()=>{
 
   // Four tubes, a moving mine belt and ships whose speed increases with rank.
   function sea(g,d){
+    const reloadTicks=22;
     let x=32,ammo=4,reload=0,hits=0,rack=1,shots=[],splashes=[];
     const ships=[{x:12,v:.43,w:4},{x:44,v:.54,w:5}],mines=[12,51];
     const spawn=b=>{
@@ -1066,13 +1067,14 @@ const Arcade=(()=>{
     // Speedboats have a separate lane on the horizon. Missing one costs no life.
     let fast=null,nextPass=70,dir=-1;
     function stats(){
-      g.detail=(fast?"Speedboat +300 · ":"")+(reload?"RELOAD "+(reload/10).toFixed(1)+" s":"Tubes "+ammo+" / 4");
+      g.detail=(fast?"Speedboat +300 · ":"")+(reload?"RELOAD "+(reload/10).toFixed(1)+" s":"READY "+ammo+" / 4");
     }
     function burst(x,y){splashes.push({x,y,ttl:5});g.cue="boom";}
     stats();
     return {tick(k){
       x=clamp(x+k.x*1.5,4,59);
-      if(x<15)rack=53;else if(x>48)rack=1;
+      // Move the entire readout only when the sight reaches its edge.
+      if(x<31)rack=35;else if(x>33)rack=1;
       splashes=splashes.filter(s=>--s.ttl>0);
       if(g.t%25===1)g.cue="sonar";
       if(reload&&--reload===0){ammo=4;g.cue="tick";}
@@ -1080,7 +1082,7 @@ const Arcade=(()=>{
       // bearing while the player pans and while the next rack loads.
       if(ammo&&(k.pressed&16)){
         g.cue="torpedo";shots.push({x:round(x),y:14});
-        if(--ammo===0)reload=22;
+        if(--ammo===0)reload=reloadTicks;
       }
       if(g.t===nextPass){
         fast={x:dir<0?65:-2,v:dir*2};dir=-dir;
@@ -1121,27 +1123,17 @@ const Arcade=(()=>{
       for(const m of mines)d.sprite(m-1,8,"d.d",".d.","d.d");
       for(const s of splashes)for(let i=0;i<7;i++)
         d.dot(s.x+(6-s.ttl)*Math.cos(i*.5),s.y-(6-s.ttl)*Math.sin(i*.5),"k");
-      // A one-LED vertical hairline, graduated arms and a hollow 5 × 5 ring.
-      // Torpedoes are drawn last, always on the centre bearing at launch.
-      d.bar(x,1,1,4,"!");d.bar(x,10,1,5,"!");
-      d.bar(x-1,3,3,1,"!");d.bar(x-1,11,3,1,"!");
-      d.sprite(x-4,5,"...!!!...","..!...!..","!!!...!!!","..!...!..","...!!!...");
+      // One hairline with five graduations. Keep the centre on the firing column.
+      d.bar(x,0,1,15,"!");
+      for(const [i,r] of [1,2,4,2,1].entries())d.bar(x-r,1+i*3,2*r+1,1,"!");
       for(const b of shots)d.bar(b.x,b.y,1,2,"a");
-      // Keep the rack in one place. During the 2.2 s refill the word
-      // RELOAD and its progress bar occupy the side opposite the sight.
+      // The bottom five rows sit below the mine belt. Each red bar is one shot.
+      d.text(reload?"RELOAD":"READY",11,"!",rack);
       if(reload){
-        const left=x<32?40:1;
-        d.bar(left-1,9,25,7,".");
-        for(const [i,glyph] of ["65655","74647","44447","75557","25755","65556"].entries())
-          for(let y=0;y<5;y++)for(let j=0;j<3;j++)
-            if(glyph[y]&(4>>j))d.dot(left+4*i+j,10+y,"b");
-        d.bar(left,15,23,1,"h");d.bar(left,15,23-reload,1,"k");
+        const filled=Math.floor(5*(reloadTicks-reload)/reloadTicks);
+        d.bar(rack+25,11,3,5,"b");d.bar(rack+25,16-filled,3,filled,"!");
       }else{
-        for(let i=0;i<4;i++){
-          const col=rack+3*i;
-          if(i<ammo)d.bar(col,13,1,3,"k");
-          else d.dot(col,15,"i");
-        }
+        for(let i=0;i<ammo;i++)d.bar(rack+21+2*i,12,1,3,"!");
       }
     },demo(){
       const candidates=[...ships];
@@ -1996,7 +1988,9 @@ const Arcade=(()=>{
       for(let pos=0;pos<1024;pos++){
         if(now[pos]!=="."){glow.delete(pos);continue;}
         const ch=prev[pos];
-        if(id==="seapix"&&(ch==="!"||ch==="b"||pos>=13*64&&ch==="k"))continue;
+        // Keep road markers, the periscope and its readout sharp in both trail modes.
+        if(id==="night"&&(ch==="*"||ch==="j"))continue;
+        if(id==="seapix"&&(ch==="!"||pos>=11*64))continue;
         if(id==="pixtris"&&(ch==="j"||pos%64<11||pos%64>52))continue;
         if(id==="pixtcha"&&(ch==="i"||ch==="k"||ch==="@"&&now[pos-1]==="@"&&now[pos+1]==="@"))continue;
         if(id==="pixwar"&&(pos%64<17||!"*!f".includes(ch)&&ch!=="."))continue;
@@ -2055,9 +2049,9 @@ const Arcade=(()=>{
 
   // Compact 3 × 5 marquee for the physical panel and its previews.
   function marquee(name){
-    const glyphs={...font,B:"65656",C:"74447",D:"65556",F:"74644",H:"55755",I:"72227",
-      J:"71157",K:"55655",L:"44447",N:"57775",P:"75744",S:"74717",T:"72222",U:"55557",
-      W:"55775",X:"55255",Y:"55222",Z:"71247","-":"00700"};
+    const glyphs={...font,B:"65656",C:"74447",F:"74644",H:"55755",I:"72227",
+      J:"71157",K:"55655",N:"57775",P:"75744",S:"74717",T:"72222",U:"55557",
+      W:"55775",X:"55255",Z:"71247","-":"00700"};
     const r=seq(16).map(()=>Array(64).fill("."));
     function label(str,top,ink){
       let left=32-str.length*2;

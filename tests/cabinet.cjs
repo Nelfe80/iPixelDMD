@@ -63,6 +63,21 @@ for(let t=0;t<5000&&first.game.run===1;t++){
 assert.equal(gameOvers,1);assert.equal(first.game.run,2);
 assert.equal(play("seapix").step().cue,"sonar");
 assert.equal(play("seapix").step(16).cue,"torpedo");
+// Keep the posts and periscope readable without turning off vehicle or shot trails.
+for(const mode of [2,3])for(const id of ["night","seapix"]){
+  const {game,step}=play(id,mode);
+  let visible=false;
+  for(let i=0;i<120;i++){
+    const {tail}=step(game.demoInput());
+    for(let j=0;j<tail.length;j+=3){
+      const ink=String.fromCharCode(tail[j+1]);
+      if(id==="night")assert.ok(!"*j".includes(ink));
+      else {assert.notEqual(ink,"!");assert.ok(tail[j]<11*64);}
+      if(ink==="a")visible=true;
+    }
+  }
+  assert.ok(visible,id);
+}
 assert.equal(play("pixwar").step().cue,"radar");
 assert.equal(play("pixwar").step(16).cue,"boom");
 assert.ok(play("lunar").step(4).motor<0);assert.equal(play("lunar").step().motor,0);

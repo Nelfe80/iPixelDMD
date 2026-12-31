@@ -91,34 +91,50 @@ for(const info of Arcade.entries){
   if(info.id!=="pixade")assert.ok(g.stage>1,info.name);
   console.log(info.id,g.ticks,g.score,g.stage,g.lives);
 }
-// The periscope brackets leave the firing lane open. A held key must not
-// drain the rack. Neither other shots nor panning may change a bearing.
+// The hairline stays on the firing column, including at the limits of travel.
+// A held key must not drain the rack or change the bearing of a fired torpedo.
 {
   const g=Arcade.create("seapix"),deck=Arcade.cabinet(g);
   assert.equal(g.info.colors["!"],"ff2727");
-  assert.equal(g.rows().filter(row=>row.includes("!")).length,14);
-  assert.equal(g.rows()[3].slice(31,34),"!!!");
-  assert.equal(g.rows()[5].slice(31,34),"!!!");
-  for(let i=6;i<=8;i++)assert.ok(!g.rows()[i].slice(31,34).includes("!"));
-  assert.equal(g.rows()[7].slice(28,37),"!!!...!!!");
-  for(const y of [13,14,15])assert.equal(g.rows()[y].slice(1,11),"k..k..k..k");
+  function sight(rows,x){
+    const widths=[1,3,1,1,5,1,1,9,1,1,5,1,1,3,1,0];
+    for(const [y,width] of widths.entries()){
+      const radius=y<11?4:2; // The readout shares the bottom rows.
+      for(let dx=-radius;dx<=radius;dx++)
+        assert.equal(rows[y][x+dx]==="!",Math.abs(dx)<width/2);
+    }
+  }
+  function ready(rows,left,ammo){
+    assert.equal(rows[11].slice(left,left+19),"!!..!!!..!..!!..!.!");
+    for(const y of [12,13,14])
+      assert.equal(rows[y].slice(left+21,left+28),Array(ammo).fill("!").join(".").padEnd(7,"."));
+  }
+  sight(g.rows(),32);ready(g.rows(),1,4);
   deck.capture(3);g.step(16);g.step(2|16);g.step(2|16);
   const moved=deck.capture(3);
   assert.equal(moved.rows[11][32],"a");assert.equal(moved.rows[11][35],"!");
   assert.ok(!moved.tail.some((code,i)=>i%3===1&&code===33));
-  assert.equal(g.detail,"Tubes 3 / 4");
+  assert.equal(g.detail,"READY 3 / 4");
   for(const [key,column] of [[1,4],[2,59]]){
     for(let i=0;i<42;i++)g.step(key);
-    assert.equal(g.rows()[7].slice(column-4,column+5).replace(/[dk]/g,"."),"!!!...!!!");
+    sight(g.rows(),column);ready(g.rows(),key===1?35:1,3);
   }
   const rack=Arcade.create("seapix");
-  for(const key of [16,0,16,0,16,0,16])rack.step(key);
+  for(let left=3;left>0;left--){
+    rack.step(16);ready(rack.rows(),1,left);rack.step(0);
+  }
+  rack.step(16);
   assert.equal(rack.detail,"RELOAD 2.2 s");
   assert.equal(rack.rows().join("").split("a").length-1,8);
-  assert.equal(rack.rows()[10].slice(1,24),"bb..bbb.b...bbb..b..bb.");
-  for(let i=0;i<21;i++){rack.step(i%2?16:0);assert.notEqual(rack.cue,"torpedo");}
+  assert.equal(rack.rows()[15].slice(26,29),"bbb");
+  for(let i=0;i<21;i++){
+    rack.step(i%2?16:0);assert.notEqual(rack.cue,"torpedo");
+    assert.equal(rack.rows()[11].slice(1,24),"!!..!!!.!...!!!..!..!!.");
+  }
+  assert.equal(rack.rows()[15].slice(26,29),"!!!");
   assert.equal(rack.detail,"RELOAD 0.1 s");rack.step(0);
-  assert.equal(rack.detail,"Tubes 4 / 4");assert.equal(rack.cue,"tick");
+  assert.equal(rack.detail,"READY 4 / 4");assert.equal(rack.cue,"tick");
+  ready(rack.rows(),1,4);
   rack.step(16);assert.equal(rack.cue,"torpedo");
   const pass=Arcade.create("seapix"),bonus=Arcade.create("seapix");
   let first=0,second=0;

@@ -192,7 +192,7 @@ const cabinetAudio=(()=>{
       if(ac.state==="suspended")ac.resume().catch(()=>{});
       if(!bank&&!unlocking){
         unlocking=true;
-        load=fetch("arcade.wav?v=0.1.8").then(r=>{if(!r.ok)throw Error();return r.arrayBuffer();})
+        load=fetch("arcade.wav?v=0.1.9").then(r=>{if(!r.ok)throw Error();return r.arrayBuffer();})
           .then(data=>ac.decodeAudioData(data)).then(data=>{bank=data;return true;})
           .catch(()=>{unlocking=false;$("sound").title="Audio unavailable. Click to retry.";return false;});
       }
@@ -331,7 +331,7 @@ function stepTour(a,count){
 function startTourClock(a){
   if(typeof Worker==="undefined")return false;
   try{
-    const clock=new Worker("attract-clock.js?v=0.1.8");
+    const clock=new Worker("attract-clock.js?v=0.1.9");
     demoClock=clock;
     clock.onmessage=({data})=>{
       if(arcade!==a||demoClock!==clock)return;
