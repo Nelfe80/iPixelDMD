@@ -23,7 +23,7 @@ The **EN / FR** selector switches the current interface and saves the preference
 
 ## Pinball input
 
-Choose **Set up pinball** from the Windows Start menu to receive scores from Visual Pinball or Future Pinball. Use [the pinball guide](pinball.md) to select the correct simulator INI, test the score and check the handover with Marquee Manager.
+Close RetroBat and the simulators. In Studio's **DMD engine** card, choose **RetroBat → Configure all**. The **Set up RetroBat pinball** Start menu shortcut opens the same wizard. The [pinball guide](pinball.md) covers automatic detection, the test score, recovery and manual setup for a single simulator.
 
 ## Panels and walls
 

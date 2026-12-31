@@ -123,6 +123,7 @@ internal static class Lang
         ["   ·   Verified on connection"]="   ·   Vérification à la connexion",
         ["Local preview"]="Aperçu local",
         ["Enabled"]="Source active",
+        ["Set up RetroBat pinball"]="Configurer les flippers RetroBat",
         ["Pinball input disabled."]="Entrée flipper désactivée.",
         ["Pinball input enabled."]="Entrée flipper activée.",
         ["Empty live.json file."]="Fichier live.json vide.",

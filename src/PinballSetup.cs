@@ -88,7 +88,7 @@ internal static class PinballSetup
         catch(Exception ex){if(show)MessageBox.Show(ex.Message,title);throw;}
     }
 
-    private static async Task<string> TestAsync(Reply start,CancellationToken token)
+    internal static async Task<string> TestAsync(Reply start,CancellationToken token)
     {
         using var limit=CancellationTokenSource.CreateLinkedTokenSource(token);
         limit.CancelAfter(TimeSpan.FromSeconds(8));

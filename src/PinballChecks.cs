@@ -50,6 +50,7 @@ internal static class PinballChecks
         }
         check(true,"Pinball · dimensions, palettes, truncated frames");
         CheckSetup(check);
+        RetroBatChecks.Run(check);
         using var limit=new CancellationTokenSource(TimeSpan.FromSeconds(15));
         var ct=limit.Token;
         await using var target=await PinballReceiver.StartAsync(0,false,ct);

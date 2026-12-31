@@ -95,6 +95,17 @@ public partial class MainWindow:Window
         finally {_busy=false;Connect.IsEnabled=true;ScanButton.IsEnabled=!_connected;Send.IsEnabled=_frames.Length>0;}
     }
 
+    private void RetroBatClick(object sender,RoutedEventArgs e)
+    {
+        try
+        {
+            using var setup=System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(
+                Path.Combine(AppContext.BaseDirectory,"iPixelDMD.exe"),"pinball --retrobat")
+                {UseShellExecute=false,CreateNoWindow=true,WorkingDirectory=AppContext.BaseDirectory});
+        }
+        catch(Exception ex){Note(ex.Message,true);}
+    }
+
     private async Task Scan()
     {
         Note(Lang.T("Scanning for Bluetooth panels…"));

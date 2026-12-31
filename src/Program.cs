@@ -30,6 +30,7 @@ internal static class Program
         iPixelDMD mode sharp|smooth
         iPixelDMD marquee [--config "chemin\\config.ini"] [--restore]
         iPixelDMD pinball [--enable | --disable | --test] [--port 17891]
+        iPixelDMD pinball --retrobat [--root "D:\RetroBat"] [--detect | --apply | --restore] [--port 17891]
         iPixelDMD pinball --setup | --restore
         iPixelDMD pinball --config "DmdDevice.ini" [--enable | --restore] [--port 17891]
         iPixelDMD pinball --config "VPinballX.ini" [--enable | --restore] [--port 17891]
@@ -56,6 +57,7 @@ internal static class Program
         iPixelDMD mode sharp|smooth
         iPixelDMD marquee [--config "path\\config.ini"] [--restore]
         iPixelDMD pinball [--enable | --disable | --test] [--port 17891]
+        iPixelDMD pinball --retrobat [--root "D:\RetroBat"] [--detect | --apply | --restore] [--port 17891]
         iPixelDMD pinball --setup | --restore
         iPixelDMD pinball --config "DmdDevice.ini" [--enable | --restore] [--port 17891]
         iPixelDMD pinball --config "VPinballX.ini" [--enable | --restore] [--port 17891]
@@ -109,7 +111,13 @@ internal static class Program
             Console.WriteLine(Profiles.Wall(Arg(1),tiles));return;
         }
         if(action=="marquee"){Marquee.Setup(Opt("--config"),args.Contains("--restore"));return;}
-        if(action=="pinball"){await PinballSetup.RunAsync(args,Opt("--config"),Opt("--port"),ct);return;}
+        if(action=="pinball")
+        {
+            if(args.Contains("--retrobat"))await RetroBatSetup.RunAsync(args,Opt("--root"),Opt("--port"),ct);
+            else if(args.Any(a=>a is "--detect" or "--root" or "--apply"))throw new ArgumentException("pinball --retrobat");
+            else await PinballSetup.RunAsync(args,Opt("--config"),Opt("--port"),ct);
+            return;
+        }
         if(action=="serve")
         {
             using var engine=new Engine(args.Contains("--trace"),args.Contains("--simulate"));

@@ -1,4 +1,4 @@
-#define AppVersion "0.1.14"
+#define AppVersion "0.1.15"
 [Setup]
 AppId={{76679458-605A-4033-AB00-419A8F7575BB}
 AppName=iPixelDMD
@@ -29,6 +29,8 @@ Name: "en"; MessagesFile: "compiler:Default.isl"
 Name: "fr"; MessagesFile: "compiler:Languages\French.isl"
 
 [CustomMessages]
+en.RetroBatSetup=Set up RetroBat pinball
+fr.RetroBatSetup=Configurer les flippers RetroBat
 en.PinballSetup=Set up pinball
 fr.PinballSetup=Configurer le flipper
 en.PinballStart=Start pinball input
@@ -66,6 +68,7 @@ Source: "..\docs\*"; DestDir: "{app}\docs"; Flags: ignoreversion recursesubdirs
 Source: "..\examples\*"; DestDir: "{app}\examples"; Flags: ignoreversion recursesubdirs
 
 [Icons]
+Name: "{group}\{cm:RetroBatSetup}"; Filename: "{app}\bin\iPixelDMD.exe"; Parameters: "pinball --retrobat"; WorkingDir: "{app}"; Check: not IsExtraction
 Name: "{group}\{cm:PinballSetup}"; Filename: "{app}\bin\iPixelDMD.exe"; Parameters: "pinball --setup"; WorkingDir: "{app}"; Check: not IsExtraction
 Name: "{group}\{cm:PinballStart}"; Filename: "{app}\bin\iPixelDMD.exe"; Parameters: "pinball --dialog"; WorkingDir: "{app}"; Check: not IsExtraction
 Name: "{group}\{cm:PinballTest}"; Filename: "{app}\bin\iPixelDMD.exe"; Parameters: "pinball --test --dialog"; WorkingDir: "{app}"; Check: not IsExtraction
@@ -86,7 +89,7 @@ Name: "{userdesktop}\iPixel Maker"; Filename: "{app}\bin\iPixelMaker.exe"; Tasks
 Name: "{userdesktop}\iPixel Live"; Filename: "{app}\bin\iPixelLive.exe"; Tasks: desktop; Check: not IsExtraction
 
 [Run]
-Filename: "{app}\bin\iPixelDMD.exe"; Parameters: "pinball --setup"; Description: "{cm:PinballSetup}"; Flags: postinstall unchecked skipifsilent; Check: not IsExtraction
+Filename: "{app}\bin\iPixelDMD.exe"; Parameters: "pinball --retrobat"; Description: "{cm:RetroBatSetup}"; Flags: postinstall unchecked skipifsilent; Check: not IsExtraction
 Filename: "{app}\bin\iPixelDMD.exe"; Parameters: "marquee"; Description: "{cm:Configure}"; Flags: postinstall unchecked skipifsilent; Check: not IsExtraction
 Filename: "{app}\bin\iPixelStudio.exe"; Description: "{cm:Launch}"; Flags: postinstall nowait skipifsilent; Check: not IsExtraction
 

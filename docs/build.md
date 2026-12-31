@@ -36,6 +36,8 @@ Use `iPixelLive.exe --probe results.txt` for an online check of the four default
 
 The engine self-test uses a temporary loopback port and temporary INI files. It checks grayscale bit planes, color palettes, RGB24 fragmentation, reconnects, size limits, the latest-frame policy and selective restoration of both INI formats.
 
+The same self-test creates temporary RetroBat folders with inert emulator files. It checks classic and built-in plugin layouts, custom paths, missing drivers, both EmulationStation XML formats, migration, per-table overrides, conflicts, repeated setup, undo and rollback after a concurrent edit. The fixtures do not launch any simulator.
+
 For a separate Windows x64 integration test, extract the official [Freezy v3.0.0 x64 ZIP](https://github.com/freezy/dmd-extensions/releases/tag/v3.0.0) into a test directory. Use PowerShell 7 and the .NET Framework 4 compiler included in the test machine's Windows installation. Close any running iPixelDMD engine and run the following command after building.
 
 ```powershell

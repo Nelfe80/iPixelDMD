@@ -108,32 +108,10 @@ internal static class PinballIni
             throw new IOException(T("Choose an existing DmdDevice.ini or VPinballX.ini.","Choisis un fichier DmdDevice.ini ou VPinballX.ini existant."));
         if(Keys.Equals(Path.GetDirectoryName(path),Path.TrimEndingDirectorySeparator(AppContext.BaseDirectory)))
             throw new IOException(T("Choose the simulator's INI file.","Choisis le fichier INI du simulateur."));
-        string section=vpx?"Plugin.DMDUtil":"networkstream";
-        string url=PinballReceiver.Url(port);
-        var settings=vpx?new Dictionary<string,string>(Keys){
-            ["Enable"]="1",["FindDisplays"]="1",["DMDExtStream"]="1",["DMDExtStreamUrl"]=url,
-            ["DMDExtStreamRetry"]="1",["DMDExtStreamRetryInterval"]="3"
-        }:new Dictionary<string,string>(Keys){
-            ["enabled"]="true",["url"]=url,["retry"]="true",["retry-interval"]="3"
-        };
-        byte[] source=File.ReadAllBytes(path);
-        var current=new Document(source,section,settings.Keys);
         string backup=path+BackupSuffix;
-        Document? original=null;
-        if(restore)
-        {
-            if(!File.Exists(backup))throw new IOException(T("Missing backup · ","Sauvegarde introuvable · ")+backup);
-            original=new Document(File.ReadAllBytes(backup),section,settings.Keys);
-        }
-        else
-        {
-            string? existing=current.Value(vpx?"DMDExtStreamUrl":"url");
-            string? active=current.Value(vpx?"DMDExtStream":"enabled")?.ToLowerInvariant();
-            if(!replace && (active is "true" or "1" or "yes" or "on") && !Keys.Equals(existing,url))
-                throw new IOException(T("Another DMD stream is enabled. Check its URL before using --replace.",
-                    "Un autre flux DMD est actif. Vérifie son URL avant d’utiliser --replace."));
-        }
-        byte[] result=current.Edit(section,settings,original);
+        if(restore && !File.Exists(backup))throw new IOException(T("Missing backup · ","Sauvegarde introuvable · ")+backup);
+        byte[] source=File.ReadAllBytes(path);
+        byte[] result=Render(vpx,source,port,restore?File.ReadAllBytes(backup):null,replace);
         if(source.AsSpan().SequenceEqual(result))return;
         if(!restore && !File.Exists(backup))File.Copy(path,backup,false);
         string temp=path+"."+Guid.NewGuid().ToString("N")+".tmp";
@@ -145,5 +123,33 @@ internal static class PinballIni
             File.Replace(temp,path,null);
         }
         finally{if(File.Exists(temp))File.Delete(temp);}
+    }
+
+    // The automatic setup builds the whole plan before changing any file.
+    internal static byte[] Render(bool vpx,byte[] source,int port,byte[]? saved=null,bool replace=false)
+    {
+        string section=vpx?"Plugin.DMDUtil":"networkstream";
+        string url=PinballReceiver.Url(port);
+        var settings=vpx?new Dictionary<string,string>(Keys){
+            ["Enable"]="1",["FindDisplays"]="1",["DMDExtStream"]="1",["DMDExtStreamUrl"]=url,
+            ["DMDExtStreamRetry"]="1",["DMDExtStreamRetryInterval"]="3"
+        }:new Dictionary<string,string>(Keys){
+            ["enabled"]="true",["url"]=url,["retry"]="true",["retry-interval"]="3"
+        };
+        var current=new Document(source,section,settings.Keys);
+        Document? original=null;
+        if(saved!=null)
+        {
+            original=new Document(saved,section,settings.Keys);
+        }
+        else
+        {
+            string? existing=current.Value(vpx?"DMDExtStreamUrl":"url");
+            string? active=current.Value(vpx?"DMDExtStream":"enabled")?.ToLowerInvariant();
+            if(!replace && (active is "true" or "1" or "yes" or "on") && !Keys.Equals(existing,url))
+                throw new IOException(T("Another DMD stream is enabled. Check its URL before using --replace.",
+                    "Un autre flux DMD est actif. Vérifie son URL avant d’utiliser --replace."));
+        }
+        return current.Edit(section,settings,original);
     }
 }
