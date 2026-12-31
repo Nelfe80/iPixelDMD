@@ -213,7 +213,7 @@ const PixelEditor=(()=>{
       if(frames)model.change("import",frames);
       zoom();thumbnails();draw();
     }
-    return {open,thumbnails,get frames(){return model.frames;}};
+    return {open,draw,thumbnails,get index(){return model.index;},get frames(){return model.frames;}};
   }
   return {mount,timeline,line,fill};
 })();

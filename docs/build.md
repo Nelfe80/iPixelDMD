@@ -44,7 +44,7 @@ node .\artifacts\webkit\node_modules\playwright\cli.js install webkit
 node .\tests\webkit.cjs
 ```
 
-The suite loads local files in WebKit. It checks touch drawing, frame editing, portrait and landscape layouts, PNG and GIF downloads, reimport, transparency and GIF disposal with missing or failing `ImageDecoder`. A simulated panel checks both mounting directions and live sign changes. Screenshots go to `artifacts/webkit`. Physical iPad and radio tests are separate.
+The suite loads local files in WebKit. It checks touch drawing, frame editing, portrait and landscape layouts, PNG and GIF downloads, reimport, transparency and GIF disposal with missing or failing `ImageDecoder`. A simulated panel checks both mounting directions, live sign changes and drawing while Bluetooth replies are delayed. The test verifies that the complete stroke arrives before the pointer is released. Screenshots go to `artifacts/webkit`. Physical iPad and radio tests are separate.
 
 ## Web and media
 

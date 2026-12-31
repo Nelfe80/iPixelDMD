@@ -18,6 +18,10 @@ async function installPanel(page){
       const packet=bytes;bytes=[];
       const type=packet[2];
       if(type!==1)window.panelLog.push(packet);
+      if(window.holdNext){
+        window.holdNext=false;
+        await new Promise(resolve=>window.resumeWrite=resolve);
+      }
       const ack=Uint8Array.of(5,0,type,packet[3],type===1?0x83:3);
       notify({target:{value:new DataView(ack.buffer)}});
     }};
@@ -26,6 +30,7 @@ async function installPanel(page){
     const gatt={connected:false,async connect(){this.connected=true;return this;},
       async getPrimaryService(){return service;},disconnect(){this.connected=false;disconnect();}};
     Object.defineProperty(navigator,"bluetooth",{configurable:true,value:{async requestDevice(){
+      if(window.holdChooser)await new Promise(resolve=>window.choosePanel=resolve);
       return {id:"mock",name:"LED_BLE_mock",gatt,addEventListener(_,fn){disconnect=fn;}};
     }}});
   });
@@ -182,8 +187,75 @@ async function check(browser){
   assert.equal(await page.inputValue("#tickerRate"),"16");
   assert.equal(await page.inputValue("#tickerDir"),"right");
   assert.equal(await page.inputValue("#tickerInk"),"#cc0000");
+  // Start disconnected. Choosing Live drawing must request the panel and send
+  // the *selected* frame. Hold a reply while the pen is moving to model a busy
+  // Bluetooth link. The last update must include the complete stroke.
+  await page.goto("https://ipixel.test/?test=3#draw");
+  await select("language","fr");
+  const isLive=()=>page.getAttribute("#liveDraw","aria-pressed");
+  const mint=[99,240,192],black=[0,0,0];
+  await click("liveDraw");assert.equal(await isLive(),"false");
+  assert.match(await page.innerText("#liveHint"),/Web Bluetooth/);
+  await installPanel(page);
+  await click("duplicate");await dot(2,3);
+  assert.equal(await page.evaluate(()=>window.panelLog.length),0);
+  await click("liveDraw");
+  assert.deepEqual(pixels(await packet(0))(2,3),mint);
+  assert.equal(await isLive(),"true");
+  await page.evaluate(()=>window.holdNext=true);
+  await grid.scrollIntoViewIfNeeded();
+  const r=await grid.boundingBox();
+  const drag=(x,steps=1)=>page.mouse.move(r.x+(x+.5)*r.width/64,r.y+8.5*r.height/16,{steps});
+  await drag(7);await page.mouse.down();
+  assert.deepEqual(pixels(await packet(1))(7,8),mint);
+  await drag(43,18);
+  assert.deepEqual(await pixel(43,8),[...mint,255]);
+  assert.equal(await page.evaluate(()=>window.panelLog.length),2);
+  await page.evaluate(()=>window.resumeWrite());
+  const stroke=pixels(await packet(2));
+  for(let x=7;x<=43;x++)assert.deepEqual(stroke(x,8),mint);
+  assert.deepEqual(stroke(44,8),black);
+  await page.mouse.up();
+  await click("undo");assert.deepEqual(pixels(await packet(3))(7,8),black);
+  await click("redo");assert.deepEqual(pixels(await packet(4))(43,8),mint);
+  await click("eraser");await dot(2,3);
+  assert.deepEqual(pixels(await packet(5))(2,3),black);
+  await click("previous");assert.deepEqual(pixels(await packet(6))(43,8),black);
+  await click("fill");await dot(5,3);
+  assert.deepEqual(pixels(await packet(7))(63,15),mint);
+  await click("clearFrame");assert.deepEqual(pixels(await packet(8))(63,15),black);
+  await click("pen");await select("orientation","cw");
+  await packet(9);assert.equal(await isLive(),"true");
+  await dot(4,6);assert.deepEqual(pixels(await packet(10))(6,11),mint);
+  await select("orientation","ccw");assert.deepEqual(pixels(await packet(11))(57,4),mint);
+  await select("language","en");assert.match(await page.innerText("#liveHint"),/LED_BLE_mock/);
+  await page.setViewportSize({width:820,height:1180});
+  await shot("live-tablet");
+  await click("liveDraw");assert.equal(await isLive(),"false");
+  await dot(3,3);
+  assert.equal(await page.evaluate(()=>window.panelLog.length),12);
+  await click("liveDraw");assert.deepEqual(pixels(await packet(12))(60,3),mint);
+  await click("stop");assert.equal(await isLive(),"false");
+  await click("liveDraw");await packet(13);
+  await click("preview");assert.equal(await isLive(),"false");
+  await click("liveDraw");await packet(14);
+  await click("ticker");assert.equal(await isLive(),"false");
+  await click("draw");await click("liveDraw");await packet(15);
+  await click("connect");assert.equal(await isLive(),"false");
+  await click("connect");await page.locator("#connect.on").waitFor();
+  await dot(5,5);assert.equal(await page.evaluate(()=>window.panelLog.length),16);
+  await click("connect");
+  // An old chooser must not start transmitting if the user left Draw.
+  await page.evaluate(()=>window.holdChooser=true);
+  await click("liveDraw");
+  await page.waitForFunction(()=>!!window.choosePanel);
+  await click("counter");await page.evaluate(()=>window.choosePanel());
+  await page.locator("#connect.on").waitFor();
+  await click("draw");assert.equal(await isLive(),"false");
+  assert.equal(await page.evaluate(()=>window.panelLog.length),16);
+  await click("connect");
   assert.deepEqual(errors,[]);
-  console.log("OK WebKit",browser.version(),"touch, editing, import, full GIF / PNG, compact GIF, portrait, scrolling text, counter, GIF disposal and mock Bluetooth output");
+  console.log("OK WebKit",browser.version(),"touch, editing, import, full GIF / PNG, compact GIF, portrait, scrolling text, counter, GIF disposal, live strokes and delayed Bluetooth replies");
 }
 (async()=>{
   const browser=await webkit.launch({headless:true});

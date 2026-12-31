@@ -66,7 +66,7 @@ function cancelTick(){
 }
 function stop(){
   cabinetAudio.stop();demoSound=false;$("cabinet").hidden=true;
-  generation++;cancelTick();game=null;arcade=null;queued=null;directPlayback=signLive=false;
+  endLiveDrawing();generation++;cancelTick();game=null;arcade=null;queued=null;directPlayback=signLive=false;
   attractButtons();
   $("pad").hidden=$("goal").hidden=$("arcadeActions").hidden=true;$("detail").textContent="";
   for(const b of $("catalog").children)b.setAttribute("aria-pressed","false");
@@ -118,11 +118,13 @@ async function drain(){
       }
       const job=queued;queued=null;
       const valid=()=>job.epoch===connection&&job.id===generation;
-      const bytes=job.gif||(job.frame?await Pixel.rgbPng(job.frame.image.data):
+      // Only rotate and encode a live edit once the transport is ready.
+      const image=job.drawing?panelImage(job.drawing):job.frame?.image;
+      const bytes=job.gif||(image?await Pixel.rgbPng(image.data):
         Uint8Array.from(atob(job.url.split(",")[1]),c=>c.charCodeAt(0)));
       if(!valid())continue;
       try{
-        await exchange(Pixel.packet(bytes,!!job.gif),!!(job.gif||job.frame));
+        await exchange(Pixel.packet(bytes,!!job.gif),!!(job.gif||image));
         if(valid())job.done?.();
       }catch(e){
         if(!valid())continue;
@@ -160,16 +162,20 @@ function exchange(data,reliable=false){
   });
 }
 function disconnected(){
-  signLive=false;pendingLight=null;$("brightness").hidden=true;
+  endLiveDrawing();signLive=false;pendingLight=null;$("brightness").hidden=true;
   connection++;writer=null;queued=null;if(arcade)arcade.output=false;waiter?.abort(tr("Panel disconnected.","Panneau déconnecté."));
   $("targets").disabled=false;attractButtons();
   $("device").textContent=tr("Connect","Connecter");$("connect").classList.remove("on");
   if(!$("state").classList.contains("error"))note(tr("Bluetooth disconnected · Local preview","Bluetooth déconnecté · Aperçu local"));
 }
-$("connect").onclick=safe(async()=>{
+$("connect").onclick=safe(()=>{
   if(device?.gatt.connected){device.gatt.disconnect();return;}
+  return connectPanel();
+});
+async function connectPanel(){
+  if($("connect").disabled)return;
   if(!navigator.bluetooth?.requestDevice)throw Error(bluetoothHelp());
-  $("connect").disabled=true;
+  $("connect").disabled=true;liveControls();
   try{
     const wanted=known.find(p=>p.id===$("targets").value);
     device=await navigator.bluetooth.requestDevice({filters:wanted?[{name:wanted.name}]:[{namePrefix:"LED_BLE"},{namePrefix:"iPixel"}],optionalServices:[0x00fa]});
@@ -187,8 +193,8 @@ $("connect").onclick=safe(async()=>{
     $("targets").disabled=true;attractButtons();
     note((wanted?.alias||device.name)+tr(" connected · Choose Send or Play."," connecté · Sélectionne Envoyer ou Jouer."));
   }catch(e){device?.gatt.disconnect();disconnected();throw e;}
-  finally{$("connect").disabled=false;}
-});
+  finally{$("connect").disabled=false;liveControls();}
+}
 $("level").oninput=()=>$("percent").textContent=$("level").value+"%";
 $("applyLevel").onclick=()=>{
   if(!writer||!device?.gatt.connected||$("brightness").hidden)return;
@@ -211,7 +217,7 @@ const cabinetAudio=(()=>{
       if(ac.state==="suspended")ac.resume().catch(()=>{});
       if(!bank&&!unlocking){
         unlocking=true;
-        load=fetch("arcade.wav?v=0.1.12").then(r=>{if(!r.ok)throw Error();return r.arrayBuffer();})
+        load=fetch("arcade.wav?v=0.1.13").then(r=>{if(!r.ok)throw Error();return r.arrayBuffer();})
           .then(data=>ac.decodeAudioData(data)).then(data=>{bank=data;return true;})
           .catch(()=>{unlocking=false;$("sound").title="Audio unavailable. Click to retry.";return false;});
       }
@@ -350,7 +356,7 @@ function stepTour(a,count){
 function startTourClock(a){
   if(typeof Worker==="undefined")return false;
   try{
-    const clock=new Worker("attract-clock.js?v=0.1.12");
+    const clock=new Worker("attract-clock.js?v=0.1.13");
     demoClock=clock;
     clock.onmessage=({data})=>{
       if(arcade!==a||demoClock!==clock)return;
@@ -775,17 +781,75 @@ function download(blob,name){
   document.body.append(link);link.click();link.remove();
   setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
+let drawingLive=false,drawingPaint=0;
+function liveControls(message){
+  const button=$("liveDraw"),hint=$("liveHint");
+  button.disabled=$("connect").disabled;
+  button.setAttribute("aria-pressed",String(drawingLive));
+  let label=tr("Show this frame on the panel as you draw.","Affiche cette image sur le panneau pendant le dessin.");
+  if(button.disabled)label=tr("Connecting…","Connexion…");
+  else if(drawingLive){
+    const target=known.find(p=>p.id===device.id)?.alias||device.name||tr("panel","le panneau");
+    label=tr("Live on ","En direct sur ")+target;
+  }
+  hint.textContent=message||label;
+  hint.classList.toggle("error",!!message);
+}
+function endLiveDrawing(){
+  if(!drawingLive)return;
+  drawingLive=false;
+  if(drawingPaint){cancelAnimationFrame(drawingPaint);drawingPaint=0;paint();}
+  liveControls();
+}
+$("liveDraw").onclick=safe(async()=>{
+  if(drawingLive){
+    stop();note(tr("Live drawing off · Last frame kept","Dessin en direct désactivé · Dernière image conservée"));
+    return;
+  }
+  const id=generation;
+  if(!writer){
+    try{await connectPanel();}
+    catch(error){
+      if(id!==generation)return;
+      const message=error.name==="NotFoundError"?tr("No panel selected.","Aucun panneau sélectionné."):error.message;
+      liveControls(message);note(message,true);return;
+    }
+  }
+  // The chooser may still be open when the user stops or changes modes.
+  if(id!==generation||activeTab!=="draw"||!writer||$("brightness").hidden)return;
+  stop();current=null;drawingLive=true;liveControls();
+  editor.draw();
+});
+function drawingCaption(i,n){
+  const title=tr("Drawing · ","Dessin · ")+(i+1)+" / "+n;
+  const action=n>1?tr("Play animation","Lire l’animation"):tr("Preview","Aperçu");
+  const status=drawingLive?tr("Live drawing · Tap Stop to finish","Dessin en direct · Arrêter pour terminer"):tr("Editing locally","Modification locale");
+  // Avoid repeating the same live-region announcement on every pointer event.
+  if($("caption").textContent!==title)$("caption").textContent=title;
+  if($("preview").textContent!==action)$("preview").textContent=action;
+  if($("state").textContent!==status)note(status);
+}
+function previewDrawing(frame,i,n){
+  if(activeTab!=="draw")return;
+  if(current||timer){stop();current=null;}
+  ctx.putImageData(frame.image,0,0);
+  if(!drawingLive){
+    drawingCaption(i,n);paint();return;
+  }
+  // Keep the grid responsive. Render the LED preview at most once per screen
+  // refresh, independently of the radio's acknowledgement rate.
+  if(!drawingPaint)drawingPaint=requestAnimationFrame(()=>{
+    drawingPaint=0;drawingCaption(editor.index,editor.frames.length);paint();
+  });
+  // Each image includes the entire stroke so far. Replace the unsent frame
+  // while a write is in flight, then send the newest state on acknowledgement.
+  queued={drawing:frame.image,epoch:connection,id:generation};
+  if(!transmitting)void drain();
+}
 function openDrawing(frames){
   stop();tab("draw");layout();current=null;
-  if(!editor)editor=PixelEditor.mount({width:buf.width,download,load,safe,preview(frame,i,n){
-    if(activeTab!=="draw")return;
-    if(current||timer){stop();current=null;timer=0;}
-    $("caption").textContent=tr("Drawing · ","Dessin · ")+(i+1)+" / "+n;
-    $("preview").textContent=n>1?tr("Play animation","Lire l’animation"):tr("Preview","Aperçu");
-    ctx.putImageData(frame.image,0,0);paint();
-    note(tr("Editing locally","Modification locale"));
-  }});
-  editor.open(buf.width,frames);
+  if(!editor)editor=PixelEditor.mount({width:buf.width,download,load,safe,preview:previewDrawing});
+  liveControls();editor.open(buf.width,frames);
 }
 function setSigns(){
   const fr=$("signLanguage").value==="fr";
@@ -821,6 +885,7 @@ function openMode(id){
 for(const id of Object.keys(modes))$(id).onclick=safe(()=>openMode(id));
 $("orientation").onchange=safe(()=>{
   orientation=$("orientation").value;
+  if(drawingLive){layout();editor.open(buf.width);return;}
   return openMode(activeTab);
 });
 for(const open of [true,false])$(open?"signOpen":"signClosed").onclick=safe(()=>{
@@ -930,7 +995,10 @@ function language(code){
     $("signLanguage").value=$("language").value;
     if(activeTab==="counter"){setSigns();safe(()=>start(false))();}
   }
-  if(activeTab==="draw")editor?.thumbnails();
+  if(activeTab==="draw"&&editor){
+    liveControls();editor.thumbnails();
+    if(!current)drawingCaption(editor.index,editor.frames.length);
+  }
   if(arcade?.demo)$("goal").textContent=tr("Automatic tour · Start or press a control to play this game.","Défilement automatique · Appuie sur Start ou une commande pour jouer.");
   if(extension)chrome.runtime.sendMessage({command:"language",language:$("language").value});
 }
