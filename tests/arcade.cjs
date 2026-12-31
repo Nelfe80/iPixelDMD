@@ -196,17 +196,22 @@ for(const info of Arcade.entries){
 {
   const g=Arcade.create("pixtris"),board=()=>g.rows().slice(1,15).map(row=>row.slice(11,53)).join("");
   const first=board();g.step(16);const rotated=board();assert.notEqual(rotated,first);
+  assert.equal(rotated.split("b").length-1,12); // three red-orange blocks
   g.step(16);assert.equal(board(),rotated);
   g.step(1);assert.equal(board(),first);
   g.step(4);assert.notEqual(board(),first);g.step(2);g.step(2);
   assert.equal(g.score,0);assert.match(g.detail,/Pieces 1/);
   const pieces=()=>board().replace(/[.j]/g,"").length/4;
   assert.equal(pieces(),6);
+  assert.equal(board().split("b").length-1,9); // one dim corner per locked block
+  assert.equal(board().split("e").length-1,12);
   const bot=Arcade.create("pixtris");
   const opening=["X./XX","XXX","XX","XXXXX","XX/X./XX","X./XX","X../XX./.XX","XXX","XX","XXXXX"];
-  const cells=(r,col,top,width,height)=>{
+  const inks="begdfbcegd";
+  assert.equal(new Set([...inks].map(c=>bot.info.colors[c])).size,6);
+  const cells=(r,col,top,width,height,ink)=>{
     const rows=Array.from({length:height},(_,j)=>Array.from({length:width},(_,i)=>
-      r[top+2*j][col+2*i]==="e"?"X":".").join("")).filter(row=>row.includes("X"));
+      r[top+2*j][col+2*i]===ink?"X":".").join("")).filter(row=>row.includes("X"));
     const left=Math.min(...rows.map(s=>s.indexOf("X"))),end=Math.max(...rows.map(s=>s.lastIndexOf("X")));
     return rows.map(s=>s.slice(left,end+1)).join("/");
   };
@@ -216,9 +221,12 @@ for(const info of Arcade.entries){
     const count=Number(/Pieces (\d+)/.exec(bot.detail)[1]);
     if(count===seen&&seen<opening.length){
       const r=bot.rows();
-      assert.equal(cells(r,11,1,5,7),opening[seen]);
-      const next=opening[(seen+1)%opening.length].split("/");
-      assert.equal(cells(r,5-next[0].length,5-next.length,next[0].length,next.length),next.join("/"));
+      assert.equal(cells(r,11,1,5,7,inks[seen]),opening[seen]);
+      const index=(seen+1)%opening.length,next=opening[index].split("/");
+      assert.equal(cells(r,5-next[0].length,5-next.length,next[0].length,next.length,inks[index]),next.join("/"));
+      // The first clear shifts the surviving elbow cell one column to the right.
+      if(seen===2)assert.equal(r[1].slice(49,53),"bbbb");
+      if(seen===3)assert.equal(r[1].slice(49,53),"..bb");
       seen++;
     }
     bot.step(bot.demoInput());

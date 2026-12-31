@@ -46,8 +46,9 @@ const Arcade=(()=>{
     pixcus:{k:"ff454f",g:"ba203f","*":"ffdf28",b:"ff841a",d:"26ebff","#":"2485ff",
       a:white,i:"dceaff",e:"92ff30",f:"ff4ac8",c:"ad76ff",h:"ff9426","@":white,"!":"ff3030"},
     pixramble:{"#":"0000e0",e:"00a020",c:"8000d0",g:"b03000",a:white,d:"40ffff",b:"ff8820","*":"ffdc18","!":"ff2c24",j:"bc3828"},
-    // PixelH's green terminal. The guide and well use the same phosphor at lower intensity.
-    pixtris:{a:"6dff8f","@":"7dffb0",e:"6dff8f","*":"7dffb0","!":"6dff8f",h:"103c21",i:"2e9050",j:"398556"},
+    // Keep the terminal green around the well. Each shape has its own ink.
+    pixtris:{a:"6dff8f","@":"7dffb0","*":"7dffb0","!":"6dff8f",h:"103c21",i:"2e9050",j:"398556",
+      b:"ff5938",c:"5686ff",d:"22efff",e:"6dff8f",f:"ff50cf",g:"ffe238"},
     pixtcha:{...vector,"@":white,"!":"ffad57",i:"597086",j:"273745",k:white,h:"204561"},
     pixtrack:{...vector,"@":white,i:"8190a1",j:"546678",k:ice,"!":"ff6438"}
   };
@@ -340,21 +341,21 @@ const Arcade=(()=>{
   // PixelH's six shapes and sequence, including the five-cell fourth piece.
   function blocks(g,d){
     const W=21,H=7,shapes={
-      elbow:["X.","XX"],trio:["XXX"],pair:["XX"],bar:["XXXXX"],
-      arch:["XX","X.","XX"],stair:["X..","XX.",".XX"]
+      elbow:["b.","bb"],trio:["eee"],pair:["gg"],bar:["ddddd"],
+      arch:["ff","f.","ff"],stair:["c..","cc.",".cc"]
     };
     const order=["elbow","trio","pair","bar","arch","elbow","stair","trio","pair","bar"];
     let board=seq(H).map(()=>Array(W).fill(".")),sequence=0,piece,next,x,y,angle,fall,ground;
     let cleared=0,streak=0,placed=0,flash=0,plan=null;
     function take(){
       const pattern=shapes[order[sequence++%order.length]],cells=[];
-      pattern.forEach((row,j)=>[...row].forEach((ch,i)=>{if(ch==="X")cells.push([i,j]);}));
+      pattern.forEach((row,j)=>[...row].forEach((ink,i)=>{if(ink!==".")cells.push([i,j,ink]);}));
       return cells;
     }
     const width=c=>1+Math.max(...c.map(p=>p[0])),height=c=>1+Math.max(...c.map(p=>p[1]));
     function rotate(c,clockwise){
       const w=width(c),h=height(c);
-      return c.map(([i,j])=>clockwise?[h-1-j,i]:[j,w-1-i]);
+      return c.map(([i,j,ink])=>clockwise?[h-1-j,i,ink]:[j,w-1-i,ink]);
     }
     function fits(c,u,v){
       return c.every(([i,j])=>u+i>=0&&u+i<W&&v+j>=0&&v+j<H&&board[v+j][u+i]===".");
@@ -368,7 +369,7 @@ const Arcade=(()=>{
       }
     }
     function settle(){
-      for(const [i,j] of piece)board[y+j][x+i]="e";
+      for(const [i,j,ink] of piece)board[y+j][x+i]=ink;
       const keep=seq(W).filter(i=>board.some(row=>row[i]==="."));
       const n=W-keep.length;
       if(n){
@@ -390,7 +391,7 @@ const Arcade=(()=>{
       for(let a=0;a<4;a++,c=rotate(c,true))for(let v=0;v<=H-height(c);v++){
         if(!fits(c,x,v))continue;
         const u=reach(c,x,v),copy=board.map(row=>row.slice());
-        for(const [i,j] of c)copy[v+j][u+i]="e";
+        for(const [i,j,ink] of c)copy[v+j][u+i]=ink;
         const full=seq(W).filter(i=>copy.every(row=>row[i]!==".")).length;
         let holes=0,uneven=0,prev=0,sum=0;
         for(let j=0;j<H;j++){
@@ -430,13 +431,13 @@ const Arcade=(()=>{
       d.bar(53,0,1,16,flash?"a":"i");
       for(let j=0;j<H;j++)for(let i=0;i<W;i++){
         const color=board[j][i];
-        if(color!==".")d.sprite(11+2*i,1+2*j,"ee","eh");
+        if(color!==".")d.sprite(11+2*i,1+2*j,color+color,color+"h");
       }
       const landing=reach(piece,x,y);
       for(const [i,j] of piece)d.dot(12+2*(landing+i),2+2*(y+j),"j");
-      for(const [i,j] of piece)d.bar(11+2*(x+i),1+2*(y+j),2,2,"e");
+      for(const [i,j,ink] of piece)d.bar(11+2*(x+i),1+2*(y+j),2,2,ink);
       d.sprite(3,10,".i..","..i.","iiii","..i.",".i..");
-      for(const [i,j] of next)d.bar(5-width(next)+2*i,5-height(next)+2*j,2,2,"e");
+      for(const [i,j,ink] of next)d.bar(5-width(next)+2*i,5-height(next)+2*j,2,2,ink);
       const num=String(cleared%100).padStart(2,"0");
       for(let n=0;n<2;n++)for(let j=0;j<5;j++)for(let i=0;i<3;i++)
         if(font[num[n]][j]&(4>>i))d.dot(55+n*4+i,4+j,flash?"*":"a");
@@ -1982,8 +1983,9 @@ const Arcade=(()=>{
     const glow=new Map();
     function fade(s,mode){
       const now=s.rows.join(""),prev=last.rows.join("");
-      // Short persistence preserves hollow windscreens and the dashed line.
-      const decay=Math.pow(id==="speed"?(mode===3 ? .36 : .22):(mode===3 ? .68 : .49),ms/100);
+      // Short persistence keeps wireframes and moving blocks legible.
+      const short=id==="speed"||id==="pixtris";
+      const decay=Math.pow(short?(mode===3 ? .36 : .22):(mode===3 ? .68 : .49),ms/100);
       const result=[];
       for(let pos=0;pos<1024;pos++){
         if(now[pos]!=="."){glow.delete(pos);continue;}

@@ -33,7 +33,7 @@ Use `iPixelLive.exe --probe results.txt` for an online check of the four default
 
 ## Web and media
 
-GitHub Pages serves `main /docs`. Use a localhost server for development. Bluetooth requires a secure context and a user gesture. Arcade embeds `docs/arcade.js` and `docs/arcade.wav` at compile time. Rebuild Windows after game or audio changes. To save a Windows screenshot after 95 ticks with the demo controls, run `bin\iPixelArcade.exe --preview pixtris.png pixtris 95 --pilot`. Omit `--pilot` to advance without input.
+GitHub Pages serves `main /docs`. Use a localhost server for development. Bluetooth requires a secure context and a user gesture. Arcade embeds `docs/arcade.js` and `docs/arcade.wav` at compile time. Rebuild Windows after game or audio changes. To capture all six Pixtris colors on Windows, run `bin\iPixelArcade.exe --preview pixtris.png pixtris 113 --pilot`. Omit `--pilot` to advance without input.
 
 To regenerate the README animations after publishing the local Windows build, run these commands from PowerShell 7. The encoder is a development tool. The captures use simulated gameplay and sample data without Bluetooth or real market requests.
 

@@ -55,6 +55,15 @@ const opening=short.step();
 assert.equal(opening.music,"intro");assert.ok(opening.tail.length>0);
 assert.ok(long.step().tail[2]>opening.tail[2]);
 assert.deepEqual(short.deck.capture(0).tail,[]);
+// The red-orange elbow moves up a row. Its old position fades in the same color.
+for(const mode of [2,3]){
+  const moved=play("pixtris",mode).step(4);
+  assert.ok(moved.tail.length>0);
+  for(let n=0;n<moved.tail.length;n+=3){
+    assert.equal(String.fromCharCode(moved.tail[n+1]),"b");
+    assert.ok(moved.tail[n+2]<100);
+  }
+}
 const first=play("pixout");let gameOvers=0;
 for(let t=0;t<5000&&first.game.run===1;t++){
   const f=first.step();if(f.music==="over")gameOvers++;

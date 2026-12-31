@@ -7,7 +7,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
     <AssemblyName>iPixelArcade</AssemblyName>
-    <Version>0.1.9</Version>
+    <Version>0.1.10</Version>
     <RootNamespace>IPixelDmd</RootNamespace>
   </PropertyGroup>
   <ItemGroup>

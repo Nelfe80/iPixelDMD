@@ -1,6 +1,6 @@
 # iPixel Maker
 
-[Home](../README.md) · [Play in a browser](browser.md) · [Try the comet](https://nelfe80.github.io/iPixelDMD/?v=0.1.9#sample=comet)
+[Home](../README.md) · [Play in a browser](browser.md) · [Try the comet](https://nelfe80.github.io/iPixelDMD/?v=0.1.10#sample=comet)
 
 ![Maker with a board, palette and rules](img/maker.png)
 
