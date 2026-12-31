@@ -8,11 +8,13 @@ Turn a **64 × 16 iPixel Color** (Action Led Flexible Fun Screen DMD - B.K. Ligh
 
 ## From this page to your LEDs
 
+**Using an iPad?** [Set up Safari with beacio](docs/browser.md#ipad-with-safari-and-beacio) to send directly to the panel without a PC.
+
 1. **[Open iPixel Web](https://nelfe80.github.io/iPixelDMD/?v=0.1.12)** in Chrome on a Bluetooth-enabled computer or Android device. Close the mobile app or disconnect Studio if it already holds the panel.
 2. Select **Connect** and choose your `LED_BLE_…` device. Click **Attract → panel** to start all 21 demos. If you opened the tour from the GIF above, choose **Play on panel** to send the current demo.
 3. Press **Start** when you see a game you like. You begin with three lives and a fresh score. Use the keyboard, touch controls or a gamepad.
 
-The browser runs the game and streams the frames directly to the panel. Keep the tab open. You need neither a Windows relay nor an extension. **Muted** enables sound during demos. **Trails+** makes moving lights linger longer.
+The browser runs the game and streams the frames directly to the panel. Keep the tab open. Chrome on supported computers and Android works without an extension. **Muted** enables sound during demos. **Trails+** makes moving lights linger longer.
 
 ## Draw, animate and write
 
@@ -20,7 +22,7 @@ The browser runs the game and streams the frames directly to the panel. Keep the
 
 Use a mouse, stylus or finger to draw, duplicate frames and set their timing. Export the selected frame as a PNG or save the entire animation as a looping GIF. Choose **64 × 16** for landscape or **16 × 64** for a panel mounted vertically in either direction.
 
-Drawing, GIF import and export also work locally in Safari. Direct sending requires [Web Bluetooth](https://caniuse.com/web-bluetooth). See [the web guide](docs/browser.md#draw-and-animate) for mounting, transfers and live signs.
+Drawing, GIF import and export work in Safari even without the extension. See [the web guide](docs/browser.md#draw-and-animate) for mounting, transfers and live signs.
 
 ## Pick a game
 

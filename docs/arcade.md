@@ -39,7 +39,7 @@ Press a button on an XInput controller on Windows or a [standard browser gamepad
 
 ### Play directly on mobile
 
-Open [Pixong](https://nelfe80.github.io/iPixelDMD/?v=0.1.12#game=pixong) in Chrome on Android and hold the touch controls. For hardware, release the previous Bluetooth connection, choose **Connect**, select the panel and choose **Play on panel**. See [Web Bluetooth in Chrome](https://developer.chrome.com/docs/capabilities/bluetooth). On devices [without Web Bluetooth](https://caniuse.com/web-bluetooth), including Safari on iPhone and iPad, use local preview or the PC controller below.
+Open [Pixong](https://nelfe80.github.io/iPixelDMD/?v=0.1.12#game=pixong) in Chrome on Android or [Safari with beacio on iPad](browser.md#ipad-with-safari-and-beacio) and hold the touch controls. For hardware, release the previous Bluetooth connection, choose **Connect**, select the panel and choose **Play on panel**. See [Web Bluetooth in Chrome](https://developer.chrome.com/docs/capabilities/bluetooth). If [Web Bluetooth](https://caniuse.com/web-bluetooth) is unavailable, use local preview or the PC controller below.
 
 ### Use a phone as a PC controller
 

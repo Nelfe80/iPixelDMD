@@ -1,16 +1,28 @@
 # iPixel Web, ChatGPT and Chrome
 
-[Open iPixel Web](https://nelfe80.github.io/iPixelDMD/?v=0.1.12) · [Watch Attract](https://nelfe80.github.io/iPixelDMD/?v=0.1.12#game=attract) · [Download the Chrome extension](https://github.com/Nelfe80/iPixelDMD/releases/latest/download/iPixel-Chrome.zip)
+[Open iPixel Web](https://nelfe80.github.io/iPixelDMD/?v=0.1.12) · [iPad setup](browser.md#ipad-with-safari-and-beacio) · [Watch Attract](https://nelfe80.github.io/iPixelDMD/?v=0.1.12#game=attract) · [Download the Chrome extension](https://github.com/Nelfe80/iPixelDMD/releases/latest/download/iPixel-Chrome.zip)
+
+## iPad with Safari and beacio
+
+A user confirmed direct sending from an iPad to a 64 × 16 iPixel panel with **beacio**. The extension adds Web Bluetooth to Safari. You can draw, import GIFs and preview them without it.
+
+1. On **iPadOS 18 or later**, turn on Bluetooth and install [beacio from the App Store](https://apps.apple.com/app/id6761301368).
+2. In **Settings → Apps → Safari → Extensions → beacio**, turn on **Allow Extension**. Give beacio access to `nelfe80.github.io`. The [official setup guide](https://beacio.com/setup) also shows **Other Websites → Allow**, which grants access on other sites too.
+3. Power the panel over USB and disconnect any app already using it. In a regular **Safari** tab, open the [green OPEN sign](https://nelfe80.github.io/iPixelDMD/?v=0.1.12#counter=open&lang=en). Reload if the tab was already open.
+4. Tap **Connect**. Allow Bluetooth access and scanning when prompted, then choose your `LED_BLE_…` panel.
+5. Tap **Send to panel**. The LEDs should show **OPEN** in green. Tap **CLOSED** to switch them to red. Tap **Stop** to end live updates.
+
+**No device picker?** In Safari’s address bar, open **Manage Extensions → beacio → Enable Web Bluetooth** if available. Reload the page and tap **Connect** again. Keep Safari in the foreground for games and streaming. Tap **Disconnect** when finished.
 
 ## Send a game directly from GitHub Pages
 
 1. Power the panel over USB. Close the mobile app and disconnect any other Bluetooth client. In Studio, use **Disconnect** or run `iPixelDMD stop` on the PC that last used the display.
-2. Open [the HTTPS console](https://nelfe80.github.io/iPixelDMD/?v=0.1.12) in a Web Bluetooth browser such as Chrome on Windows, macOS or Android. Choose **EN** or **FR** in the header. Games remain in English.
+2. Open [the HTTPS console](https://nelfe80.github.io/iPixelDMD/?v=0.1.12) in Safari with beacio on iPad or in Chrome on Windows, macOS or Android. Choose **EN** or **FR** in the header. Games remain in English.
 3. Choose **Connect** and select the correct `LED_BLE_…` in the browser prompt. This console addresses one 64 × 16 panel reporting `0x83`. For a multi-panel wall, use [Windows](windows.md#panels-and-walls).
 4. Choose **Attract → panel** to start the rotation immediately. If you already opened [Attract](https://nelfe80.github.io/iPixelDMD/?v=0.1.12#game=attract), press **Play on panel** to send the demo in progress. For a specific [game](arcade.md#games), open **Arcade**, pick the game and choose **Play on panel**, then **Start**.
 5. Keep the tab open. **Stop** ends playback and leaves the last frame in place. **Disconnect** releases Bluetooth.
 
-The device running the page handles controls, audio and game logic. Only images travel to the panel. No parent PC, extension or account is required. Local preview and touch controls also work without hardware. For iPhone or iPad, try [phone controller mode](arcade.md#use-a-phone-as-a-pc-controller).
+The device running the page handles controls, audio and game logic. Only images travel to the panel. No PC or account is required. Local preview and touch controls also work without hardware. To control a game running on a PC, use [phone controller mode](arcade.md#use-a-phone-as-a-pc-controller).
 
 **Several panels in one room?** Once connected, open **My panels · Saved devices**, give the display a name and choose **Remember**. Disconnect before switching. Select the saved name before connecting again. An unexpected device ID stops the connection. The site and extension store separate names.
 
@@ -28,7 +40,7 @@ The device running the page handles controls, audio and game logic. Only images 
 
 Changing between landscape and portrait rotates the drawing without cropping it. Changing the portrait arrow keeps the drawing upright on screen and reverses the hardware rotation. The site converts finished portrait frames to the panel's native 64 × 16 format at send time. Arcade and JSON frame projects keep their original 64 × 16 playfield.
 
-**Safari on iPad** can preview, draw, import and export locally. The page can read GIFs even when the browser lacks `ImageDecoder`. For direct sending, open the exported file on a device with [Web Bluetooth support](https://caniuse.com/web-bluetooth), such as a PC or Android phone running Chrome. Safari on iPad lacks native Web Bluetooth.
+**Safari on iPad** can read GIFs even without `ImageDecoder`. To send your drawing or GIF directly from Safari, [set up beacio](browser.md#ipad-with-safari-and-beacio).
 
 ## Scrolling text and counter
 
