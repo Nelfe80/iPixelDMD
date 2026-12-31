@@ -1,4 +1,4 @@
-#define AppVersion "0.1.13"
+#define AppVersion "0.1.14"
 [Setup]
 AppId={{76679458-605A-4033-AB00-419A8F7575BB}
 AppName=iPixelDMD
@@ -29,6 +29,16 @@ Name: "en"; MessagesFile: "compiler:Default.isl"
 Name: "fr"; MessagesFile: "compiler:Languages\French.isl"
 
 [CustomMessages]
+en.PinballSetup=Set up pinball
+fr.PinballSetup=Configurer le flipper
+en.PinballStart=Start pinball input
+fr.PinballStart=Démarrer l’entrée flipper
+en.PinballTest=Test pinball score
+fr.PinballTest=Tester le score du flipper
+en.PinballDisable=Disable pinball input
+fr.PinballDisable=Désactiver l’entrée flipper
+en.PinballRestore=Restore pinball settings
+fr.PinballRestore=Restaurer les réglages du flipper
 en.Shortcuts=Create desktop shortcuts for Studio, Maker, Live and Arcade
 fr.Shortcuts=Créer les raccourcis Studio, Maker, Live et Arcade sur le Bureau
 en.SetupDmd=Set up Marquee Manager
@@ -56,6 +66,11 @@ Source: "..\docs\*"; DestDir: "{app}\docs"; Flags: ignoreversion recursesubdirs
 Source: "..\examples\*"; DestDir: "{app}\examples"; Flags: ignoreversion recursesubdirs
 
 [Icons]
+Name: "{group}\{cm:PinballSetup}"; Filename: "{app}\bin\iPixelDMD.exe"; Parameters: "pinball --setup"; WorkingDir: "{app}"; Check: not IsExtraction
+Name: "{group}\{cm:PinballStart}"; Filename: "{app}\bin\iPixelDMD.exe"; Parameters: "pinball --dialog"; WorkingDir: "{app}"; Check: not IsExtraction
+Name: "{group}\{cm:PinballTest}"; Filename: "{app}\bin\iPixelDMD.exe"; Parameters: "pinball --test --dialog"; WorkingDir: "{app}"; Check: not IsExtraction
+Name: "{group}\{cm:PinballDisable}"; Filename: "{app}\bin\iPixelDMD.exe"; Parameters: "pinball --disable --dialog"; WorkingDir: "{app}"; Check: not IsExtraction
+Name: "{group}\{cm:PinballRestore}"; Filename: "{app}\bin\iPixelDMD.exe"; Parameters: "pinball --restore"; WorkingDir: "{app}"; Check: not IsExtraction
 Name: "{group}\iPixel Arcade"; Filename: "{app}\bin\iPixelArcade.exe"; WorkingDir: "{app}"; Check: not IsExtraction
 Name: "{userdesktop}\iPixel Arcade"; Filename: "{app}\bin\iPixelArcade.exe"; Tasks: desktop; Check: not IsExtraction
 Name: "{group}\iPixel Studio"; Filename: "{app}\bin\iPixelStudio.exe"; WorkingDir: "{app}"; Check: not IsExtraction
@@ -71,6 +86,7 @@ Name: "{userdesktop}\iPixel Maker"; Filename: "{app}\bin\iPixelMaker.exe"; Tasks
 Name: "{userdesktop}\iPixel Live"; Filename: "{app}\bin\iPixelLive.exe"; Tasks: desktop; Check: not IsExtraction
 
 [Run]
+Filename: "{app}\bin\iPixelDMD.exe"; Parameters: "pinball --setup"; Description: "{cm:PinballSetup}"; Flags: postinstall unchecked skipifsilent; Check: not IsExtraction
 Filename: "{app}\bin\iPixelDMD.exe"; Parameters: "marquee"; Description: "{cm:Configure}"; Flags: postinstall unchecked skipifsilent; Check: not IsExtraction
 Filename: "{app}\bin\iPixelStudio.exe"; Description: "{cm:Launch}"; Flags: postinstall nowait skipifsilent; Check: not IsExtraction
 

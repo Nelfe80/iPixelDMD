@@ -95,6 +95,7 @@ internal static class Checks
         ms.Position=0;
         var copy=await Control.ReadAsync<Request>(ms,default);
         Check(copy.Frames![1].Rgb.SequenceEqual(text.Rgb),"Messages Studio ↔ moteur");
+        await PinballChecks.RunAsync(Check);
         Console.WriteLine("Tous les tests locaux ont réussi. Aucun envoi Bluetooth.");
     }
 }

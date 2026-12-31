@@ -2,6 +2,8 @@
 
 [Home](../README.md) · [DMD service](https://github.com/Nelfe80/RetroBat-Marquee-Manager/blob/main/src/RetroBatMarqueeManager/Application/Services/DmdService.cs) · [Native wrapper](https://github.com/Nelfe80/RetroBat-Marquee-Manager/blob/main/src/RetroBatMarqueeManager/Infrastructure/Native/DmdDeviceWrapper.cs)
 
+For the score and animations **during a table**, also [set up the pinball input](pinball.md). This page covers the frontend artwork and the handover at game launch.
+
 ## Guided setup
 
 1. Verify the test pattern in [Studio](windows.md#studio) and save the correct panel or wall. This keeps the engine pointed at that target in a room with multiple panels.
@@ -32,7 +34,7 @@ ExePath=D:\iPixelDMD\bin\iPixelDMD.exe
 
 Keep only one `[DMD]` section. On a 64 × 16 panel the adapter scales 128 × 32 sources using 2 × 2 blocks. Adjust Width and Height for walls with a different aspect ratio. Use `iPixelDMD mode smooth` to blend colors and `iPixelDMD mode sharp` for fine lines.
 
-Marquee Manager rebuilds its `DmdDevice.ini` beside the selected executable. The adapter receives `Open`, `Render_RGB24` and `Close` calls, then passes pixels to the engine through local shared memory. Videos go through `play -f "movie.mp4" -d ipixel`. The engine can stay active after Marquee Manager releases its output for pinball. Stop the engine to give another app the Bluetooth connection.
+Marquee Manager rebuilds its `DmdDevice.ini` beside the selected executable. The adapter receives `Open`, `Render_RGB24` and `Close` calls, then passes pixels to the engine through local shared memory. Videos go through `play -f "movie.mp4" -d ipixel`. Keep the shared engine running during pinball. Check that the selected system appears under [ActiveSystemsDMD](https://github.com/Nelfe80/RetroBat-Marquee-Manager/blob/main/wiki/dmd.en.md). Marquee Manager releases the display during the table and resumes after the game exits. Stop the engine only when another app needs direct Bluetooth access.
 
 **Keep the adapter DLLs in their own folder.** They implement the three calls used here. Do not overwrite VPinMAME, Freezy or the original `tools\dmd` libraries. The Marquee Manager wizard in the tested revision does not list `ipixel`. Check Model again after saving DMD settings there.
 

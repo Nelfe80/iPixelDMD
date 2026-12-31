@@ -29,7 +29,11 @@ internal static class Program
         iPixelDMD rgb24 --width 128 --height 32   (entrée standard binaire)
         iPixelDMD mode sharp|smooth
         iPixelDMD marquee [--config "chemin\\config.ini"] [--restore]
-        iPixelDMD serve [--trace] [--simulate]
+        iPixelDMD pinball [--enable | --disable | --test] [--port 17891]
+        iPixelDMD pinball --setup | --restore
+        iPixelDMD pinball --config "DmdDevice.ini" [--enable | --restore] [--port 17891]
+        iPixelDMD pinball --config "VPinballX.ini" [--enable | --restore] [--port 17891]
+        iPixelDMD serve [--trace] [--simulate] [--pinball] [--port 17891]
         iPixelDMD selftest
         Le moteur démarre au premier envoi. Utilise stop pour libérer le Bluetooth.
         """:"""
@@ -51,7 +55,11 @@ internal static class Program
         iPixelDMD rgb24 --width 128 --height 32   (binary standard input)
         iPixelDMD mode sharp|smooth
         iPixelDMD marquee [--config "path\\config.ini"] [--restore]
-        iPixelDMD serve [--trace] [--simulate]
+        iPixelDMD pinball [--enable | --disable | --test] [--port 17891]
+        iPixelDMD pinball --setup | --restore
+        iPixelDMD pinball --config "DmdDevice.ini" [--enable | --restore] [--port 17891]
+        iPixelDMD pinball --config "VPinballX.ini" [--enable | --restore] [--port 17891]
+        iPixelDMD serve [--trace] [--simulate] [--pinball] [--port 17891]
         iPixelDMD selftest
         The engine starts on first use. Run stop to release Bluetooth.
         """;
@@ -85,7 +93,7 @@ internal static class Program
         string Arg(int i)=>i<args.Length ? args[i] : throw new ArgumentException(Lang.T("Missing argument. See iPixelDMD help."));
         if(action is "help" or "h" or "?") { Console.WriteLine(Help); return; }
         if(action=="selftest") { await Checks.RunAsync(); return; }
-        if(action==Lang.T("panels")) {foreach(var p in Profiles.All())Console.WriteLine(p);return;}
+        if(action=="panels"||action==Lang.T("panels")) {foreach(var p in Profiles.All())Console.WriteLine(p);return;}
         if(action=="forget"){Profiles.Forget(Arg(1));Console.WriteLine(Lang.T("Panel or wall forgotten."));return;}
         if(action=="wall")
         {
@@ -101,10 +109,12 @@ internal static class Program
             Console.WriteLine(Profiles.Wall(Arg(1),tiles));return;
         }
         if(action=="marquee"){Marquee.Setup(Opt("--config"),args.Contains("--restore"));return;}
+        if(action=="pinball"){await PinballSetup.RunAsync(args,Opt("--config"),Opt("--port"),ct);return;}
         if(action=="serve")
         {
             using var engine=new Engine(args.Contains("--trace"),args.Contains("--simulate"));
-            await engine.RunAsync(!args.Contains("--wait"),ct);
+            int port=args.Contains("--pinball")?PinballSetup.Port(Opt("--port")):0;
+            await engine.RunAsync(!args.Contains("--wait"),ct,port);
             return;
         }
         if(action=="scan")
@@ -120,6 +130,7 @@ internal static class Program
         {
             var status=await Control.AskAsync(new(action));
             Console.WriteLine(status.Message);
+            if(action=="status")PinballSetup.PrintStatus(status);
             if(status.Connected)
                 Console.WriteLine($"{status.Device?.Name}  {status.Size}  {status.Source}  ·  {status.Count} {(Lang.French?"envoi(s) confirmé(s)":"confirmed frames")}");
             return;

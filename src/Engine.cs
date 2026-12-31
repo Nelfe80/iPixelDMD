@@ -33,7 +33,23 @@ internal sealed class Engine : IDisposable
     private bool _stopping;
     private bool Ready => _display?.Connected==true;
     private Matrix Size => _display?.Size ?? default;
-    private Reply Status(bool ok=true) => new(ok,_message,_target,Size,Ready,_source,_count);
+    private PinballReceiver? _pinball;
+    private string? _pinballError;
+    private Reply Status(bool ok=true) => new(ok,_message,_target,Size,Ready,_source,_count,
+        _pinball?.Port??0,_pinball?.Received??0,_pinball?.Clients??0,_pinballError);
+
+    private async Task SetPinballAsync(int port,CancellationToken token)
+    {
+        if(port!=0 && (port is <1024 or >65535))throw new InvalidDataException("Invalid pinball port.");
+        if(port!=(_pinball?.Port??0))
+        {
+            // Bind the new port before retiring a working receiver.
+            var old=_pinball;
+            _pinball=port==0?null:await PinballReceiver.StartAsync(port,_trace,token);
+            if(old!=null)await old.DisposeAsync();
+        }
+        _pinballError=null;
+    }
 
     public Engine(bool trace, bool simulated=false)
     {
@@ -121,6 +137,15 @@ internal sealed class Engine : IDisposable
     {
         if(req.Action=="status") return;
         if(req.Action=="stop") { _stopping=true; _message=Lang.T("Engine stopped. Bluetooth released."); return; }
+        if(req.Action=="pinball")
+        {
+            bool off=req.Label=="disable";
+            int port=off?0:req.Value==0?_pinball?.Port??PinballReceiver.DefaultPort:req.Value;
+            await SetPinballAsync(port,token);
+            if(!_simulate && (req.Label is "enable" or "disable"))PinballSetup.Remember(port);
+            _message=off?Lang.T("Pinball input disabled."):Lang.T("Pinball input enabled.");
+            return;
+        }
         if(req.Action=="mode")
         {
             _sharp=req.Value!=0;
@@ -191,7 +216,7 @@ internal sealed class Engine : IDisposable
         if (e is not InvalidDataException) { _display?.Dispose(); _display=null; }
     }
 
-    public async Task RunAsync(bool autoConnect,CancellationToken token)
+    public async Task RunAsync(bool autoConnect,CancellationToken token,int pinballPort=0)
     {
         using var alive=new EventWaitHandle(false,EventResetMode.ManualReset,FrameBus.Alive,out bool first);
         if(!first) { Console.WriteLine(Lang.T("The engine is already running.")); return; }
@@ -200,19 +225,39 @@ internal sealed class Engine : IDisposable
         _armed=autoConnect;
         try
         {
+            if(pinballPort!=0)await SetPinballAsync(pinballPort,token);
+            else if(!_simulate)
+            {
+                try{await SetPinballAsync(PinballSetup.PreferredPort(),token);}
+                catch(Exception e) when(e is IOException or UnauthorizedAccessException or InvalidDataException or ArgumentException)
+                {
+                    _pinballError=e.Message;
+                    Console.Error.WriteLine("Pinball · "+e.Message);
+                }
+            }
             while(!token.IsCancellationRequested && !_stopping)
             {
                 if(listen.IsFaulted) await listen;
                 if(_commands.Reader.TryRead(out var work))
                 {
                     try { await HandleAsync(work.Request,token); work.Result.TrySetResult(Status()); }
+                    catch(Exception ex) when(work.Request.Action=="pinball")
+                    {
+                        // A busy local port must never tear down a working panel.
+                        work.Result.TrySetResult(Status(false) with {Message=ex.Message});
+                    }
                     catch(Exception ex) { Fault(ex); work.Result.TrySetResult(Status(false)); }
                     continue;
                 }
                 try
                 {
                     var frame=_bus.Latest(out int source);
-                    if(frame!=null)
+                    if(_pinball?.Take() is Frame score)
+                    {
+                        Select([score],"Pinball");
+                        _armed=true;
+                    }
+                    else if(frame!=null)
                     {
                         Select([frame],source switch {1=>"Marquee Manager",2=>Lang.T("Video"),3=>"RGB24",5=>"Maker",_=>"DMD"});
                         _armed=true;
@@ -232,6 +277,7 @@ internal sealed class Engine : IDisposable
         finally
         {
             lifetime.Cancel();
+            if(_pinball!=null)await _pinball.DisposeAsync();
             try { await listen; } catch(OperationCanceledException) { }
         }
     }

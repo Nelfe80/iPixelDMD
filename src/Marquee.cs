@@ -60,7 +60,7 @@ internal static class Marquee
             if(!File.Exists(Path.Combine(Path.GetDirectoryName(engine)!,"DmdDevice64.dll")))throw new FileNotFoundException(Lang.T("Missing DmdDevice64.dll next to the engine."));
             var kv=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase)
             {
-                [Lang.T("Enabled")]="true",["Model"]="ipixel",["Width"]="128",["Height"]="32",["OptimizeZeDmd"]="false",["ExePath"]=engine
+                ["Enabled"]="true",["Model"]="ipixel",["Width"]="128",["Height"]="32",["OptimizeZeDmd"]="false",["ExePath"]=engine
             };
             var lines=match.Value.TrimEnd('\r','\n').Split('\n').Select(l=>l.TrimEnd('\r')).ToList();
             var updated=new HashSet<string>(StringComparer.OrdinalIgnoreCase);

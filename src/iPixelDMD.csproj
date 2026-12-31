@@ -6,7 +6,7 @@
     <UseWindowsForms>true</UseWindowsForms>
     <Nullable>enable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
-    <Version>0.1.0</Version>
+    <Version>0.1.14</Version>
     <AssemblyName>iPixelDMD</AssemblyName>
     <RootNamespace>IPixelDmd</RootNamespace>
     <Description>Contrôleur Windows pour panneaux iPixel Color</Description>
@@ -14,5 +14,6 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="..\Core\*.cs" />
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
 </Project>

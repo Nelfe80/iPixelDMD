@@ -21,6 +21,10 @@ The **EN / FR** selector switches the current interface and saves the preference
 
 ![Open and closed signs](img/counter.gif)
 
+## Pinball input
+
+Choose **Set up pinball** from the Windows Start menu to receive scores from Visual Pinball or Future Pinball. Use [the pinball guide](pinball.md) to select the correct simulator INI, test the score and check the handover with Marquee Manager.
+
 ## Panels and walls
 
 Use the circular scan button and **Panels & walls** to find panels by Bluetooth address. Give each a local name, select **Use selection**, then **Connect**. If several have the same name, power just one at a time for initial identification. The engine remembers the last successful target and will not choose a stronger nearby signal instead.

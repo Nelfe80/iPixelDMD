@@ -32,6 +32,18 @@ To test interprocess communication, run `iPixelDMD serve --simulate`. In another
 
 Use `iPixelLive.exe --probe results.txt` for an online check of the four default feeds. For interface previews, set `$env:IPIXEL_LANG = "en"` or `"fr"` in a test shell and run a GUI executable with `--preview capture.png`. This override leaves the saved language untouched.
 
+## Pinball input tests
+
+The engine self-test uses a temporary loopback port and temporary INI files. It checks grayscale bit planes, color palettes, RGB24 fragmentation, reconnects, size limits, the latest-frame policy and selective restoration of both INI formats.
+
+For a separate Windows x64 integration test, extract the official [Freezy v3.0.0 x64 ZIP](https://github.com/freezy/dmd-extensions/releases/tag/v3.0.0) into a test directory. Use PowerShell 7 and the .NET Framework 4 compiler included in the test machine's Windows installation. Close any running iPixelDMD engine and run the following command after building.
+
+```powershell
+.\tests\pinball.ps1 -FreezyDll "D:\Tests\freezy\DmdDevice64.dll"
+```
+
+The test runs separate publishers for the Marquee Manager adapter and the Freezy DLL. It sends a menu image, 90 synthetic pinball frames and another menu image. It then checks listener restart, the test score and INI recovery. Files and logs stay under `artifacts`. The test uses a simulated panel. Freezy is a separate download and is excluded from distribution.
+
 ## Optional WebKit checks
 
 Run these commands from the repository root in PowerShell. The browser and its test driver stay under `artifacts`. The console itself has no Playwright dependency.

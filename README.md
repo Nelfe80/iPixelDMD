@@ -1,8 +1,8 @@
 # iPixelDMD
 
-[![Attract mode on a 64 by 16 LED display, cycling through 21 playable PixelH games](docs/img/attract.gif)](https://nelfe80.github.io/iPixelDMD/?v=0.1.13#game=attract)
+[![Attract mode on a 64 by 16 LED display, cycling through 21 playable PixelH games](docs/img/attract.gif)](https://nelfe80.github.io/iPixelDMD/?v=0.1.14#game=attract)
 
-**[▶ Play the arcade tour](https://nelfe80.github.io/iPixelDMD/?v=0.1.13#game=attract)** · [Open the web console](https://nelfe80.github.io/iPixelDMD/?v=0.1.13) · [Windows installer](https://github.com/Nelfe80/iPixelDMD/releases/latest/download/iPixelDMD-Setup.exe) · [Portable ZIP](https://github.com/Nelfe80/iPixelDMD/releases/latest/download/iPixelDMD-win-x64.zip) · [Chrome extension](https://github.com/Nelfe80/iPixelDMD/releases/latest/download/iPixel-Chrome.zip)
+**[▶ Play the arcade tour](https://nelfe80.github.io/iPixelDMD/?v=0.1.14#game=attract)** · [Open the web console](https://nelfe80.github.io/iPixelDMD/?v=0.1.14) · [Windows installer](https://github.com/Nelfe80/iPixelDMD/releases/latest/download/iPixelDMD-Setup.exe) · [Portable ZIP](https://github.com/Nelfe80/iPixelDMD/releases/latest/download/iPixelDMD-win-x64.zip) · [Chrome extension](https://github.com/Nelfe80/iPixelDMD/releases/latest/download/iPixel-Chrome.zip)
 
 Turn a **64 × 16 iPixel Color** (Action Led Flexible Fun Screen DMD - B.K. Light LED Pixel Panel - Briloner LED Display Panel - ACT1026 iPixel Color) panel into an arcade, a pinball display or a live scoreboard. USB supplies power. Bluetooth LE carries the pictures. You can try every game in your browser before connecting a panel.
 
@@ -10,7 +10,7 @@ Turn a **64 × 16 iPixel Color** (Action Led Flexible Fun Screen DMD - B.K. Ligh
 
 **Using an iPad?** [Set up Safari with beacio](docs/browser.md#ipad-with-safari-and-beacio) to send directly to the panel without a PC.
 
-1. **[Open iPixel Web](https://nelfe80.github.io/iPixelDMD/?v=0.1.13)** in Chrome on a Bluetooth-enabled computer or Android device. Close the mobile app or disconnect Studio if it already holds the panel.
+1. **[Open iPixel Web](https://nelfe80.github.io/iPixelDMD/?v=0.1.14)** in Chrome on a Bluetooth-enabled computer or Android device. Close the mobile app or disconnect Studio if it already holds the panel.
 2. Select **Connect** and choose your `LED_BLE_…` device. Click **Attract → panel** to start all 21 demos. If you opened the tour from the GIF above, choose **Play on panel** to send the current demo.
 3. Press **Start** when you see a game you like. You begin with three lives and a fresh score. Use the keyboard, touch controls or a gamepad.
 
@@ -18,7 +18,7 @@ The browser runs the game and streams the frames directly to the panel. Keep the
 
 ## Draw, animate and write
 
-[Draw pixel by pixel](https://nelfe80.github.io/iPixelDMD/?v=0.1.13#draw) · [Start in portrait](https://nelfe80.github.io/iPixelDMD/?v=0.1.13#draw&portrait=cw) · [Import a GIF](https://nelfe80.github.io/iPixelDMD/?v=0.1.13#gif) · [Scroll a message](https://nelfe80.github.io/iPixelDMD/?v=0.1.13#ticker=HELLO&speed=14) · [Open the counter](https://nelfe80.github.io/iPixelDMD/?v=0.1.13#counter=open)
+[Draw pixel by pixel](https://nelfe80.github.io/iPixelDMD/?v=0.1.14#draw) · [Start in portrait](https://nelfe80.github.io/iPixelDMD/?v=0.1.14#draw&portrait=cw) · [Import a GIF](https://nelfe80.github.io/iPixelDMD/?v=0.1.14#gif) · [Scroll a message](https://nelfe80.github.io/iPixelDMD/?v=0.1.14#ticker=HELLO&speed=14) · [Open the counter](https://nelfe80.github.io/iPixelDMD/?v=0.1.14#counter=open)
 
 Tap **[Live drawing](docs/browser.md#live-drawing)** above the palette to see each stroke on your panel. You can draw with a mouse, stylus or finger, duplicate frames and set their timing. Export the selected frame as a PNG or save the entire animation as a looping GIF. Choose **64 × 16** for landscape or **16 × 64** for a panel mounted vertically in either direction.
 
@@ -28,13 +28,13 @@ Drawing, GIF import and export work in Safari even without the extension. See [t
 
 | Racing and space | Aim and reaction | Mazes and quick moves |
 | --- | --- | --- |
-| [Speed Pix](https://nelfe80.github.io/iPixelDMD/?v=0.1.13#game=speed) | [Sea Pix](https://nelfe80.github.io/iPixelDMD/?v=0.1.13#game=seapix) | [Pix War](https://nelfe80.github.io/iPixelDMD/?v=0.1.13#game=pixwar) |
-| [Night Pixer](https://nelfe80.github.io/iPixelDMD/?v=0.1.13#game=night) | [Pix Fight](https://nelfe80.github.io/iPixelDMD/?v=0.1.13#game=pixfight) | [Pix-Man](https://nelfe80.github.io/iPixelDMD/?v=0.1.13#game=pixman) |
-| [Pixteroids](https://nelfe80.github.io/iPixelDMD/?v=0.1.13#game=pixteroids) | [Pixile Command](https://nelfe80.github.io/iPixelDMD/?v=0.1.13#game=pixile) | [Pixix](https://nelfe80.github.io/iPixelDMD/?v=0.1.13#game=pixix) |
-| [Lunar Pixer](https://nelfe80.github.io/iPixelDMD/?v=0.1.13#game=lunar) | [Pixong](https://nelfe80.github.io/iPixelDMD/?v=0.1.13#game=pixong) | [Pixade](https://nelfe80.github.io/iPixelDMD/?v=0.1.13#game=pixade) |
-| [Pixramble](https://nelfe80.github.io/iPixelDMD/?v=0.1.13#game=pixramble) | [Pixout](https://nelfe80.github.io/iPixelDMD/?v=0.1.13#game=pixout) | [Pixotron](https://nelfe80.github.io/iPixelDMD/?v=0.1.13#game=pixotron) |
-| [Pixlaga](https://nelfe80.github.io/iPixelDMD/?v=0.1.13#game=pixlaga) | [Pix Invaders](https://nelfe80.github.io/iPixelDMD/?v=0.1.13#game=invaders) | [Pixcus](https://nelfe80.github.io/iPixelDMD/?v=0.1.13#game=pixcus) |
-| [Pixtrack](https://nelfe80.github.io/iPixelDMD/?v=0.1.13#game=pixtrack) | [Pixtris](https://nelfe80.github.io/iPixelDMD/?v=0.1.13#game=pixtris) | [Pixtcha](https://nelfe80.github.io/iPixelDMD/?v=0.1.13#game=pixtcha) |
+| [Speed Pix](https://nelfe80.github.io/iPixelDMD/?v=0.1.14#game=speed) | [Sea Pix](https://nelfe80.github.io/iPixelDMD/?v=0.1.14#game=seapix) | [Pix War](https://nelfe80.github.io/iPixelDMD/?v=0.1.14#game=pixwar) |
+| [Night Pixer](https://nelfe80.github.io/iPixelDMD/?v=0.1.14#game=night) | [Pix Fight](https://nelfe80.github.io/iPixelDMD/?v=0.1.14#game=pixfight) | [Pix-Man](https://nelfe80.github.io/iPixelDMD/?v=0.1.14#game=pixman) |
+| [Pixteroids](https://nelfe80.github.io/iPixelDMD/?v=0.1.14#game=pixteroids) | [Pixile Command](https://nelfe80.github.io/iPixelDMD/?v=0.1.14#game=pixile) | [Pixix](https://nelfe80.github.io/iPixelDMD/?v=0.1.14#game=pixix) |
+| [Lunar Pixer](https://nelfe80.github.io/iPixelDMD/?v=0.1.14#game=lunar) | [Pixong](https://nelfe80.github.io/iPixelDMD/?v=0.1.14#game=pixong) | [Pixade](https://nelfe80.github.io/iPixelDMD/?v=0.1.14#game=pixade) |
+| [Pixramble](https://nelfe80.github.io/iPixelDMD/?v=0.1.14#game=pixramble) | [Pixout](https://nelfe80.github.io/iPixelDMD/?v=0.1.14#game=pixout) | [Pixotron](https://nelfe80.github.io/iPixelDMD/?v=0.1.14#game=pixotron) |
+| [Pixlaga](https://nelfe80.github.io/iPixelDMD/?v=0.1.14#game=pixlaga) | [Pix Invaders](https://nelfe80.github.io/iPixelDMD/?v=0.1.14#game=invaders) | [Pixcus](https://nelfe80.github.io/iPixelDMD/?v=0.1.14#game=pixcus) |
+| [Pixtrack](https://nelfe80.github.io/iPixelDMD/?v=0.1.14#game=pixtrack) | [Pixtris](https://nelfe80.github.io/iPixelDMD/?v=0.1.14#game=pixtris) | [Pixtcha](https://nelfe80.github.io/iPixelDMD/?v=0.1.14#game=pixtcha) |
 
 [Game controls and scoring](docs/arcade.md#games) · [Turn a phone into a controller](docs/arcade.md#use-a-phone-as-a-pc-controller) · [Sound and trails](docs/arcade.md#trails-and-sound)
 
@@ -45,8 +45,12 @@ Drawing, GIF import and export work in Safari even without the extension. See [t
 | [![Weather, local time, Bitcoin and stock display with sample values](docs/img/live.gif)](docs/live.md) | [![Two player scores scrolling across a 64 by 16 LED display](docs/img/ticker.gif)](docs/windows.md#watch-a-file) |
 | **[iPixel Live](docs/live.md)** cycles through weather, clocks, market quotes and your own feeds. The values above are examples. | **[Linked file](docs/windows.md#watch-a-file)** reads TXT, JSON or XML regularly. Update the score file while the display runs. |
 | **Open or closed** | **Pixel animation** |
-| [![A green OPEN sign alternating with red CLOSED](docs/img/counter.gif)](https://nelfe80.github.io/iPixelDMD/?v=0.1.13#counter=open) | [![A small comet crossing the LED display](docs/img/comet.gif)](https://nelfe80.github.io/iPixelDMD/?v=0.1.13#sample=comet) |
-| Switch a counter between green **OPEN** and red **CLOSED** in [iPixel Web](https://nelfe80.github.io/iPixelDMD/?v=0.1.13#counter=open) or [Studio](docs/windows.md#studio). French signs are available too. | [Try the comet](https://nelfe80.github.io/iPixelDMD/?v=0.1.13#sample=comet), [download its editable frames](docs/samples/demo.json) or make your own GIF in [Draw](https://nelfe80.github.io/iPixelDMD/?v=0.1.13#draw) or [Maker](docs/maker.md). |
+| [![A green OPEN sign alternating with red CLOSED](docs/img/counter.gif)](https://nelfe80.github.io/iPixelDMD/?v=0.1.14#counter=open) | [![A small comet crossing the LED display](docs/img/comet.gif)](https://nelfe80.github.io/iPixelDMD/?v=0.1.14#sample=comet) |
+| Switch a counter between green **OPEN** and red **CLOSED** in [iPixel Web](https://nelfe80.github.io/iPixelDMD/?v=0.1.14#counter=open) or [Studio](docs/windows.md#studio). French signs are available too. | [Try the comet](https://nelfe80.github.io/iPixelDMD/?v=0.1.14#sample=comet), [download its editable frames](docs/samples/demo.json) or make your own GIF in [Draw](https://nelfe80.github.io/iPixelDMD/?v=0.1.14#draw) or [Maker](docs/maker.md). |
+
+## Pinball with RetroBat
+
+**[Set up the live pinball DMD](docs/pinball.md)** to display scores and animations on a 64 × 16 iPixel. The Windows engine receives frames from Freezy's DMD Extensions or a compatible VPX DMDUtil plugin on the same PC. Keep the simulator's original DLLs in place. The Start menu includes a test score you can send before launching a table.
 
 ## Windows setup
 
@@ -57,7 +61,8 @@ Use **EN / FR** in Studio, Maker, Live or Arcade to set the Windows language. Th
 | I want to… | Start here |
 | --- | --- |
 | Send pictures, change brightness or combine multiple panels into a wall | [Studio and the Windows engine](docs/windows.md) |
-| Use a 128 × 32 virtual pinball display on a 64 × 16 panel | [RetroBat Marquee Manager](docs/marquee.md) |
+| Show live DMD scores and animations from Visual Pinball or Future Pinball | [Windows pinball setup](docs/pinball.md) |
+| Show wheel art, videos and game titles between tables | [RetroBat Marquee Manager](docs/marquee.md) |
 | Draw frames, export GIFs or build games with blocks | [Maker and its JSON format](docs/maker.md) |
 | Add a custom weather, stock or local data feed | [Live source setup](docs/live.md) |
 | Run the 21 games on Windows or control them from a phone | [Arcade](docs/arcade.md) |
@@ -78,7 +83,7 @@ From the folder containing `bin` and `examples`, try one display command at a ti
 
 ### Send a game from chat
 
-Paste this into **Text or JSON** in [iPixel Web](https://nelfe80.github.io/iPixelDMD/?v=0.1.13), then choose **Preview** or **Send to panel**. For a custom game, copy the **Game prompt** under **Create with ChatGPT or Codex**. The optional [Chrome extension](docs/browser.md#chrome-extension) can forward marked JSON from one conversation for 30 minutes.
+Paste this into **Text or JSON** in [iPixel Web](https://nelfe80.github.io/iPixelDMD/?v=0.1.14), then choose **Preview** or **Send to panel**. For a custom game, copy the **Game prompt** under **Create with ChatGPT or Codex**. The optional [Chrome extension](docs/browser.md#chrome-extension) can forward marked JSON from one conversation for 30 minutes.
 
 ```json
 {"ipixel":1,"type":"arcade","name":"seapix"}

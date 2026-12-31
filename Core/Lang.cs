@@ -123,6 +123,8 @@ internal static class Lang
         ["   ·   Verified on connection"]="   ·   Vérification à la connexion",
         ["Local preview"]="Aperçu local",
         ["Enabled"]="Source active",
+        ["Pinball input disabled."]="Entrée flipper désactivée.",
+        ["Pinball input enabled."]="Entrée flipper activée.",
         ["Empty live.json file."]="Fichier live.json vide.",
         [" · Check live.json"]=" · Vérifie live.json",
         ["▶   Start on panel"]="▶   Démarrer sur le DMD",
