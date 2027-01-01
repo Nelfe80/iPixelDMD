@@ -121,7 +121,7 @@ async function check(browser){
     await page.waitForFunction(i=>window.panelLog.length>i,index);
     return page.evaluate(i=>window.panelLog[i],index);
   };
-  const reset=async()=>{await click("stop");await page.evaluate(()=>window.panelLog.length=0);};
+  const reset=async()=>{await click("stop");await page.waitForFunction(()=>!transmitting);await page.evaluate(()=>window.panelLog.length=0);};
   await click("send");
   const direct=await packet(0);assert.equal(direct[2],3);
   const native=Pixel.gifParts(Buffer.from(direct.slice(15)));

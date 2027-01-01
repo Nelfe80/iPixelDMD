@@ -60,6 +60,20 @@ node .\tests\webkit.cjs
 
 The suite loads local files in WebKit. It checks touch drawing, frame editing, portrait and landscape layouts, PNG and GIF downloads, reimport, transparency and GIF disposal with missing or failing `ImageDecoder`. A simulated panel checks both mounting directions, live sign changes and drawing while Bluetooth replies are delayed. The test verifies that the complete stroke arrives before the pointer is released. Screenshots go to `artifacts/webkit`. Physical iPad and radio tests are separate.
 
+## Two-panel browser tests
+
+Use the Playwright setup above. Run the first command for WebKit and the second for an installed desktop Chrome. For the extension, build the release archives first, then load the extracted ZIP in Playwright’s Chromium with a temporary profile.
+
+```powershell
+node .\tests\duo.cjs
+node .\tests\duo.cjs --chrome
+node .\artifacts\webkit\node_modules\playwright\cli.js install chromium --no-shell
+Expand-Archive -LiteralPath .\dist\iPixel-Chrome.zip -DestinationPath .\artifacts\chrome-test -Force
+node .\tests\duo.cjs --extension .\artifacts\chrome-test
+```
+
+The test simulates two compatible Bluetooth connections and an unsupported device. It checks duplicate selection, cancellation, mirrored commands, pixels on both sides of each join, delayed replies, portrait, live drawing, GIF export, Attract, two independent tickers, saved order and disconnection. The extension test also sends an Auto message from the service worker to DMD B. Test both physical panels separately to assess radio timing.
+
 ## Web and media
 
 GitHub Pages serves `main /docs`. Use a localhost server for development. Bluetooth requires a secure context and a user gesture. Arcade embeds `docs/arcade.js` and `docs/arcade.wav` at compile time. Rebuild Windows after game or audio changes. To capture all six Pixtris colors on Windows, run `bin\iPixelArcade.exe --preview pixtris.png pixtris 113 --pilot`. Omit `--pilot` to advance without input.

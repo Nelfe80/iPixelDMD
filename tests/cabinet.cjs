@@ -154,7 +154,7 @@ get("language").value="en";get("language").onchange();
 assert.equal(get("device").textContent,"Connect");
 env.document.hidden=true;
 const visiblePaints=painted;
-vm.runInContext('writer={};transmitting=true;$("brightness").hidden=false;attractButtons();buf.toDataURL=()=>"test";',env);
+vm.runInContext('links.push(makeLink({name:"Test"},{}));transmitting=true;$("brightness").hidden=false;attractButtons();buf.toDataURL=()=>"test";',env);
 assert.equal(get("castDemo").hidden,false);
 get("castDemo").onclick();
 assert.equal(tour.output,true);

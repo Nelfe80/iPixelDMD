@@ -6,7 +6,7 @@
     <UseWindowsForms>true</UseWindowsForms>
     <Nullable>enable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
-    <Version>0.1.15</Version>
+    <Version>0.1.16</Version>
     <AssemblyName>iPixelDMD</AssemblyName>
     <RootNamespace>IPixelDmd</RootNamespace>
     <Description>Contrôleur Windows pour panneaux iPixel Color</Description>

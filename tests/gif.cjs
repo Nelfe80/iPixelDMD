@@ -40,7 +40,7 @@ const document={createElement:element,addEventListener:noop,getElementById(id){
 const env={Arcade,Pixel,localStorage:{getItem:()=>null},window:{addEventListener:noop},document,
   navigator:{},location:{hash:""},URLSearchParams,performance,setTimeout,clearTimeout,console};
 vm.runInNewContext(fs.readFileSync(require.resolve("../docs/app.js"),"utf8")+
-  "\nglobalThis.testWeb={start(w,f){writer=w;return play({type:'image',frames:f,compact:Pixel.compactGif(f)},true);},stop,ack(type,status){waiter.accept([5,0,type,0,status]);}};",env);
+  "\nglobalThis.testWeb={start(w,f){links.splice(0,links.length,makeLink({name:'Test'},w));return play({type:'image',frames:f,compact:Pixel.compactGif(f)},true);},stop,ack(type,status){links[0].waiter.accept([5,0,type,0,status]);}};",env);
 const web=env.testWeb;
 async function send(refuse){
   const received=[];let pending=[],complete;

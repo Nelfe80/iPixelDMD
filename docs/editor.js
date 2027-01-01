@@ -1,14 +1,14 @@
 "use strict";
 // A timeline snapshot shares its unmodified frames. A stroke copies just one
-// 1024-pixel image, even when the source animation has hundreds of frames.
+// image, even when the source animation has hundreds of frames.
 const PixelEditor=(()=>{
-  function blank(width){
-    const image=new ImageData(width,1024/width);
+  function blank(width,height){
+    const image=new ImageData(width,height);
     for(let i=3;i<image.data.length;i+=4)image.data[i]=255;
     return image;
   }
-  function timeline(width){
-    let frames=[{image:blank(width),ms:150}],index=0;
+  function timeline(width,height=1024/width){
+    let frames=[{image:blank(width,height),ms:150}],index=0;
     const past=[],future=[];
     const snapshot=()=>({frames,index});
     function save(){
@@ -16,9 +16,9 @@ const PixelEditor=(()=>{
       future.length=0;frames=frames.slice();
     }
     function orient(w){
-      width=w;
+      if(width!==w){height=width;width=w;}
       if(frames[0].image.width!==w)
-        frames=frames.map(({image,ms})=>({image:Pixel.rotateImage(image,w===16),ms}));
+        frames=frames.map(({image,ms})=>({image:Pixel.rotateImage(image,w<height),ms}));
     }
     function restore(from,to){
       if(!from.length)return;
@@ -36,14 +36,14 @@ const PixelEditor=(()=>{
       switch(action){
         case "import": frames=value.slice();index=0;orient(width);break;
         case "add":case "duplicate":
-          frames.splice(++index,0,action==="duplicate"?f:{image:blank(width),ms:f.ms});break;
+          frames.splice(++index,0,action==="duplicate"?f:{image:blank(width,height),ms:f.ms});break;
         case "delete":frames.splice(index,1);index=Math.min(index,frames.length-1);break;
         case "left":case "right":
           frames.splice(index,1);index+=action==="left"?-1:1;frames.splice(index,0,f);break;
         case "duration":frames[index]={...f,ms:value};break;
-        case "clear":frames[index]={...f,image:blank(width)};break;
+        case "clear":frames[index]={...f,image:blank(width,height)};break;
         case "stroke":{
-          const image=blank(width);image.data.set(f.image.data);frames[index]={...f,image};break;
+          const image=blank(width,height);image.data.set(f.image.data);frames[index]={...f,image};break;
         }
       }
     }
@@ -72,9 +72,13 @@ const PixelEditor=(()=>{
       if(p+w<data.length/4)queue.push(p+w);
     }
   }
-  function mount({width,preview,download,load,safe}){
+  function mount({width,height=1024/width,preview,download,load,safe}){
     const $=id=>document.getElementById(id),grid=$("grid"),ctx=grid.getContext("2d",{alpha:false});
-    const model=timeline(width),view=$("viewport"),cursor=$("cursor");
+    // Each screen format has its own undo history. Disconnecting a DMD
+    // must not crop or overwrite the user's large animation.
+    const timelines=new Map(),view=$("viewport"),cursor=$("cursor");
+    let model=timeline(width,height);
+    timelines.set(Math.max(width,height)+"x"+Math.min(width,height),model);
     const swatches=["#ffffff","#ffe238","#ff892a","#ff3333","#ff50cf","#aa63ff","#447bff","#22efff","#63f0c0","#6dff36","#111f50","#000000"];
     let tool="pen",stroke=null,pointer=null,keyPos={x:0,y:0};
     function selectTool(name){
@@ -104,7 +108,7 @@ const PixelEditor=(()=>{
       $("later").disabled=$("next").disabled=k===n-1;
       $("deleteFrame").disabled=n===1;
       $("duplicate").disabled=$("addFrame").disabled=n>=600;
-      $("artModeLabel").hidden=n<2||n>9;
+      $("artModeLabel").hidden=grid.width*grid.height!==1024||n<2||n>9;
       const strip=$("timeline"),count=Math.max(3,Math.min(8,Math.floor(strip.clientWidth/68)));
       const start=Math.max(0,Math.min(n-count,k-Math.floor(count/2)));
       strip.replaceChildren();
@@ -191,14 +195,14 @@ const PixelEditor=(()=>{
       download(new Blob([bytes],{type:"image/gif"}),"ipixel-"+grid.width+"x"+grid.height+".gif");
     });
     function panSize(){
-      return grid.width===16?view.scrollHeight-view.clientHeight:view.scrollWidth-view.clientWidth;
+      return grid.width<grid.height?view.scrollHeight-view.clientHeight:view.scrollWidth-view.clientWidth;
     }
     function panValue(){
       const size=panSize();
       $("pan").hidden=size<1;
-      $("pan").value=size>0?100*(grid.width===16?view.scrollTop:view.scrollLeft)/size:0;
+      $("pan").value=size>0?100*(grid.width<grid.height?view.scrollTop:view.scrollLeft)/size:0;
     }
-    $("pan").oninput=()=>{view[grid.width===16?"scrollTop":"scrollLeft"]=panSize()*Number($("pan").value)/100;};
+    $("pan").oninput=()=>{view[grid.width<grid.height?"scrollTop":"scrollLeft"]=panSize()*Number($("pan").value)/100;};
     view.onscroll=panValue;
     function zoom(){
       $("sheet").style.setProperty("--zoom",$("zoom").value);
@@ -206,8 +210,18 @@ const PixelEditor=(()=>{
     }
     $("zoom").onchange=zoom;
     window.addEventListener("resize",()=>{if(!$("editor").hidden){panValue();thumbnails();}});
-    function open(w,frames){
-      finish();model.orient(w);grid.width=w;grid.height=1024/w;
+    function open(w,frames,h=1024/w){
+      finish();
+      const format=Math.max(w,h)+"x"+Math.min(w,h);
+      if(!timelines.has(format)){
+        const fresh=timeline(w,h);
+        if(model&&!frames)fresh.change("import",model.frames.map(({image,ms})=>({
+          image:Pixel.scalePixels(image,w,h),ms
+        })));
+        timelines.set(format,fresh);
+      }
+      model=timelines.get(format);
+      model.orient(w);grid.width=w;grid.height=h;
       $("sheet").style.setProperty("--cols",grid.width);$("sheet").style.setProperty("--rows",grid.height);
       keyPos={x:0,y:0};cursor.hidden=true;
       if(frames)model.change("import",frames);

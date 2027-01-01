@@ -122,25 +122,51 @@ const Pixel = (() => {
     }
     return out;
   }
+  // Orient the whole canvas first. Cut only complete, native 64 × 16
+  // rectangles for the two Bluetooth controllers. Games keep a 64 × 16
+  // logical board, doubled on just the joined axis.
+  function wallSize(mode){
+    return {width:mode==="wide"?128:64,height:mode==="stack"?32:16};
+  }
+  function scalePixels(image,width,height){
+    if(image.width===width&&image.height===height)return image;
+    const out=new ImageData(width,height);
+    for(let y=0;y<height;y++)for(let x=0;x<width;x++){
+      const i=4*(Math.floor(y*image.height/height)*image.width+Math.floor(x*image.width/width));
+      out.data.set(image.data.subarray(i,i+4),4*(x+y*width));
+    }
+    return out;
+  }
+  function wallParts(image,mode){
+    const {width,height}=wallSize(mode),full=scalePixels(image,width,height);
+    return [0,1].map(n=>{
+      const part=new Uint8ClampedArray(4096);
+      for(let y=0;y<16;y++){
+        const i=4*(y*width+n*(mode==="wide"?64:1024));
+        part.set(full.data.subarray(i,i+256),y*256);
+      }
+      return part;
+    });
+  }
   // Build a fresh 64 × 16 animation from the decoded, composited frames.
   // Never send file bytes or metadata directly to the display.
   function compactGif(frames){
-    if(frames.length<2||frames.length>9)return null;
+    if(frames.length<2||frames.length>9||frames[0].image.data.length!==4096)return null;
     const bytes=encodeGif(frames);
     return bytes&&bytes.length<=12288?bytes:null;
   }
   // File export uses the full timeline, independently of the panel's packet limit.
   function encodeGif(frames,width=64){
     if(!frames.length||frames.length>600)return null;
-    if(width!==64&&width!==16)return null;
-    const height=1024/width;
+    const pixels=frames[0].image.data.length/4,height=pixels/width;
+    if(!["64x16","16x64","128x16","16x128","64x32","32x64"].includes(width+"x"+height))return null;
     const histogram=new Map();
     let mask=0xffffff;
     const color=(data,i)=>((data[i]<<16)|(data[i+1]<<8)|data[i+2])&mask;
     for(const f of frames){
       const data=f.image.data;
-      if(data.length!==4096||!Number.isFinite(f.ms))return null;
-      for(let i=0;i<4096;i+=4){
+      if(data.length!==pixels*4||!Number.isFinite(f.ms))return null;
+      for(let i=0;i<pixels*4;i+=4){
         const c=color(data,i);
         histogram.set(c,(histogram.get(c)||0)+1);
         if(histogram.size>32768&&mask===0xffffff){
@@ -195,7 +221,7 @@ const Pixel = (() => {
         bits|=value<<left;left+=9;
         while(left>=8){bytes.push(bits&255);bits>>>=8;left-=8;}
       }
-      for(let i=0;i<1024;i++){
+      for(let i=0;i<pixels;i++){
         if(i%253===0)emit(256);
         emit(lookup.get(color(f.image.data,4*i)));
       }
@@ -263,6 +289,6 @@ const Pixel = (() => {
       (b(0)||b(7)?16:0)|(rx<-.45?32:0)|(rx>.45?64:0)|(ry<-.45?128:0)|(ry>.45?256:0)|
       (b(9)?512:0)|(b(1)?1024:0)|(b(3)?2048:0)|(b(2)||b(6)?4096:0)|(b(8)?8192:0);
   }
-  return {tr,setLanguage,symbols,inks,validate,game,packet,rotateImage,gifParts,encodeGif,compactGif,rgbPng,parse,controller};
+  return {tr,setLanguage,symbols,inks,validate,game,packet,rotateImage,wallSize,scalePixels,wallParts,gifParts,encodeGif,compactGif,rgbPng,parse,controller};
 })();
 if(typeof module!=="undefined")module.exports=Pixel;

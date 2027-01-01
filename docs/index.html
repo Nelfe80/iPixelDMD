@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>iPixel Web · LED console</title>
-<link rel="stylesheet" href="style.css?v=0.1.15">
-<script defer src="arcade.js?v=0.1.15"></script><script defer src="pixel.js?v=0.1.15"></script><script defer src="editor.js?v=0.1.15"></script><script defer src="app.js?v=0.1.15"></script>
+<link rel="stylesheet" href="style.css?v=0.1.16">
+<script defer src="arcade.js?v=0.1.16"></script><script defer src="pixel.js?v=0.1.16"></script><script defer src="editor.js?v=0.1.16"></script><script defer src="app.js?v=0.1.16"></script>
 </head>
 <body>
 <main id="console">
@@ -13,6 +13,24 @@
 <div class="row"><select id="language" aria-label="Language / Langue"><option value="en">EN</option><option value="fr">FR</option></select>
 <button id="connect"><span id="light"></span><span id="device">Connect</span></button></div>
 </header>
+<div id="outputs" hidden>
+  <div class="row destinations">
+    <strong id="panelA"></strong>
+    <button id="addPanel" type="button" class="primary" data-fr="+ Ajouter un DMD">+ Add a DMD</button>
+    <strong id="panelB" hidden></strong>
+  </div>
+  <div id="pairTools" class="row" hidden>
+    <select id="panelLayout" aria-label="Panel layout" data-fr-aria-label="Disposition des panneaux">
+      <option value="mirror" data-fr="Miroir · A et B">Mirror · A and B</option>
+      <option value="wide" data-fr="Côte à côte · 128 × 16">Side by side · 128 × 16</option>
+      <option value="stack" data-fr="Superposés · 64 × 32">Stacked · 64 × 32</option>
+      <option value="independent" data-fr="Indépendants · A / B">Independent · A / B</option>
+    </select>
+    <div id="editDisplay" class="row" hidden><button id="editA" aria-pressed="true">DMD A</button><button id="editB" aria-pressed="false">DMD B</button></div>
+    <button id="swapPanels" type="button" data-fr="Inverser A/B">Swap A/B</button>
+    <button id="removePanel" type="button" data-fr="Déconnecter B">Disconnect B</button>
+  </div>
+</div>
 <section class="screen">
 <div class="row"><span id="caption">LED preview</span><div class="row"><span id="size" hidden>64 × 16</span>
   <select id="orientation" aria-label="Panel orientation" data-fr-aria-label="Orientation du panneau">
@@ -145,8 +163,8 @@
 </section>
 <section class="help">
 <details><summary><span data-fr="Mes panneaux · Associations">My panels · Saved devices</span></summary>
-<p><span data-fr="Connecte d’abord un écran, donne-lui un nom puis mémorise-le. Avant de changer de cible, déconnecte le panneau actuel. La sélection est propre à ce navigateur.">Connect a panel, give it a name and save it. Disconnect before switching panels. The selection stays in this browser.</span></p>
-<div class="row links"><select aria-label="Saved panel" data-fr-aria-label="Panneau mémorisé" id="targets"><option value="" data-fr="Choisir à la connexion">Choose when connecting</option></select><input id="alias" maxlength="32" placeholder="Panel name" data-fr-placeholder="Nom du panneau" aria-label="Panel name" data-fr-aria-label="Nom du panneau"><button id="remember"><span data-fr="Mémoriser">Remember</span></button><button id="forget"><span data-fr="Oublier">Forget</span></button></div></details>
+<p><span data-fr="Connecte un panneau puis choisis « + Ajouter un DMD » pour le second. Tu peux nommer A et B séparément. L’ordre et la disposition de la paire sont enregistrés dans ce navigateur.">Connect the first panel, then choose + Add a DMD for the second. Name A and B separately. This browser remembers the order and layout of the pair.</span></p>
+<div class="row links"><select aria-label="Saved panel" data-fr-aria-label="Panneau mémorisé" id="targets"><option value="" data-fr="Choisir à la connexion">Choose when connecting</option></select><select id="namePanel" hidden aria-label="Name this DMD" data-fr-aria-label="Nommer ce DMD"><option value="0">DMD A</option><option value="1">DMD B</option></select><input id="alias" maxlength="32" placeholder="Panel name" data-fr-placeholder="Nom du panneau" aria-label="Panel name" data-fr-aria-label="Nom du panneau"><button id="remember"><span data-fr="Mémoriser">Remember</span></button><button id="forget"><span data-fr="Oublier">Forget</span></button></div></details>
 <details id="autoHelp" hidden><summary><span data-fr="Mode Auto · ChatGPT">Auto mode · ChatGPT</span></summary><p id="autoInfo"><span data-fr="Dans ChatGPT, active le mode Auto avec le menu du clic droit. Les futurs blocs JSON marqués ipixel seront lus dans cet onglet seulement.">Right-click in ChatGPT and enable Auto. Only new JSON blocks marked ipixel in that conversation will be read.</span></p><button id="autoStop"><span data-fr="Désactiver Auto">Disable Auto</span></button></details>
 <details><summary><span data-fr="Créer avec ChatGPT ou Codex">Create with ChatGPT or Codex</span></summary><p><span data-fr="Copie la consigne, donne-la à ton assistant et décris ton idée. Copie ensuite sa réponse JSON ici. Les jeux se jouent dans cet onglet, qui doit rester ouvert.">Copy a prompt, paste it into your assistant and describe your idea. Paste the JSON reply here. Keep this tab open while playing.</span></p>
 <div class="row"><button id="copyAnim"><span data-fr="Consigne animation">Animation prompt</span></button><button id="copyGame"><span data-fr="Consigne jeu">Game prompt</span></button></div></details>
